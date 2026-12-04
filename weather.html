@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#20152e"><title>Nimbus’s Weather Factory | Ohana Tinker</title>
 <style>
 *{box-sizing:border-box}html{background:#20152e;color-scheme:dark}body{margin:0;font:15px system-ui,sans-serif;color:#f7e7cc;background:radial-gradient(ellipse at 20% 0,#53385b,#20152e 75%);min-height:100dvh}main{max-width:480px;margin:auto;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}header{text-align:center}small{color:#e5bd83;letter-spacing:2px}h1{font:600 29px Georgia,serif;color:#ffdfaa;margin:7px 0}p{color:#d8c4dc;margin:7px 0;line-height:1.4}a{color:#edc68d}button,select{font:inherit;color:#f8e5c7;background:linear-gradient(#60405c,#382740);border:1px solid #b68a60;border-radius:13px;min-height:44px;padding:8px 12px;cursor:pointer}button:active{background:#755071}button[hidden]{display:none}.primary{background:linear-gradient(#f7d49a,#c99760);color:#352036;font-weight:650}.panel{margin-top:12px;padding:12px;background:#2c203b;border:1px solid #97704e;border-radius:19px;box-shadow:0 7px 22px #130d20aa}.row{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:8px 0}.row button{flex:1}#garden{width:100%;display:block;aspect-ratio:360/400;background:#261d3b;border:5px solid #b17b51;border-radius:15px;touch-action:manipulation}#garden button{cursor:pointer}#status{color:#fbdba3;min-height:42px;text-align:center}#channels{display:flex;flex-wrap:wrap;gap:6px}#channels button{flex:1;min-width:75px;font-size:12px}#channels button:focus-visible{outline:2px solid white}.hint{font-size:12px;text-align:center;color:#cbb7d2}#levels{max-width:70%}#progress{font-variant-numeric:tabular-nums;color:#a6dfdc}svg text{font-family:system-ui,sans-serif;user-select:none}.stream{stroke-dasharray:4 8;animation:flow .55s linear infinite}@keyframes flow{to{stroke-dashoffset:-24}}@media(prefers-reduced-motion:reduce){.stream{animation:none}}@media(orientation:landscape){main{max-width:1000px;padding:max(5px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}header{display:none}.panel{margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,300px);grid-template-areas:"board side";gap:12px;min-height:0}#garden{grid-area:board;width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 38px);justify-self:center;align-self:center}.side{grid-area:side;max-height:calc(100dvh - 38px);overflow:auto}.side .row{margin:5px 0}.side button{min-height:38px}}
-</style></head><body><main><header><small>OHANA TINKER · PLAY LAB 02</small><h1>Nimbus’s Weather Factory</h1><p>A little rain goes a long way.</p></header><div class="panel"><svg id="garden" viewBox="0 0 360 400" role="img" aria-label="Garden with water channels and three plants"></svg><div class="side"><div class="row"><a href="./">← Stardust Labyrinth</a><small>v0.5</small></div><div class="row"><label for="levels">Garden</label><select id="levels"><option>A thirsty garden</option><option>Twisting streams</option><option>Pickering’s plumbing</option></select></div><p id="status" role="status">Tap a wooden plank to tilt it. Guide the rain into all three pots.</p><div id="channels" aria-label="Turn channels"></div><div class="row"><span>Plants blooming</span><strong id="progress">0 / 3</strong></div><div class="row"><button id="rain" class="primary">Pause rain</button><button id="restart">Restart</button><button id="next" hidden>Next garden</button></div><p class="hint">No timer. Plants keep the water they collect. You can turn channels while it rains.</p></div></div></main>
+</style></head><body><main><header><small>OHANA TINKER · PLAY LAB 02</small><h1>Nimbus’s Weather Factory</h1><p>A little rain goes a long way.</p></header><div class="panel"><svg id="garden" viewBox="0 0 360 400" role="img" aria-label="Garden with water channels and three plants"></svg><div class="side"><div class="row"><a href="./">← Stardust Labyrinth</a><small>v0.6</small></div><div class="row"><label for="levels">Garden</label><select id="levels"><option>A thirsty garden</option><option>Twisting streams</option><option>Pickering’s plumbing</option></select></div><p id="status" role="status">Tap a wooden plank to tilt it. Guide the rain into all three pots.</p><div id="channels" aria-label="Turn channels"></div><div class="row"><span>Plants blooming</span><strong id="progress">0 / 3</strong></div><div class="row"><button id="rain" class="primary">Pause rain</button><button id="restart">Restart</button><button id="next" hidden>Next garden</button></div><p class="hint">No timer. Plants keep the water they collect. You can turn channels while it rains.</p></div></div></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), svg=$('garden');
@@ -109,9 +109,10 @@ function moveDrop(p,dt,quiet=false){
   const edge=n.x+n.dir*n.half;
   if((p.x-edge)*n.dir>=0){
    // Leave the lip with a little horizontal momentum, not a sudden jump.
-   p.x=edge+n.dir*5;
-   p.y=surface(n,edge)+2;
-   p.skip=n;p.on=null;p.vx=n.dir*(10+p.speed*.075);p.vy=19+p.speed*.19;
+   p.x=edge;
+   p.y=surface(n,edge);
+   p.skip=n;p.on=null;p.vx=n.dir*p.speed;p.vy=p.speed*.38;
+   p.spill=true;
   }else{
    p.y=surface(n,p.x)+.4*Math.sin(p.x*.42);
    p.vy=p.speed*.38;
@@ -120,7 +121,7 @@ function moveDrop(p,dt,quiet=false){
  }
  const ox=p.x,oy=p.y;
  p.vy=Math.min(245,p.vy+360*dt);
- p.vx*=Math.exp(-1.6*dt);
+ p.vx*=Math.exp((p.spill?-5.4:-1.6)*dt);
  const nx=ox+p.vx*dt,ny=oy+p.vy*dt;
  let hit=null,first=Infinity;
  for(const n of nodes.flat()){
@@ -133,7 +134,7 @@ function moveDrop(p,dt,quiet=false){
  }
  if(hit){
   p.x=ox+(nx-ox)*first;p.y=surface(hit,p.x);
-  p.on=hit;p.speed=22+Math.min(28,p.vy*.12);p.vx=hit.dir*p.speed;p.vy=p.speed*.38;p.skip=null;
+  p.on=hit;p.spill=false;p.speed=22+Math.min(28,p.vy*.12);p.vx=hit.dir*p.speed;p.vy=p.speed*.38;p.skip=null;
   if(!quiet&&Math.random()<.12)splash(p.x,p.y,2);
   return;
  }
