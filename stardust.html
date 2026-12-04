@@ -7,11 +7,28 @@
 <title>Stardust Trails | Ohana Tinker</title>
 <style>
 *{box-sizing:border-box}html{background:#20152e;color-scheme:dark}body{margin:0;color:#f7e7cc;font:15px system-ui,sans-serif;background:radial-gradient(ellipse at 20% 0,#53385b,#20152e 75%);min-height:100dvh}main{max-width:480px;margin:auto;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}header{text-align:center}small{color:#e5bd83;letter-spacing:2px;font-size:11px}h1{font:600 29px Georgia,serif;color:#ffdfaa;margin:7px 0}p{line-height:1.4;color:#d8c4dc;margin:7px 0}a{color:#edc68d}.panel{margin-top:12px;padding:12px;background:#2c203b;border:1px solid #97704e;border-radius:19px;box-shadow:0 7px 22px #130d20aa}.row{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:8px 0}.row button{flex:1}button,select{font:inherit;color:#f8e5c7;background:linear-gradient(#60405c,#382740);border:1px solid #b68a60;border-radius:13px;min-height:44px;padding:8px 12px;cursor:pointer}button:active{background:#755071}button:disabled{opacity:.45}button[hidden]{display:none}.primary{background:linear-gradient(#f7d49a,#c99760);color:#352036;font-weight:650}canvas{display:block;width:100%;aspect-ratio:360/420;background:#281d3c;border:5px solid #b17b51;border-radius:15px;touch-action:none;cursor:crosshair;box-shadow:0 4px 0 #65402f}#status{color:#ffdb9d;min-height:42px;text-align:center}#progress{color:#a6dfdc;font-variant-numeric:tabular-nums}.hint{font-size:12px;color:#cbb7d2;text-align:center}.nav{display:flex;flex-wrap:wrap;gap:10px;font-size:12px}.nav small{margin-left:auto}select{max-width:72%}#ink{font-size:12px;color:#d8c4dc}#inkBar{width:100%;height:5px;border-radius:6px;background:#594463;overflow:hidden}#inkFill{height:100%;background:#d8c5f3;width:100%}@media(orientation:landscape){main{max-width:none;width:100%;height:100dvh;padding:max(5px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}header{display:none}.panel{margin:0;height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,300px);gap:12px;padding:8px;align-items:center}canvas{width:auto;height:auto;max-height:100%;max-width:100%;min-height:0;justify-self:center}.side{max-height:100%;overflow:auto}.side .row{margin:5px 0}.side button{min-height:38px}}
+/* Shared Ohana moonlit art direction */
+html{background:#20152e}
+body{background:radial-gradient(ellipse at 12% 8%,#67517c66,transparent 37%),radial-gradient(ellipse at 90% 82%,#69456877,transparent 45%),linear-gradient(145deg,#201a39,#30203e 54%,#17152e);color:#f8e6cb}
+header{position:relative;padding:12px 8px 6px}
+header:before,header:after{content:'✦';position:absolute;top:20px;color:#eec581;font-size:22px;text-shadow:0 0 14px #f9ce7c88;pointer-events:none}
+header:before{left:5px}header:after{right:5px}
+header h1{font-family:Georgia,serif;color:#ffe1a8;text-shadow:0 2px 2px #402334,0 0 20px #eac18044;letter-spacing:-.5px}
+header small{color:#eac78f}header p{color:#dfcde8}
+.panel,section{background:linear-gradient(150deg,#493354c9,#251b37f5);border:1px solid #b68b65;border-radius:22px;box-shadow:inset 0 1px #f7d5a533,0 8px 24px #100c1e88}
+button,select{background:linear-gradient(180deg,#74516e,#4a304f 55%,#35263e);border:1px solid #d2a16e;border-radius:18px;box-shadow:inset 0 1px #ffe5b455,0 3px 6px #160e2599;color:#ffe8c5}
+.primary,#settingsClose{background:linear-gradient(180deg,#ffebbd,#e9ba79 55%,#b77a48);color:#382336;border-color:#ffe2a5}
+button:active{filter:brightness(1.15);transform:translateY(1px)}
+#status{color:#ffe1aa}
+canvas,#garden{border-color:#b98355;box-shadow:0 0 0 1px #e9bd82,0 4px 0 #704632,0 8px 18px #100b20aa}
+#inkFill{background:linear-gradient(90deg,#9274cc,#ead5ff);box-shadow:0 0 6px #d8bbff}
+a{color:#f0cb96}
+@media(orientation:landscape){header{display:none}}
 </style>
 </head>
 <body><main><header><small>OHANA TINKER · PLAY LAB 03</small><h1>Biscuit &amp; Button's<br>Stardust Trails</h1><p>A little magic, a path of your own.</p></header>
 <div class="panel"><canvas id="board" width="720" height="840" aria-label="Draw ribbons of light on the game board to guide falling stardust"></canvas>
-<div class="side"><div class="nav"><a href="./">Labyrinth</a><a href="./weather.html?v=6">Weather Factory</a><small>v0.4</small></div>
+<div class="side"><div class="nav"><a href="./">Labyrinth</a><a href="./weather.html?v=6">Weather Factory</a><small>v0.5</small></div>
 <div class="row"><label for="level">Puzzle</label><select id="level"><option>01 · First light</option><option>02 · Two sleepy stars</option><option>03 · Around the moonstone</option><option>04 · A little support</option><option>05 · Resting bridges</option><option>06 · The balancing act</option></select></div>
 <p id="status" role="status">Draw a sloping ribbon from below Biscuit toward the sleeping star.</p>
 <div class="row"><span>Stars awakened</span><strong id="progress">0 / 1</strong></div>
@@ -181,7 +198,7 @@ function star(x,y,r,color){ctx.beginPath();for(let j=0;j<10;j++){const a=-Math.P
 function circle(x,y,r,color){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill()}
 function cat(x,y,light){ctx.save();ctx.translate(x,y);const fur=light?'#ded6e9':'#484564';ctx.fillStyle=fur;ctx.beginPath();ctx.moveTo(-19,-5);ctx.lineTo(-22,-24);ctx.lineTo(-7,-15);ctx.lineTo(9,-15);ctx.lineTo(22,-24);ctx.lineTo(19,-5);ctx.fill();circle(0,0,19,fur);for(const dx of [-7,7]){circle(dx,-1,5,light?'#9b75bd':'#edb95c');circle(dx,-1,2.5,'#23192e');circle(dx-1,-2,1,'#fff')}circle(0,6,2,'#e7a9ac');ctx.restore()}
 function draw(){
- const g=ctx.createRadialGradient(160,120,10,180,210,280);g.addColorStop(0,'#513653');g.addColorStop(1,'#241a36');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ const g=ctx.createRadialGradient(160,120,10,180,210,280);g.addColorStop(0,'#59436f');g.addColorStop(1,'#211a3c');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
  for(let j=0;j<60;j++){const x=(j*71+13)%W,y=(j*137+29)%H;circle(x,y,j%7===0?1.2:.6,'#dbc4ed4d')}
  const l=levels[level];
  for(const [ax,ay] of l.anchors||[]){ctx.shadowColor='#e8b974';ctx.shadowBlur=8;circle(ax,ay,8,'#a57248');ctx.shadowBlur=0;circle(ax,ay,5,'#ffe1a0');circle(ax,ay,2,'#78523f');}
