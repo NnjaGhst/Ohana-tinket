@@ -80,9 +80,42 @@ canvas,#garden{border-color:#b98355;box-shadow:0 0 0 1px #e9bd82,0 4px 0 #704632
 #inkFill{background:linear-gradient(90deg,#9274cc,#ead5ff);box-shadow:0 0 6px #d8bbff}
 a{color:#f0cb96}
 @media(orientation:landscape){header{display:none}}
-</style></head><body><main><header><small>OHANA TINKER · PLAY LAB 01 · v0.7</small><h1><span class="brand-star" aria-hidden="true">✦</span>Biscuit’s Stardust Labyrinth</h1><p>Guide Biscuit's little star home.</p></header><section><div class="chooser"><div class="toolbar"><a href="./home.html" aria-label="All games" style="font-size:13px;text-decoration:none;white-space:nowrap">‹ Games</a><div class="mode-label" id="layoutMode">Portrait mode · v0.7</div><button id="settingsOpen" aria-label="Open settings" aria-haspopup="dialog" title="Settings"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-1.91 1.91-.06-.06A1.65 1.65 0 0 0 16 18.4a1.65 1.65 0 0 0-1 1.51V20h-2.7v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06-1.91-1.91.06-.06A1.65 1.65 0 0 0 7.9 15a1.65 1.65 0 0 0-1.5-1H6.3v-2.7h.1a1.65 1.65 0 0 0 1.5-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06 1.91-1.91.06.06a1.65 1.65 0 0 0 1.82.33 1.65 1.65 0 0 0 1-1.51V5.3H15v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06 1.91 1.91-.06.06a1.65 1.65 0 0 0-.33 1.82 1.65 1.65 0 0 0 1.51 1H21V14h-.09A1.65 1.65 0 0 0 19.4 15Z" transform="translate(-1.5 -1.5)"/></svg><span>Settings</span></button></div><div class="row"><label for="level">Board</label><select id="level"><option>01 · First light</option><option>02 · The winding way</option><option>03 · Pickering's experiment</option><option>Relaxed · No holes</option></select></div></div><div class="board"><canvas id="board" width="360" height="420" aria-label="Labyrinth game board"></canvas></div><div class="controls"><p id="status" role="status"></p><div class="row quick"><button id="quickTilt" class="primary">Enable phone tilt</button><button id="restart">Restart</button></div><div class="row quick"><button id="cal" disabled>Calibrate angle</button><button id="next" hidden>Next board</button></div><p id="motion" class="hint">Hold the arrow buttons or use keyboard arrows. Motion requires a compatible browser and permission.</p><div class="pad"><button data-dir="up" aria-label="Up">↑</button><button data-dir="left" aria-label="Left">←</button><button data-dir="down" aria-label="Down">↓</button><button data-dir="right" aria-label="Right">→</button></div></div></section><footer>Nothing goes wrong. Just a little less correctly sometimes.</footer></main><dialog id="settingsDialog" aria-labelledby="settingsHeading"><div class="settingsHeader"><h2 id="settingsHeading">Settings</h2><button id="settingsClose" autofocus>Done</button></div><p class="hint">Your game is paused while this menu is open.</p><div class="settingGroup"><h3>Motion controls</h3><button id="tilt" class="primary">Enable phone tilt</button><div class="row"><label for="gain">Tilt sensitivity</label><output id="percent">100%</output></div><input type="range" id="gain" min="40" max="180" step="10" value="100"><label style="display:flex;align-items:center;gap:9px;margin:8px 0"><input type="checkbox" id="reverseY" style="width:18px;height:18px"> Reverse forward/back tilt</label></div><p class="hint">To recalibrate, return to the game and hold the phone at a comfortable angle.</p></dialog><script>
+
+/* Optional approved artwork pack; original render remains the fallback. */
+body.art-ready{background:linear-gradient(#21163155,#211631aa),var(--tinker-backdrop) center top/cover fixed no-repeat,#20152e}
+.art-ready section{background:linear-gradient(150deg,#392641df,#251b37ed)}
+#biscuitMascot{display:none;width:82px;height:80px;object-fit:contain;margin:0 auto;pointer-events:none;filter:drop-shadow(0 3px 7px #1b112a88)}
+#biscuitMascot.loaded{display:block}
+.art-ready header{padding-top:4px;padding-bottom:3px}
+.art-ready .board{border:14px solid #9f805e;border-image:var(--tinker-frame) 23% stretch;box-shadow:0 6px 15px #140e24aa;border-radius:0}
+.art-ready .board canvas{box-shadow:none}
+@media(orientation:landscape){
+ .art-ready .board{border:0;box-shadow:none;background:transparent}
+ .art-ready .board canvas{border:12px solid #9f805e;border-image:var(--tinker-frame) 23% stretch;border-radius:0}
+ #biscuitMascot.loaded{display:none}
+}
+</style></head><body><main><header><small>OHANA TINKER · PLAY LAB 01 · v0.8</small><img id="biscuitMascot" alt="Biscuit"/><h1><span class="brand-star" aria-hidden="true">✦</span>Biscuit’s Stardust Labyrinth</h1><p>Guide Biscuit's little star home.</p></header><section><div class="chooser"><div class="toolbar"><a href="./home.html" aria-label="All games" style="font-size:13px;text-decoration:none;white-space:nowrap">‹ Games</a><div class="mode-label" id="layoutMode">Portrait mode · v0.8</div><button id="settingsOpen" aria-label="Open settings" aria-haspopup="dialog" title="Settings"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-1.91 1.91-.06-.06A1.65 1.65 0 0 0 16 18.4a1.65 1.65 0 0 0-1 1.51V20h-2.7v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06-1.91-1.91.06-.06A1.65 1.65 0 0 0 7.9 15a1.65 1.65 0 0 0-1.5-1H6.3v-2.7h.1a1.65 1.65 0 0 0 1.5-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06 1.91-1.91.06.06a1.65 1.65 0 0 0 1.82.33 1.65 1.65 0 0 0 1-1.51V5.3H15v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06 1.91 1.91-.06.06a1.65 1.65 0 0 0-.33 1.82 1.65 1.65 0 0 0 1.51 1H21V14h-.09A1.65 1.65 0 0 0 19.4 15Z" transform="translate(-1.5 -1.5)"/></svg><span>Settings</span></button></div><div class="row"><label for="level">Board</label><select id="level"><option>01 · First light</option><option>02 · The winding way</option><option>03 · Pickering's experiment</option><option>Relaxed · No holes</option></select></div></div><div class="board"><canvas id="board" width="360" height="420" aria-label="Labyrinth game board"></canvas></div><div class="controls"><p id="status" role="status"></p><div class="row quick"><button id="quickTilt" class="primary">Enable phone tilt</button><button id="restart">Restart</button></div><div class="row quick"><button id="cal" disabled>Calibrate angle</button><button id="next" hidden>Next board</button></div><p id="motion" class="hint">Hold the arrow buttons or use keyboard arrows. Motion requires a compatible browser and permission.</p><div class="pad"><button data-dir="up" aria-label="Up">↑</button><button data-dir="left" aria-label="Left">←</button><button data-dir="down" aria-label="Down">↓</button><button data-dir="right" aria-label="Right">→</button></div></div></section><footer>Nothing goes wrong. Just a little less correctly sometimes.</footer></main><dialog id="settingsDialog" aria-labelledby="settingsHeading"><div class="settingsHeader"><h2 id="settingsHeading">Settings</h2><button id="settingsClose" autofocus>Done</button></div><p class="hint">Your game is paused while this menu is open.</p><div class="settingGroup"><h3>Motion controls</h3><button id="tilt" class="primary">Enable phone tilt</button><div class="row"><label for="gain">Tilt sensitivity</label><output id="percent">100%</output></div><input type="range" id="gain" min="40" max="180" step="10" value="100"><label style="display:flex;align-items:center;gap:9px;margin:8px 0"><input type="checkbox" id="reverseY" style="width:18px;height:18px"> Reverse forward/back tilt</label></div><p class="hint">To recalibrate, return to the game and hold the phone at a comfortable angle.</p></dialog><script src="./labyrinth-art.js?v=1"></script><script>
 'use strict';
 const $=id=>document.getElementById(id), c=$('board').getContext('2d'), R=9;
+
+const artwork=window.OHANA_LABYRINTH_ART||{},sprites={};
+for(const [name,src] of Object.entries(artwork)){
+ const img=new Image();img.src=src;sprites[name]=img;
+}
+const ready=name=>!!(sprites[name]?.complete&&sprites[name].naturalWidth);
+if(artwork.background&&artwork.frame){
+ document.documentElement.style.setProperty('--tinker-backdrop','url("'+artwork.background+'")');
+ document.documentElement.style.setProperty('--tinker-frame','url("'+artwork.frame+'")');
+ document.body.classList.add('art-ready');
+}
+const mascot=$('biscuitMascot');let mascotState='';
+function updateMascot(){
+ if(!artwork.sitting)return;
+ const pose=state==='won'&&artwork.celebration?'celebration':'sitting';
+ if(pose!==mascotState){mascotState=pose;mascot.onload=()=>mascot.classList.add('loaded');mascot.src=artwork[pose];}
+}
+function sprite(name,x,y,w,h){if(!ready(name))return false;c.drawImage(sprites[name],x,y,w,h);return true;}
+
 const PORTRAIT_W=360,PORTRAIT_H=420;
 let W=PORTRAIT_W,H=PORTRAIT_H;
 const portraitBoards=[
@@ -122,7 +155,7 @@ function syncLayout(){
     boards=landscape?landscapeBoards:portraitBoards;
     W=landscape?PORTRAIT_H:PORTRAIT_W;H=landscape?PORTRAIT_W:PORTRAIT_H;
     $('board').width=W;$('board').height=H;
-    $('layoutMode').textContent=(landscape?'Landscape':'Portrait')+' mode · v0.7';
+    $('layoutMode').textContent=(landscape?'Landscape':'Portrait')+' mode · v0.8';
   }
   lastAngle=angle;
   if(changed){
@@ -216,15 +249,18 @@ function star(px,py,r,fill){
   c.closePath();c.fillStyle=fill;c.fill();
 }
 function draw(){
+  updateMascot();
   const g=c.createRadialGradient(W*.35,H*.3,10,W*.5,H*.5,Math.max(W,H)*.76);
   g.addColorStop(0,'#59456e');g.addColorStop(.55,'#35294f');g.addColorStop(1,'#211b39');
   c.fillStyle=g;c.fillRect(0,0,W,H);
+  sprite('floor',0,0,W,H);
   for(let j=0;j<65;j++){
     const px=(j*71+13)%W,py=(j*137+29)%H;
     if(j%13===0)star(px,py,2.5,'#efc98c75');else dot(px,py,j%7===0?1.2:.6,'#d7b6d44a');
   }
   const board=boards[i];dot(...board.start,17,'#e7bb7b18');
   const [gx,gy]=board.goal;
+  if(!sprite('nest',gx-18,gy-16,36,32)){
   c.shadowColor='#8abaff';c.shadowBlur=15;dot(gx,gy,16,'#3f6aaf');c.shadowBlur=0;
   dot(gx,gy,11,'#233f81');
   for(let j=0;j<9;j++){
@@ -233,8 +269,10 @@ function draw(){
     c.beginPath();c.ellipse(0,0,5,2,0,0,Math.PI*2);c.fillStyle='#c4aa75';c.fill();c.restore();
   }
   c.shadowColor='#a2e7ff';c.shadowBlur=8;star(gx,gy,8,'#d8faff');c.shadowBlur=0;
+  }
   for(const [a,b,w,h] of board.walls){
     c.fillStyle='#140c2066';c.fillRect(a+1,b+2,w,h);
+    if(ready('wall')){if(w<h){c.save();c.translate(a+w,b);c.rotate(Math.PI/2);sprite('wall',0,0,h,w);c.restore();}else sprite('wall',a,b,w,h);continue;}
     const wood=w<h?c.createLinearGradient(a,b,a+w,b):c.createLinearGradient(a,b,a,b+h);
     wood.addColorStop(0,'#f3c58a');wood.addColorStop(.2,'#d6a16c');wood.addColorStop(.65,'#a56a44');wood.addColorStop(1,'#78482f');
     c.fillStyle=wood;c.fillRect(a,b,w,h);
@@ -244,9 +282,11 @@ function draw(){
   for(const [a,b] of board.holes){dot(a,b,17,'#916b58');dot(a,b,14,'#130e21');dot(a,b+3,10,'#0d0a16');}
   if(state!=='fallen'){
     c.shadowBlur=13;c.shadowColor='#ffc66a';
+    if(!sprite('ball',x-R,y-R,2*R,2*R)){
     const ball=c.createRadialGradient(x-3,y-4,1,x,y,R);
     ball.addColorStop(0,'#fff6c9');ball.addColorStop(.5,'#f4c464');ball.addColorStop(1,'#aa602c');
     dot(x,y,R,ball);c.shadowBlur=0;star(x,y,5,'#fff5c8');
+    }c.shadowBlur=0;
   }
   if(state==='won'){c.font='24px Georgia';c.textAlign='center';c.fillStyle='#fff1c4';c.fillText('✧',gx,gy-24);}
 }
