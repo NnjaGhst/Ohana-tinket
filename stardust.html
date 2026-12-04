@@ -11,14 +11,14 @@
 </head>
 <body><main><header><small>OHANA TINKER · PLAY LAB 03</small><h1>Biscuit &amp; Button's<br>Stardust Trails</h1><p>A little magic, a path of your own.</p></header>
 <div class="panel"><canvas id="board" width="720" height="840" aria-label="Draw ribbons of light on the game board to guide falling stardust"></canvas>
-<div class="side"><div class="nav"><a href="./">Labyrinth</a><a href="./weather.html?v=6">Weather Factory</a><small>v0.1</small></div>
-<div class="row"><label for="level">Puzzle</label><select id="level"><option>01 · First light</option><option>02 · Two sleepy stars</option><option>03 · Around the moonstone</option></select></div>
+<div class="side"><div class="nav"><a href="./">Labyrinth</a><a href="./weather.html?v=6">Weather Factory</a><small>v0.2</small></div>
+<div class="row"><label for="level">Puzzle</label><select id="level"><option>01 · First light</option><option>02 · Two sleepy stars</option><option>03 · Around the moonstone</option><option>04 · A little support</option><option>05 · Hanging bridges</option><option>06 · The balancing act</option></select></div>
 <p id="status" role="status">Draw a sloping ribbon from below Biscuit toward the sleeping star.</p>
 <div class="row"><span>Stars awakened</span><strong id="progress">0 / 1</strong></div>
 <div id="ink">Ribbon remaining</div><div id="inkBar"><div id="inkFill"></div></div>
 <div class="row"><button id="undo">Undo ribbon</button><button id="clear">Clear ribbons</button></div>
 <div class="row"><button id="flow" class="primary">Pause flow</button><button id="restart">Restart</button><button id="next" hidden>Next puzzle</button></div>
-<p class="hint">Draw directly on the board. Stardust falls and rolls along your ribbons. You can pause while drawing. Awakened stars stay lit until you restart.</p></div></div></main>
+<p class="hint">Draw directly on the board. Stardust bounces and rolls along your ribbons. In puzzles 4–6, touch a golden anchor or moonstone to secure each ribbon. You can pause while drawing. Awakened stars stay lit until you restart.</p></div></div></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),canvas=$('board'),ctx=canvas.getContext('2d');
@@ -26,13 +26,17 @@ const W=360,H=420,R=2.8,INK=1000;
 const levels=[
  {source:[180,60],targets:[[285,350]],stone:[]},
  {source:[180,60],targets:[[65,350],[295,350]],stone:[]},
- {source:[180,60],targets:[[62,350],[295,350]],stone:[{x:125,y:190,w:110,h:22}]}
+ {source:[180,60],targets:[[62,350],[295,350]],stone:[{x:125,y:190,w:110,h:22}]},
+ {source:[180,60],targets:[[285,350]],stone:[],anchors:[[125,125],[255,220]]},
+ {source:[180,60],targets:[[65,350],[295,350]],stone:[],anchors:[[180,130],[90,220],[270,220]]},
+ {source:[180,60],targets:[[65,350],[295,350]],stone:[{x:155,y:235,w:50,h:18}],anchors:[[180,120],[95,195],[265,195],[65,280],[295,280]]}
 ];
+let falling=[];
 let level=0,ribbons=[],active=null,pointer=null,particles=[],charges=[],running=true,won=false,spawn=0,last=performance.now(),elapsed=0;
 function reset(){
- ribbons=[];active=null;pointer=null;particles=[];charges=levels[level].targets.map(()=>0);running=true;won=false;spawn=0;
+ ribbons=[];falling=[];active=null;pointer=null;particles=[];charges=levels[level].targets.map(()=>0);running=true;won=false;spawn=0;
  $('flow').disabled=false;$('flow').textContent='Pause flow';$('next').hidden=true;
- $('status').textContent=level===0?'Draw a sloping ribbon toward the sleeping star.':'Guide the stardust to every sleeping star.';
+ $('status').textContent=level===0?'Draw a sloping ribbon toward the sleeping star.':level<3?'Guide the stardust to every sleeping star.':'Draw ribbons that touch a golden anchor or rest on a moonstone. Unsupported ribbons fall.';
  update();
 }
 function length(line){let sum=0;for(let i=1;i<line.length;i++)sum+=Math.hypot(line[i].x-line[i-1].x,line[i].y-line[i-1].y);return sum}
@@ -47,16 +51,42 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function coords(e){const r=canvas.getBoundingClientRect(),b=5;return {x:clamp((e.clientX-r.left-b)*W/(r.width-2*b),4,W-4),y:clamp((e.clientY-r.top-b)*H/(r.height-2*b),80,H-8)}}
 canvas.addEventListener('pointerdown',e=>{if(won||pointer!==null)return;e.preventDefault();pointer=e.pointerId;canvas.setPointerCapture(pointer);active=[coords(e)]});
 canvas.addEventListener('pointermove',e=>{if(pointer!==e.pointerId||!active)return;e.preventDefault();const p=coords(e),q=active[active.length-1],d=Math.hypot(p.x-q.x,p.y-q.y);if(d<2)return;const remain=INK-used();if(remain<2)return;if(d>remain){p.x=q.x+(p.x-q.x)*remain/d;p.y=q.y+(p.y-q.y)*remain/d;}active.push(p);update()});
-function finish(e){if(pointer!==e.pointerId)return;if(active&&length(active)>5)ribbons.push(active);active=null;pointer=null;update()}
+function supported(line){
+ const l=levels[level];
+ if(!l.anchors)return true;
+ for(let j=1;j<line.length;j++){
+  const a=line[j-1],b=line[j],dx=b.x-a.x,dy=b.y-a.y;
+  for(const [x,y] of l.anchors){
+   const t=clamp(((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1),0,1);
+   if(Math.hypot(x-a.x-t*dx,y-a.y-t*dy)<=12)return true;
+  }
+  for(const stone of l.stone){
+   const count=Math.max(1,Math.ceil(Math.hypot(dx,dy)/3));
+   for(let k=0;k<=count;k++){
+    const x=a.x+dx*k/count,y=a.y+dy*k/count;
+    if(x>=stone.x-3&&x<=stone.x+stone.w+3&&Math.abs(y-stone.y)<=6)return true;
+   }
+  }
+ }
+ return false;
+}
+function finish(e){
+ if(pointer!==e.pointerId)return;
+ if(active&&length(active)>5){
+  if(supported(active))ribbons.push(active);
+  else{falling.push({line:active,offset:0,vy:0});$('status').textContent='That ribbon has no support. Try touching a golden anchor.';}
+ }
+ active=null;pointer=null;update();
+}
 for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(name,finish);
 $('undo').onclick=()=>{ribbons.pop();update()};
-$('clear').onclick=()=>{ribbons=[];active=null;pointer=null;update()};
+$('clear').onclick=()=>{ribbons=[];falling=[];active=null;pointer=null;update()};
 $('flow').onclick=()=>{if(won)return;running=!running;$('flow').textContent=running?'Pause flow':'Resume flow'};
 $('restart').onclick=reset;
 $('level').onchange=()=>{level=$('level').selectedIndex;reset()};
 $('next').onclick=()=>{level=(level+1)%levels.length;$('level').selectedIndex=level;reset()};
 function surfaces(){
- const lines=active?[...ribbons,active]:ribbons,segments=[];
+ const lines=active&&level<3?[...ribbons,active]:ribbons,segments=[];
  for(const line of lines)for(let j=1;j<line.length;j++){const a=line[j-1],b=line[j];if(Math.abs(b.x-a.x)>.5){const [l,r]=a.x<b.x?[a,b]:[b,a];segments.push({l,r,slope:(r.y-l.y)/(r.x-l.x)})}}
  for(const s of levels[level].stone)segments.push({l:{x:s.x,y:s.y},r:{x:s.x+s.w,y:s.y},slope:0});
  return segments;
@@ -77,9 +107,17 @@ function step(p,dt,segs){
  if(hit){
  const sl=hit.slope;
  p.x=ox+(nx-ox)*best;p.y=hit.l.y+sl*(p.x-hit.l.x)-R-2-.025;
- // Project velocity along the ribbon, with a little downhill acceleration.
- const v=(p.vx+p.vy*sl)/(1+sl*sl);
- p.vx=clamp(v,-150,150);p.vy=sl*p.vx;
+ // Separate dust grains bounce off the surface normal, then settle into a slide.
+ const norm=Math.sqrt(1+sl*sl),normalX=sl/norm,normalY=-1/norm;
+ const impact=p.vx*normalX+p.vy*normalY;
+ if(impact<-32){
+  const bounce=p.bounce??.28;
+  p.vx=clamp(p.vx-(1+bounce)*impact*normalX,-150,150);
+  p.vy=p.vy-(1+bounce)*impact*normalY;
+ }else{
+  const v=(p.vx+p.vy*sl)/(1+sl*sl);
+  p.vx=clamp(v,-150,150);p.vy=sl*p.vx;
+ }
  }else{p.x=nx;p.y=ny}
  const targets=levels[level].targets;
  for(let j=0;j<targets.length;j++){
@@ -95,15 +133,17 @@ function draw(){
  const g=ctx.createRadialGradient(160,120,10,180,210,280);g.addColorStop(0,'#513653');g.addColorStop(1,'#241a36');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
  for(let j=0;j<60;j++){const x=(j*71+13)%W,y=(j*137+29)%H;circle(x,y,j%7===0?1.2:.6,'#dbc4ed4d')}
  const l=levels[level];
+ for(const [ax,ay] of l.anchors||[]){ctx.shadowColor='#e8b974';ctx.shadowBlur=8;circle(ax,ay,8,'#a57248');ctx.shadowBlur=0;circle(ax,ay,5,'#ffe1a0');circle(ax,ay,2,'#78523f');}
  cat(l.source[0],34,false);cat(326,34,true);ctx.fillStyle='#d9c7ed';ctx.font='10px system-ui';ctx.textAlign='center';ctx.fillText('Button',326,65);
  for(const s of l.stone){ctx.fillStyle='#706080';ctx.fillRect(s.x,s.y,s.w,s.h);ctx.fillStyle='#ac93b9';ctx.fillRect(s.x,s.y,s.w,3);star(s.x+s.w/2,s.y+11,6,'#e6cda9')}
- for(const line of active?[...ribbons,active]:ribbons){if(line.length<2)continue;ctx.beginPath();line.forEach((p,j)=>j?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.lineCap='round';ctx.lineJoin='round';ctx.shadowColor='#bf9aff';ctx.shadowBlur=8;ctx.strokeStyle='#ad84e8';ctx.lineWidth=5;ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='#eadcfa';ctx.lineWidth=2;ctx.stroke()}
+ for(const line of [...ribbons,...(active?[active]:[]),...falling.map(f=>f.line.map(p=>({x:p.x,y:p.y+f.offset})))]){if(line.length<2)continue;ctx.beginPath();line.forEach((p,j)=>j?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.lineCap='round';ctx.lineJoin='round';ctx.shadowColor='#bf9aff';ctx.shadowBlur=8;ctx.strokeStyle='#ad84e8';ctx.lineWidth=5;ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='#eadcfa';ctx.lineWidth=2;ctx.stroke()}
  l.targets.forEach(([x,y],j)=>{const v=charges[j];ctx.shadowBlur=v>=1?20:0;ctx.shadowColor='#ffd48b';circle(x,y,22,v>=1?'#9b6e3b':'#493a5f');ctx.shadowBlur=0;star(x,y,16,v>=1?'#ffe8a4':'#b3a0c8');ctx.strokeStyle='#e7c184';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,25,-Math.PI/2,-Math.PI/2+Math.PI*2*v);ctx.stroke();});
- for(const p of particles){ctx.shadowColor='#ffd382';ctx.shadowBlur=5;circle(p.x,p.y,R,'#f9d786');ctx.shadowBlur=0;circle(p.x-.6,p.y-.7,1,'#fff8d8')}
+ for(const p of particles){ctx.shadowColor='#ffd382';ctx.shadowBlur=5;circle(p.x,p.y,p.size??R,'#f9d786');ctx.shadowBlur=0;circle(p.x-.6,p.y-.7,.8,'#fff8d8')}
 }
 function frame(t){const dt=Math.max(0,Math.min((t-last)/1000,.045));last=t;
- if(running&&!won){spawn+=dt;while(spawn>.075){spawn-=.075;const [x,y]=levels[level].source;particles.push({x:x+(Math.random()-.5)*3,y,vx:(Math.random()-.5)*2,vy:8})}
+ if(running&&!won){spawn+=dt;while(spawn>.075){spawn-=.075;const [x,y]=levels[level].source;particles.push({x:x+(Math.random()-.5)*6,y,vx:(Math.random()-.5)*16,vy:8,bounce:.20+Math.random()*.16,size:1.4+Math.random()*1.5})}
  const segs=surfaces();for(const p of particles)for(let j=0;j<5&&!p.dead;j++)step(p,dt/5,segs);particles=particles.filter(p=>!p.dead);update()}
+ for(const f of falling){f.vy+=320*dt;f.offset+=f.vy*dt;}falling=falling.filter(f=>f.offset<H);
  ctx.setTransform(2,0,0,2,0,0);draw();requestAnimationFrame(frame)}
 reset();requestAnimationFrame(frame);
 </script></body></html>
