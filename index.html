@@ -94,7 +94,57 @@ body.art-ready{background:linear-gradient(#21163155,#211631aa),var(--tinker-back
  .art-ready .board canvas{border:12px solid #9f805e;border-image:var(--tinker-frame) 23% stretch;border-radius:0}
  #biscuitMascot.loaded{display:none}
 }
-</style></head><body><main><header><small>OHANA TINKER · PLAY LAB 01 · v0.8</small><img id="biscuitMascot" alt="Biscuit"/><h1><span class="brand-star" aria-hidden="true">✦</span>Biscuit’s Stardust Labyrinth</h1><p>Guide Biscuit's little star home.</p></header><section><div class="chooser"><div class="toolbar"><a href="./home.html" aria-label="All games" style="font-size:13px;text-decoration:none;white-space:nowrap">‹ Games</a><div class="mode-label" id="layoutMode">Portrait mode · v0.8</div><button id="settingsOpen" aria-label="Open settings" aria-haspopup="dialog" title="Settings"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-1.91 1.91-.06-.06A1.65 1.65 0 0 0 16 18.4a1.65 1.65 0 0 0-1 1.51V20h-2.7v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06-1.91-1.91.06-.06A1.65 1.65 0 0 0 7.9 15a1.65 1.65 0 0 0-1.5-1H6.3v-2.7h.1a1.65 1.65 0 0 0 1.5-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06 1.91-1.91.06.06a1.65 1.65 0 0 0 1.82.33 1.65 1.65 0 0 0 1-1.51V5.3H15v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06 1.91 1.91-.06.06a1.65 1.65 0 0 0-.33 1.82 1.65 1.65 0 0 0 1.51 1H21V14h-.09A1.65 1.65 0 0 0 19.4 15Z" transform="translate(-1.5 -1.5)"/></svg><span>Settings</span></button></div><div class="row"><label for="level">Board</label><select id="level"><option>01 · First light</option><option>02 · The winding way</option><option>03 · Pickering's experiment</option><option>Relaxed · No holes</option></select></div></div><div class="board"><canvas id="board" width="360" height="420" aria-label="Labyrinth game board"></canvas></div><div class="controls"><p id="status" role="status"></p><div class="row quick"><button id="quickTilt" class="primary">Enable phone tilt</button><button id="restart">Restart</button></div><div class="row quick"><button id="cal" disabled>Calibrate angle</button><button id="next" hidden>Next board</button></div><p id="motion" class="hint">Hold the arrow buttons or use keyboard arrows. Motion requires a compatible browser and permission.</p><div class="pad"><button data-dir="up" aria-label="Up">↑</button><button data-dir="left" aria-label="Left">←</button><button data-dir="down" aria-label="Down">↓</button><button data-dir="right" aria-label="Right">→</button></div></div></section><footer>Nothing goes wrong. Just a little less correctly sometimes.</footer></main><dialog id="settingsDialog" aria-labelledby="settingsHeading"><div class="settingsHeader"><h2 id="settingsHeading">Settings</h2><button id="settingsClose" autofocus>Done</button></div><p class="hint">Your game is paused while this menu is open.</p><div class="settingGroup"><h3>Motion controls</h3><button id="tilt" class="primary">Enable phone tilt</button><div class="row"><label for="gain">Tilt sensitivity</label><output id="percent">100%</output></div><input type="range" id="gain" min="40" max="180" step="10" value="100"><label style="display:flex;align-items:center;gap:9px;margin:8px 0"><input type="checkbox" id="reverseY" style="width:18px;height:18px"> Reverse forward/back tilt</label></div><p class="hint">To recalibrate, return to the game and hold the phone at a comfortable angle.</p></dialog><script src="./labyrinth-art.js?v=1"></script><script>
+
+/* v0.9: a fixed, safe-area-aware game screen, not a scrolling page. */
+html,body{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-behavior:none}
+body{margin:0}
+main{width:100%;max-width:540px;height:100vh;height:var(--game-height,100dvh);min-height:0;margin:auto;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr);gap:6px;padding: max(8px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left))}
+header,.art-ready header{display:flex;align-items:center;justify-content:center;gap:9px;padding:0;min-height:48px}
+header:before,header:after,header small,header p,footer{display:none}
+header h1{font-size:clamp(18px,5.4vw,24px);line-height:1.12;margin:0;text-align:left}
+#biscuitMascot,#biscuitMascot.loaded{width:54px;height:54px;flex:none;margin:0;object-fit:contain}
+.brand-star{display:none}
+section{min-height:0;height:100%;margin:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"chooser" "board" "controls";gap:7px;padding:8px;background:linear-gradient(150deg,#392641b5,#251b37d9)}
+.chooser{grid-area:chooser;min-width:0}
+.toolbar{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:7px;align-items:center}
+.toolbar .home-link,#settingsOpen{height:44px;min-height:44px;width:44px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid #d2a16e;border-radius:14px;background:linear-gradient(#74516e,#35263e);color:#ffe8c5;box-shadow:inset 0 1px #ffe5b455;text-decoration:none}
+#settingsOpen span{display:none}
+.toolbar #level{width:100%;max-width:none;min-width:0;min-height:44px;font-size:14px;padding:7px 6px}
+.board,.art-ready .board{grid-area:board;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;width:100%;height:100%;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:hidden}
+canvas,.art-ready .board canvas{display:block;flex:none;width:1px;height:1px;max-height:none;max-width:none;aspect-ratio:auto;object-fit:fill;border:10px solid #9f805e;border-radius:12px;box-shadow:none;background:#281d3c}
+.art-ready .board canvas{border:12px solid #9f805e;border-image:var(--tinker-frame) 12% stretch;border-radius:0}
+.controls{grid-area:controls;min-width:0;min-height:0;display:grid;gap:6px;overflow:visible;padding:0}
+.controls #status{font-size:13px;line-height:1.25;min-height:0;margin:0;padding:2px 0;text-align:center;overflow-wrap:anywhere}
+.controls .quick{display:flex;gap:6px;margin:0;justify-content:center}
+.controls .quick button{flex:1;min-width:0;min-height:44px;padding:5px 3px;font-size:13px;line-height:1.1;border-radius:13px}
+.controls .quick button[hidden]{display:none}
+body:not(.tilt-active) #cal{display:none}
+body.tilt-active .pad{display:none}
+.controls .pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:270px;width:100%;margin:auto}
+.controls .pad button,.controls .pad button:first-child,.controls .pad button:nth-child(2){grid-column:auto;min-height:44px;font-size:21px;padding:0;border-radius:12px}
+#settingsDialog .hint{line-height:1.4}
+#layoutMode{margin:8px 0}
+@media(orientation:landscape){
+ main{max-width:none;grid-template-rows:minmax(0,1fr);gap:0;padding:max(4px,env(safe-area-inset-top)) max(7px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left))}
+ header,.art-ready header{display:none}
+ section{grid-template-columns:minmax(0,1fr) clamp(180px,32%,310px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"board chooser" "board controls";gap:8px;padding:7px;align-items:stretch}
+ .controls{align-content:center;gap:6px}
+ .controls .quick{flex-wrap:wrap}
+ .controls .quick button{min-width:76px}
+ .toolbar{grid-template-columns:36px minmax(0,1fr) 36px;gap:4px}
+ .toolbar .home-link,#settingsOpen{width:36px;height:38px;min-height:38px}
+ .toolbar #level{min-height:38px;font-size:12px}
+ .controls .pad{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .controls .pad button{min-height:38px}
+}
+@media(orientation:portrait) and (max-height:570px){
+ header,.art-ready header{min-height:34px}
+ #biscuitMascot,#biscuitMascot.loaded{width:38px;height:38px}
+ header h1{font-size:18px}
+ section{gap:4px;padding:5px}
+ main{gap:3px}
+}
+</style></head><body><main><header><small>OHANA TINKER · PLAY LAB 01 · v0.9</small><img id="biscuitMascot" alt="Biscuit"/><h1><span class="brand-star" aria-hidden="true">✦</span>Biscuit’s Stardust Labyrinth</h1><p>Guide Biscuit's little star home.</p></header><section><div class="chooser"><div class="toolbar"><a class="home-link" href="./home.html" aria-label="All games" title="All games"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg></a><select id="level" aria-label="Choose board"><option>01 · First light</option><option>02 · The winding way</option><option>03 · Pickering's experiment</option><option>Relaxed · No holes</option></select><button id="settingsOpen" aria-label="Open settings" aria-haspopup="dialog" title="Settings"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-1.91 1.91-.06-.06A1.65 1.65 0 0 0 16 18.4a1.65 1.65 0 0 0-1 1.51V20h-2.7v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06-1.91-1.91.06-.06A1.65 1.65 0 0 0 7.9 15a1.65 1.65 0 0 0-1.5-1H6.3v-2.7h.1a1.65 1.65 0 0 0 1.5-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06 1.91-1.91.06.06a1.65 1.65 0 0 0 1.82.33 1.65 1.65 0 0 0 1-1.51V5.3H15v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06 1.91 1.91-.06.06a1.65 1.65 0 0 0-.33 1.82 1.65 1.65 0 0 0 1.51 1H21V14h-.09A1.65 1.65 0 0 0 19.4 15Z" transform="translate(-1.5 -1.5)"/></svg><span>Settings</span></button></div></div><div class="board"><canvas id="board" width="360" height="420" aria-label="Labyrinth game board"></canvas></div><div class="controls"><p id="status" role="status"></p><div class="row quick"><button id="quickTilt" class="primary">Enable tilt</button><button id="restart">Restart</button><button id="cal" disabled>Calibrate</button><button id="next" class="primary" hidden>Next board</button></div><div class="pad"><button data-dir="up" aria-label="Up">↑</button><button data-dir="left" aria-label="Left">←</button><button data-dir="down" aria-label="Down">↓</button><button data-dir="right" aria-label="Right">→</button></div></div></section><footer>Nothing goes wrong. Just a little less correctly sometimes.</footer></main><dialog id="settingsDialog" aria-labelledby="settingsHeading"><div class="settingsHeader"><h2 id="settingsHeading">Settings</h2><button id="settingsClose" autofocus>Done</button></div><p class="hint">Your game is paused while this menu is open.</p><div class="settingGroup"><h3>Motion controls</h3><button id="tilt" class="primary">Enable phone tilt</button><div class="row"><label for="gain">Tilt sensitivity</label><output id="percent">100%</output></div><input type="range" id="gain" min="40" max="180" step="10" value="100"><label style="display:flex;align-items:center;gap:9px;margin:8px 0"><input type="checkbox" id="reverseY" style="width:18px;height:18px"> Reverse forward/back tilt</label></div><p id="motion" class="hint">Hold the arrow buttons or use keyboard arrows. Motion requires a compatible browser and permission.</p><p class="hint">To recalibrate, return to the game and hold the phone at a comfortable angle.</p><div class="mode-label" id="layoutMode">Portrait mode · v0.9</div></dialog><script src="./labyrinth-art.js?v=1"></script><script>
 'use strict';
 const $=id=>document.getElementById(id), c=$('board').getContext('2d'), R=9;
 
@@ -155,7 +205,8 @@ function syncLayout(){
     boards=landscape?landscapeBoards:portraitBoards;
     W=landscape?PORTRAIT_H:PORTRAIT_W;H=landscape?PORTRAIT_W:PORTRAIT_H;
     $('board').width=W;$('board').height=H;
-    $('layoutMode').textContent=(landscape?'Landscape':'Portrait')+' mode · v0.8';
+    requestAnimationFrame(fitBoard);
+    $('layoutMode').textContent=(landscape?'Landscape':'Portrait')+' mode · v0.9';
   }
   lastAngle=angle;
   if(changed){
@@ -163,7 +214,8 @@ function syncLayout(){
     if(enabled){
       raw=neutral=null;needsCalibration=true;
       $('cal').disabled=true;
-      $('motion').textContent='Phone rotated. Hold it comfortably, then tap Calibrate angle.';
+      $('motion').textContent='Phone rotated. Hold it comfortably, then tap Calibrate.';
+      if(state==='play')$('status').textContent='Phone rotated. Tap Calibrate.';
     }
   }
 }
@@ -219,10 +271,11 @@ $('tilt').onclick=async()=>{if(enabled){window.removeEventListener('deviceorient
 // Keep the motion toggle inside Settings, with a quick enable shortcut during play.
 function updateQuickTilt(){
   $('quickTilt').hidden=enabled;
+  document.body.classList.toggle('tilt-active',enabled);
 }
 $('quickTilt').onclick=()=>$('tilt').click();
 const originalTiltHandler=$('tilt').onclick;
-$('tilt').onclick=async()=>{await originalTiltHandler();updateQuickTilt();};
+$('tilt').onclick=async()=>{await originalTiltHandler();updateQuickTilt();if(!enabled&&$('motion').textContent.includes('unavailable'))$('status').textContent='Tilt unavailable. Use the arrows.';};
 const settingsDialog=$('settingsDialog');
 $('settingsOpen').onclick=()=>{
   if(settingsDialog.open)return;
@@ -234,7 +287,7 @@ settingsDialog.addEventListener('close',()=>{
   keys.clear();vx=vy=0;settingsPaused=false;
   $('settingsOpen').focus({preventScroll:true});
 });
-$('cal').onclick=()=>{if(raw){neutral=raw.slice();needsCalibration=false;tilt=[0,0];vx=vy=0;$('motion').textContent='Calibrated. Your current angle is level.';}};
+$('cal').onclick=()=>{if(raw){neutral=raw.slice();needsCalibration=false;tilt=[0,0];vx=vy=0;$('motion').textContent='Calibrated. Your current angle is level.';if(state==='play')$('status').textContent='Roll the golden star into the glowing blue nest.';}};
 const map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',a:'left',s:'down',d:'right'};
 window.addEventListener('keydown',e=>{if(!settingsPaused&&map[e.key]&&!['INPUT','SELECT'].includes(document.activeElement.tagName)){e.preventDefault();keys.add(map[e.key]);}});window.addEventListener('keyup',e=>keys.delete(map[e.key]));window.addEventListener('blur',()=>{keys.clear();vx=vy=0});
 document.querySelectorAll('[data-dir]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(b.dataset.dir)};for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>keys.delete(b.dataset.dir));});
@@ -290,5 +343,23 @@ function draw(){
   }
   if(state==='won'){c.font='24px Georgia';c.textAlign='center';c.fillStyle='#fff1c4';c.fillText('✧',gx,gy-24);}
 }
+// Size the canvas to its actual remaining screen space, including the artwork border.
+const boardSlot=document.querySelector('.board'),gameCanvas=$('board');
+function fitBoard(){
+ const style=getComputedStyle(gameCanvas);
+ const bx=parseFloat(style.borderLeftWidth)+parseFloat(style.borderRightWidth),by=parseFloat(style.borderTopWidth)+parseFloat(style.borderBottomWidth);
+ const scale=Math.max(0,Math.min((boardSlot.clientWidth-bx)/W,(boardSlot.clientHeight-by)/H));
+ gameCanvas.style.width=(W*scale+bx)+'px';gameCanvas.style.height=(H*scale+by)+'px';
+}
+function fitViewport(){
+ const h=window.visualViewport?.height||window.innerHeight;
+ document.documentElement.style.setProperty('--game-height',Math.floor(h)+'px');
+ requestAnimationFrame(fitBoard);
+}
+window.addEventListener('resize',fitViewport);
+window.visualViewport?.addEventListener('resize',fitViewport);
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(fitBoard).observe(boardSlot);
+window.addEventListener('orientationchange',()=>requestAnimationFrame(fitBoard));
+fitViewport();
 let last=performance.now();function frame(t){const dt=Math.min((t-last)/1000,.045);last=t;for(let j=0;j<3;j++)step(dt/3);draw();requestAnimationFrame(frame)}syncLayout();reset();requestAnimationFrame(frame);
 </script></body></html>
