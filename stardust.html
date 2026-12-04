@@ -11,32 +11,25 @@
 </head>
 <body><main><header><small>OHANA TINKER · PLAY LAB 03</small><h1>Biscuit &amp; Button's<br>Stardust Trails</h1><p>A little magic, a path of your own.</p></header>
 <div class="panel"><canvas id="board" width="720" height="840" aria-label="Draw ribbons of light on the game board to guide falling stardust"></canvas>
-<div class="side"><div class="nav"><a href="./">Labyrinth</a><a href="./weather.html?v=6">Weather Factory</a><small>v0.3</small></div>
-<div class="row"><label for="level">Puzzle</label><select id="level"><option>01 · First light</option><option>02 · Two sleepy stars</option><option>03 · Around the moonstone</option><option>04 · A little support</option><option>05 · Hanging bridges</option><option>06 · The balancing act</option></select></div>
+<div class="side"><div class="nav"><a href="./">Labyrinth</a><a href="./weather.html?v=6">Weather Factory</a><small>v0.4</small></div>
+<div class="row"><label for="level">Puzzle</label><select id="level"><option>01 · First light</option><option>02 · Two sleepy stars</option><option>03 · Around the moonstone</option><option>04 · A little support</option><option>05 · Resting bridges</option><option>06 · The balancing act</option></select></div>
 <p id="status" role="status">Draw a sloping ribbon from below Biscuit toward the sleeping star.</p>
 <div class="row"><span>Stars awakened</span><strong id="progress">0 / 1</strong></div>
 <div id="ink">Ribbon remaining</div><div id="inkBar"><div id="inkFill"></div></div>
 <div class="row"><button id="undo">Undo ribbon</button><button id="clear">Clear ribbons</button></div>
 <div class="row"><button id="flow" class="primary">Pause flow</button><button id="restart">Restart</button><button id="next" hidden>Next puzzle</button></div>
-<p class="hint">Draw directly on the board. Stardust bounces and rolls along your ribbons. In puzzles 4–6, ribbons have weight. Two anchors hold a ribbon; one lets it swing. Moonstones can support it. You can pause while drawing. Awakened stars stay lit until you restart.</p></div></div></main>
+<p class="hint">Draw directly on the board. Stardust bounces and rolls along your ribbons. In puzzles 4–6, ribbons have weight. Golden pegs and moonstones are solid supports, not glue. Balance the ribbon above them. You can pause while drawing. Awakened stars stay lit until you restart.</p></div></div></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),canvas=$('board'),ctx=canvas.getContext('2d');
 const W=360,H=420,R=2.8,INK=1000;
-const levels=[
- {source:[180,60],targets:[[285,350]],stone:[]},
- {source:[180,60],targets:[[65,350],[295,350]],stone:[]},
- {source:[180,60],targets:[[62,350],[295,350]],stone:[{x:125,y:190,w:110,h:22}]},
- {source:[180,60],targets:[[285,350]],stone:[],anchors:[[125,125],[255,220]]},
- {source:[180,60],targets:[[65,350],[295,350]],stone:[],anchors:[[180,130],[90,220],[270,220]]},
- {source:[180,60],targets:[[65,350],[295,350]],stone:[{x:155,y:235,w:50,h:18}],anchors:[[180,120],[95,195],[265,195],[65,280],[295,280]]}
-];
+const levels=[{"source":[180,60],"targets":[[285,350]],"stone":[]},{"source":[180,60],"targets":[[65,350],[295,350]],"stone":[]},{"source":[180,60],"targets":[[62,350],[295,350]],"stone":[{"x":125,"y":190,"w":110,"h":22}]},{"source":[180,60],"targets":[[270,350]],"stone":[],"anchors":[[145,145],[220,170]]},{"source":[180,60],"targets":[[90,350],[270,350]],"stone":[{"x":155,"y":245,"w":50,"h":18}],"anchors":[[110,175],[145,155],[215,155],[250,175]]},{"source":[180,60],"targets":[[80,365],[280,365]],"stone":[{"x":155,"y":245,"w":50,"h":18}],"anchors":[[110,175],[145,155],[215,155],[250,175]]}];
 let falling=[];
 let level=0,ribbons=[],active=null,pointer=null,particles=[],charges=[],running=true,won=false,spawn=0,last=performance.now(),elapsed=0;
 function reset(){
  ribbons=[];falling=[];active=null;pointer=null;particles=[];charges=levels[level].targets.map(()=>0);running=true;won=false;spawn=0;
  $('flow').disabled=false;$('flow').textContent='Pause flow';$('next').hidden=true;
- $('status').textContent=level===0?'Draw a sloping ribbon toward the sleeping star.':level<3?'Guide the stardust to every sleeping star.':'One anchor swings. Two anchors hold. Balance ribbons on moonstones.';
+ $('status').textContent=level===0?'Draw a sloping ribbon toward the sleeping star.':level<3?'Guide the stardust to every sleeping star.':'Rest ribbons on the golden pegs or moonstones. Nothing is glued.';
  update();
 }
 function length(line){let sum=0;for(let i=1;i<line.length;i++)sum+=Math.hypot(line[i].x-line[i-1].x,line[i].y-line[i-1].y);return sum}
@@ -52,70 +45,73 @@ function coords(e){const r=canvas.getBoundingClientRect(),b=5;return {x:clamp((e
 canvas.addEventListener('pointerdown',e=>{if(won||pointer!==null)return;e.preventDefault();pointer=e.pointerId;canvas.setPointerCapture(pointer);active=[coords(e)]});
 canvas.addEventListener('pointermove',e=>{if(pointer!==e.pointerId||!active)return;e.preventDefault();const p=coords(e),q=active[active.length-1],d=Math.hypot(p.x-q.x,p.y-q.y);if(d<2)return;const remain=INK-used();if(remain<2)return;if(d>remain){p.x=q.x+(p.x-q.x)*remain/d;p.y=q.y+(p.y-q.y)*remain/d;}active.push(p);update()});
 // Rigid drawn shapes with length-weighted mass and gravity-driven rotation.
-function bodyFor(line,anchors,stones){
+function bodyFor(line){
  let mass=0,cx=0,cy=0;
  for(let j=1;j<line.length;j++){const a=line[j-1],b=line[j],m=Math.hypot(b.x-a.x,b.y-a.y);mass+=m;cx+=m*(a.x+b.x)/2;cy+=m*(a.y+b.y)/2;}
  cx/=mass||1;cy/=mass||1;
- const pins=[];
- for(const [x,y] of anchors){
-  let best=Infinity,contact=null;
-  for(let j=1;j<line.length;j++){
-   const a=line[j-1],b=line[j],dx=b.x-a.x,dy=b.y-a.y;
-   const t=clamp(((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1),0,1);
-   const q={x:a.x+t*dx,y:a.y+t*dy},d=Math.hypot(x-q.x,y-q.y);
-   if(d<best){best=d;contact=q;}
-  }
-  if(best<=12)pins.push({x,y,contact});
- }
- let mode=pins.length>=2?'fixed':pins.length===1?'pin':'free';
- const pivot=pins.length===1?{x:pins[0].x,y:pins[0].y}:{x:cx,y:cy};
- const shift=pins.length===1?{x:pivot.x-pins[0].contact.x,y:pivot.y-pins[0].contact.y}:{x:0,y:0};
- const local=line.map(p=>({x:p.x+shift.x-pivot.x,y:p.y+shift.y-pivot.y}));
- const com={x:cx+shift.x-pivot.x,y:cy+shift.y-pivot.y};
+ const local=line.map(p=>({x:p.x-cx,y:p.y-cy}));
  let inertia=0;
  for(let j=1;j<local.length;j++){const a=local[j-1],b=local[j],m=Math.hypot(b.x-a.x,b.y-a.y);inertia+=m*(a.x*a.x+a.x*b.x+b.x*b.x+a.y*a.y+a.y*b.y+b.y*b.y)/3;}
- return {mode,local,com,inertia:Math.max(25,inertia/(mass||1)),x:pivot.x,y:pivot.y,angle:0,w:0,vx:0,vy:0};
+ return {local,inertia:Math.max(25,inertia/(mass||1)),x:cx,y:cy,angle:0,w:0,vx:0,vy:0};
 }
 function worldLine(body){
  const c=Math.cos(body.angle),s=Math.sin(body.angle);
  return body.local.map(p=>({x:body.x+c*p.x-s*p.y,y:body.y+s*p.x+c*p.y}));
 }
-function advanceBody(body,dt,stones){
- if(body.mode==='fixed')return;
- const g=340;
- if(body.mode==='pin'){
-  const rx=Math.cos(body.angle)*body.com.x-Math.sin(body.angle)*body.com.y;
-  body.w=(body.w+g*rx/body.inertia*dt)*Math.exp(-1.5*dt);
-  body.angle+=body.w*dt;return;
- }
- // Free rigid bodies fall, with unilateral contacts on moonstone tops.
+function advanceBody(body,dt,stones,pegs){
  const old=worldLine(body);
- body.vy+=g*dt;body.x+=body.vx*dt;body.y+=body.vy*dt;body.angle+=body.w*dt;
- const next=worldLine(body);let contacts=[];
- for(const stone of stones){
-  for(let j=0;j<next.length;j++){
-   const p=next[j],q=old[j],top=stone.y-3;
-   if(p.x>=stone.x&&p.x<=stone.x+stone.w&&q.y<=top+2&&p.y>=top)contacts.push({x:p.x,y:p.y,top});
+ body.vy+=340*dt;body.x+=body.vx*dt;body.y+=body.vy*dt;body.angle+=body.w*dt;
+ for(let iter=0;iter<6;iter++){
+  const points=worldLine(body),contacts=[];
+  for(const [x,y] of pegs){
+   let best=null;
+   for(let j=1;j<points.length;j++){
+    const a=points[j-1],b=points[j],dx=b.x-a.x,dy=b.y-a.y;
+    const t=clamp(((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1),0,1);
+    const px=a.x+t*dx,py=a.y+t*dy,d=Math.hypot(px-x,py-y);
+    if(d<10&&(!best||10-d>best.depth)){
+     let nx=d>.001?(px-x)/d:0,ny=d>.001?(py-y)/d:-1;
+     best={px,py,nx,ny,depth:10-d};
+    }
+   }
+   if(best)contacts.push(best);
+  }
+  for(const stone of stones){
+   let best=null;
+   for(let j=1;j<points.length;j++){
+    const a=points[j-1],b=points[j],dx=b.x-a.x,dy=b.y-a.y;
+    const lo=Math.max(Math.min(a.x,b.x),stone.x),hi=Math.min(Math.max(a.x,b.x),stone.x+stone.w);
+    if(lo>hi)continue;
+    for(const px of [lo,hi]){
+     const t=Math.abs(dx)>.001?clamp((px-a.x)/dx,0,1):0;
+     const py=a.y+t*dy,prev=old[j-1].y+(old[j].y-old[j-1].y)*t;
+     if(py>stone.y-3&&prev<=stone.y+2&&py<stone.y+12){const q={px,py,nx:0,ny:-1,depth:py-stone.y+3};if(!best||q.depth>best.depth)best=q;}
+    }
+   }
+   if(best)contacts.push(best);
+  }
+  if(!contacts.length)break;
+  for(const q of contacts){
+   const rx=q.px-body.x,ry=q.py-body.y,cross=rx*q.ny-ry*q.nx,inv=1+cross*cross/body.inertia;
+   const corr=Math.max(0,q.depth-.08)*.75/inv;
+   body.x+=q.nx*corr;body.y+=q.ny*corr;body.angle+=cross*corr/body.inertia;
+   const vn=(body.vx-body.w*ry)*q.nx+(body.vy+body.w*rx)*q.ny;
+   if(vn<0){
+    const impulse=-vn/inv;
+    body.vx+=impulse*q.nx;body.vy+=impulse*q.ny;body.w+=impulse*cross/body.inertia;
+    const tx=-q.ny,ty=q.nx,tc=rx*ty-ry*tx;
+    const vt=(body.vx-body.w*ry)*tx+(body.vy+body.w*rx)*ty;
+    const friction=clamp(-vt/(1+tc*tc/body.inertia),-impulse*1.15,impulse*1.15);
+    body.vx+=friction*tx;body.vy+=friction*ty;body.w+=friction*tc/body.inertia;
+   }
   }
  }
- if(contacts.length){
-  const deepest=Math.max(...contacts.map(p=>p.y-p.top));
-  body.y-=deepest;
-  const lo=Math.min(...contacts.map(p=>p.x)),hi=Math.max(...contacts.map(p=>p.x));
-  const contact=clamp(body.x,lo,hi),rx=contact-body.x;
-  // An off-centre contact creates torque; a broad base can support the centre of mass.
-  if(body.x>=lo&&body.x<=hi&&Math.abs(body.w)<.7){body.vy=0;body.w*=Math.exp(-12*dt);body.vx*=Math.exp(-12*dt);}
-  else{
-   const velocity=body.vy+body.w*rx;
-   const impulse=Math.max(0,velocity)/(1+rx*rx/body.inertia);
-   body.vy-=impulse;body.w-=impulse*rx/body.inertia;body.w*=Math.exp(-.8*dt);
-  }
- }
+ body.w*=Math.exp(-.8*dt);
 }
 function refreshBodies(dt){
  for(let j=ribbons.length-1;j>=0;j--){
   const line=ribbons[j],body=line.body;if(!body)continue;
-  for(let k=0;k<4;k++)advanceBody(body,dt/4,levels[level].stone);
+  for(let k=0;k<4;k++)advanceBody(body,dt/4,levels[level].stone,levels[level].anchors||[]);
   const points=worldLine(body);
   for(let k=0;k<line.length;k++){line[k].x=points[k].x;line[k].y=points[k].y;}
   if(points.every(p=>p.y>H+20)){ribbons.splice(j,1);}
@@ -126,10 +122,9 @@ function finish(e){
  if(active&&length(active)>5){
   if(level<3)ribbons.push(active);
   else{
-   active.body=bodyFor(active,levels[level].anchors||[],levels[level].stone);
+   active.body=bodyFor(active);
    ribbons.push(active);
-   const mode=active.body.mode;
-   $('status').textContent=mode==='fixed'?'Two anchors secured.':mode==='pin'?'One anchor: the ribbon can swing.':'Gravity is active. Find a support or attach to anchors.';
+   $('status').textContent='Balance your ribbon on the golden pegs.';
   }
  }
  active=null;pointer=null;update();
@@ -149,7 +144,7 @@ function surfaces(){
 }
 function step(p,dt,segs){
  const ox=p.x,oy=p.y;
- p.vy=Math.min(215,p.vy+270*dt);p.vx*=Math.exp(-.6*dt);
+ p.vy=Math.min(215,p.vy+270*dt);p.vx*=Math.exp(-(level>=3?2.5:.9)*dt);
  let nx=ox+p.vx*dt,ny=oy+p.vy*dt;
  let hit=null,best=2;
  for(const s of segs){
@@ -167,7 +162,7 @@ function step(p,dt,segs){
  const norm=Math.sqrt(1+sl*sl),normalX=sl/norm,normalY=-1/norm;
  const impact=p.vx*normalX+p.vy*normalY;
  if(impact<-32){
-  const bounce=p.bounce??.28;
+  const bounce=(p.bounce??.28)*(level>=3?.75:1);
   p.vx=clamp(p.vx-(1+bounce)*impact*normalX,-150,150);
   p.vy=p.vy-(1+bounce)*impact*normalY;
  }else{
@@ -178,7 +173,7 @@ function step(p,dt,segs){
  const targets=levels[level].targets;
  for(let j=0;j<targets.length;j++){
  const [x,y]=targets[j];
- if(Math.hypot(p.x-x,p.y-y)<21){charges[j]=Math.min(1,charges[j]+.07);p.dead=true;return}
+ if(Math.hypot(p.x-x,p.y-y)<(level>=3?34:25)){charges[j]=Math.min(1,charges[j]+.07);p.dead=true;return}
  }
  if(p.y>H+10||p.x<-15||p.x>W+15)p.dead=true;
 }
@@ -197,9 +192,10 @@ function draw(){
  for(const p of particles){ctx.shadowColor='#ffd382';ctx.shadowBlur=5;circle(p.x,p.y,p.size??R,'#f9d786');ctx.shadowBlur=0;circle(p.x-.6,p.y-.7,.8,'#fff8d8')}
 }
 function frame(t){const dt=Math.max(0,Math.min((t-last)/1000,.045));last=t;
+ if(level>=3&&!won)refreshBodies(dt);
  if(running&&!won){spawn+=dt;while(spawn>.075){spawn-=.075;const [x,y]=levels[level].source;particles.push({x:x+(Math.random()-.5)*6,y,vx:(Math.random()-.5)*16,vy:8,bounce:.20+Math.random()*.16,size:1.4+Math.random()*1.5})}
- if(level>=3)refreshBodies(dt);
- const segs=surfaces();for(const p of particles)for(let j=0;j<5&&!p.dead;j++)step(p,dt/5,segs);particles=particles.filter(p=>!p.dead);update()}
+ 
+ const segs=surfaces();for(const p of particles)for(let j=0;j<5&&!p.dead;j++)step(p,dt/5,segs);particles=particles.filter(p=>!p.dead).slice(-350);update()}
  for(const f of falling){f.vy+=320*dt;f.offset+=f.vy*dt;}falling=falling.filter(f=>f.offset<H);
  ctx.setTransform(2,0,0,2,0,0);draw();requestAnimationFrame(frame)}
 reset();requestAnimationFrame(frame);
