@@ -2,14 +2,14 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#20152e"><title>Nimbus’s Weather Factory | Ohana Tinker</title>
 <style>
 *{box-sizing:border-box}html{background:#20152e;color-scheme:dark}body{margin:0;font:15px system-ui,sans-serif;color:#f7e7cc;background:radial-gradient(ellipse at 20% 0,#53385b,#20152e 75%);min-height:100dvh}main{max-width:480px;margin:auto;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}header{text-align:center}small{color:#e5bd83;letter-spacing:2px}h1{font:600 29px Georgia,serif;color:#ffdfaa;margin:7px 0}p{color:#d8c4dc;margin:7px 0;line-height:1.4}a{color:#edc68d}button,select{font:inherit;color:#f8e5c7;background:linear-gradient(#60405c,#382740);border:1px solid #b68a60;border-radius:13px;min-height:44px;padding:8px 12px;cursor:pointer}button:active{background:#755071}button[hidden]{display:none}.primary{background:linear-gradient(#f7d49a,#c99760);color:#352036;font-weight:650}.panel{margin-top:12px;padding:12px;background:#2c203b;border:1px solid #97704e;border-radius:19px;box-shadow:0 7px 22px #130d20aa}.row{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:8px 0}.row button{flex:1}#garden{width:100%;display:block;aspect-ratio:360/400;background:#261d3b;border:5px solid #b17b51;border-radius:15px;touch-action:manipulation}#garden button{cursor:pointer}#status{color:#fbdba3;min-height:42px;text-align:center}#channels{display:flex;flex-wrap:wrap;gap:6px}#channels button{flex:1;min-width:75px;font-size:12px}#channels button:focus-visible{outline:2px solid white}.hint{font-size:12px;text-align:center;color:#cbb7d2}#levels{max-width:70%}#progress{font-variant-numeric:tabular-nums;color:#a6dfdc}svg text{font-family:system-ui,sans-serif;user-select:none}.stream{stroke-dasharray:4 8;animation:flow .55s linear infinite}@keyframes flow{to{stroke-dashoffset:-24}}@media(prefers-reduced-motion:reduce){.stream{animation:none}}@media(orientation:landscape){main{max-width:1000px;padding:max(5px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}header{display:none}.panel{margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,300px);grid-template-areas:"board side";gap:12px;min-height:0}#garden{grid-area:board;width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 38px);justify-self:center;align-self:center}.side{grid-area:side;max-height:calc(100dvh - 38px);overflow:auto}.side .row{margin:5px 0}.side button{min-height:38px}}
-</style></head><body><main><header><small>OHANA TINKER · PLAY LAB 02</small><h1>Nimbus’s Weather Factory</h1><p>A little rain goes a long way.</p></header><div class="panel"><svg id="garden" viewBox="0 0 360 400" role="img" aria-label="Garden with water channels and three plants"></svg><div class="side"><div class="row"><a href="./">← Stardust Labyrinth</a><small>v0.2</small></div><div class="row"><label for="levels">Garden</label><select id="levels"><option>A thirsty garden</option><option>Twisting streams</option><option>Pickering’s plumbing</option></select></div><p id="status" role="status">Tap a wooden plank to tilt it. Guide the rain into all three pots.</p><div id="channels" aria-label="Turn channels"></div><div class="row"><span>Plants blooming</span><strong id="progress">0 / 3</strong></div><div class="row"><button id="rain" class="primary">Pause rain</button><button id="restart">Restart</button><button id="next" hidden>Next garden</button></div><p class="hint">No timer. Plants keep the water they collect. You can turn channels while it rains.</p></div></div></main>
+</style></head><body><main><header><small>OHANA TINKER · PLAY LAB 02</small><h1>Nimbus’s Weather Factory</h1><p>A little rain goes a long way.</p></header><div class="panel"><svg id="garden" viewBox="0 0 360 400" role="img" aria-label="Garden with water channels and three plants"></svg><div class="side"><div class="row"><a href="./">← Stardust Labyrinth</a><small>v0.3</small></div><div class="row"><label for="levels">Garden</label><select id="levels"><option>A thirsty garden</option><option>Twisting streams</option><option>Pickering’s plumbing</option></select></div><p id="status" role="status">Tap a wooden plank to tilt it. Guide the rain into all three pots.</p><div id="channels" aria-label="Turn channels"></div><div class="row"><span>Plants blooming</span><strong id="progress">0 / 3</strong></div><div class="row"><button id="rain" class="primary">Pause rain</button><button id="restart">Restart</button><button id="next" hidden>Next garden</button></div><p class="hint">No timer. Plants keep the water they collect. You can turn channels while it rains.</p></div></div></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), svg=$('garden');
 const ns='http://www.w3.org/2000/svg';
 const layouts=[[[[180,112,52,-1]],[[120,224,52,-1],[240,224,52,1]]],[[[180,99,30,1]],[[180,171,52,-1]],[[120,251,52,1],[240,251,52,-1]]],[[[180,98,52,-1]],[[120,171,26,1],[240,171,26,-1]],[[120,251,52,-1],[240,251,52,1]]]];
 // Water travels vertically under gravity and slides along the actual wooden surface.
-let level=0,nodes=[],plants=[0,0,0],running=true,won=false,particles=[],last=performance.now(),spawn=0;
+let level=0,nodes=[],plants=[0,0,0],running=true,won=false,particles=[],splashes=[],last=performance.now(),spawn=0;
 const xs=[60,180,300],goalY=338;
 function make(tag,attrs,parent=svg){
  const e=document.createElementNS(ns,tag);
@@ -19,7 +19,7 @@ function make(tag,attrs,parent=svg){
 function build(){
  let index=0;
  nodes=layouts[level].map(row=>row.map(([x,y,half,dir])=>({id:index++,x,y,half,dir})));
- plants=[0,0,0];particles=[];running=true;won=false;spawn=0;
+ plants=[0,0,0];particles=[];splashes=[];running=true;won=false;spawn=0;
  $('rain').textContent='Pause rain';$('next').hidden=true;
  $('status').textContent='Tap a wooden plank to tilt it. Guide the rain into all three pots.';
  $('channels').replaceChildren();
@@ -93,48 +93,81 @@ function updatePlants(){
  if(done===3&&!won){won=true;running=false;particles=[];$('status').textContent='All three plants are blooming! Nimbus did it.';$('rain').textContent='Rain complete';$('rain').disabled=true;$('next').hidden=false;}
 }
 function emit(){
- particles.push({x:180+(Math.random()-.5)*8,y:75,vy:0,on:null,skip:null});
+ particles.push({x:180+(Math.random()-.5)*7,y:75,vx:(Math.random()-.5)*5,vy:12+Math.random()*8,speed:0,on:null,skip:null,r:1.45+Math.random()*.65});
 }
-function moveDrop(p,dt){
+function splash(x,y,amount=3){
+ for(let j=0;j<amount&&splashes.length<85;j++){
+  splashes.push({x,y,vx:(Math.random()-.5)*55,vy:-12-Math.random()*25,life:.23+Math.random()*.17});
+ }
+}
+function moveDrop(p,dt,quiet=false){
  if(p.on){
   const n=p.on;
-  p.x+=n.dir*105*dt;
+  p.speed=Math.min(108,p.speed+175*dt);
+  p.vx=n.dir*p.speed;
+  p.x+=p.vx*dt;
   const edge=n.x+n.dir*n.half;
   if((p.x-edge)*n.dir>=0){
-   p.x=edge+n.dir*8;
-   p.y=surface(n,edge);
-   p.skip=n;p.on=null;p.vy=25;
-  }else p.y=surface(n,p.x);
+   // Leave the lip with a little horizontal momentum, not a sudden jump.
+   p.x=edge+n.dir*5;
+   p.y=surface(n,edge)+2;
+   p.skip=n;p.on=null;p.vx=n.dir*(10+p.speed*.075);p.vy=19+p.speed*.19;
+  }else{
+   p.y=surface(n,p.x)+.4*Math.sin(p.x*.42);
+   p.vy=p.speed*.38;
+  }
   return;
  }
- const oldY=p.y;
- p.vy=Math.min(225,p.vy+330*dt);
- const nextY=p.y+p.vy*dt;
- let hit=null,hitY=Infinity;
+ const ox=p.x,oy=p.y;
+ p.vy=Math.min(245,p.vy+360*dt);
+ p.vx*=Math.exp(-1.6*dt);
+ const nx=ox+p.vx*dt,ny=oy+p.vy*dt;
+ let hit=null,first=Infinity;
  for(const n of nodes.flat()){
-  if(n===p.skip||Math.abs(p.x-n.x)>n.half+1)continue;
-  const y=surface(n,p.x);
-  if(oldY<=y&&nextY>=y&&y<hitY){hit=n;hitY=y;}
+  if(n===p.skip)continue;
+  const d0=oy-surface(n,ox),d1=ny-surface(n,nx);
+  if(d0<=0&&d1>=0&&d1>d0){
+   const t=-d0/(d1-d0),hx=ox+(nx-ox)*t;
+   if(Math.abs(hx-n.x)<=n.half&&t<first){hit=n;first=t;}
+  }
  }
- if(hit){p.on=hit;p.y=hitY;p.vy=0;p.skip=null;return;}
- p.y=nextY;
- if(oldY<goalY+7&&p.y>=goalY+7){
-  const j=xs.findIndex(x=>Math.abs(p.x-x)<=19);
-  if(j>=0){plants[j]=Math.min(1,plants[j]+.085);p.done=true;}
+ if(hit){
+  p.x=ox+(nx-ox)*first;p.y=surface(hit,p.x);
+  p.on=hit;p.speed=22+Math.min(28,p.vy*.12);p.vx=hit.dir*p.speed;p.vy=p.speed*.38;p.skip=null;
+  if(!quiet&&Math.random()<.12)splash(p.x,p.y,2);
+  return;
  }
- if(p.y>410)p.done=true;
+ p.x=nx;p.y=ny;
+ if(oy<goalY+7&&ny>=goalY+7){
+  const t=(goalY+7-oy)/(ny-oy),hx=ox+(nx-ox)*t;
+  const j=xs.findIndex(x=>Math.abs(hx-x)<=19);
+  if(j>=0){plants[j]=Math.min(1,plants[j]+.022);p.done=true;if(!quiet&&Math.random()<.28)splash(hx,goalY+5,3);}
+ }
+ if(p.y>410||p.x<-12||p.x>372)p.done=true;
 }
 function tick(time){
- const dt=Math.min((time-last)/1000,.05);last=time;
+ const dt=Math.max(0,Math.min((time-last)/1000,.05));last=time;
  if(running&&!won){
-  spawn+=dt;while(spawn>.18){spawn-=.18;emit();}
+  spawn+=dt;while(spawn>.046){spawn-=.046;emit();}
   for(const p of particles)for(let j=0;j<4&&!p.done;j++)moveDrop(p,dt/4);
-  particles=particles.filter(p=>!p.done);updatePlants();
+  particles=particles.filter(p=>!p.done);
+  for(const p of splashes){p.life-=dt;p.vy+=230*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;}
+  splashes=splashes.filter(p=>p.life>0);updatePlants();
  }
  dropsGroup.replaceChildren();
+ // Draw short translucent ribbons in the direction each particle travels.
+ const paths=['','',''];
  for(const p of particles){
-  make('ellipse',{cx:p.x,cy:p.y,rx:p.on?3.2:2.4,ry:p.on?2.5:4.3,fill:'#9ee5f2',opacity:.9},dropsGroup);
+  const speed=Math.hypot(p.vx,p.vy)||1;
+  const len=p.on?5:Math.min(12,3+speed*.045);
+  const dx=p.vx/speed*len,dy=p.vy/speed*len;
+  const sx=p.x-dx,sy=p.y-dy;
+  const d='M'+sx.toFixed(2)+' '+sy.toFixed(2)+' Q'+(p.x-dx*.4).toFixed(2)+' '+(p.y-dy*.65).toFixed(2)+' '+p.x.toFixed(2)+' '+p.y.toFixed(2)+' ';
+  paths[0]+=d;paths[1]+=d;paths[2]+=d;
  }
+ const colors=['#5bb8e5','#86d9ef','#d0f7ff'], widths=[5.4,3.3,1.1], opacities=[.23,.78,.65];
+ for(let j=0;j<3;j++)if(paths[j])make('path',{d:paths[j],fill:'none',stroke:colors[j],'stroke-width':widths[j],'stroke-linecap':'round','stroke-linejoin':'round',opacity:opacities[j]},dropsGroup);
+ for(const p of splashes)make('circle',{cx:p.x,cy:p.y,r:1.1,fill:'#b8eeff',opacity:Math.min(.8,p.life*3)},dropsGroup);
  requestAnimationFrame(tick);
 }
 $('rain').onclick=()=>{if(won)return;running=!running;$('rain').textContent=running?'Pause rain':'Resume rain';};
