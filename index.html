@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ohana Tinker | Stardust Labyrinth</title><style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#3b354e,#191a25 75%);color:#f4e9d8;font:15px system-ui,sans-serif;min-height:100vh}main{max-width:460px;margin:auto;padding:16px 12px 24px}header{text-align:center}small{letter-spacing:2px;color:#d6bb8c}h1{font:32px Georgia,serif;margin:8px 0}p{margin:6px 0;color:#d2c7da}section{background:#272738;border:1px solid #514b60;border-radius:18px;padding:13px;margin-top:14px}select,button{font:inherit;color:#f4e9d8;background:#3a374c;border:1px solid #625a72;border-radius:10px;padding:10px;min-height:44px}button{touch-action:none;user-select:none;cursor:pointer}button:disabled{opacity:.4}button:active{background:#796785}button[hidden]{display:none}.primary{background:#dfbb85;color:#30243a;font-weight:650}.row{display:flex;gap:8px;margin:8px 0;align-items:center;justify-content:space-between}.row button{flex:1}.board{border:4px solid #9f805e;border-radius:14px;overflow:hidden;background:#332b40}canvas{width:100%;max-height:55vh;object-fit:contain;display:block;aspect-ratio:6/7}#status{text-align:center;min-height:42px;color:#f2d29e;padding-top:7px}input{width:100%;accent-color:#dfbb85}.pad{display:grid;grid-template-columns:repeat(3,54px);justify-content:center;gap:5px}.pad button:first-child{grid-column:2}.pad button:nth-child(2){grid-column:1}.pad button{font-size:24px;padding:4px}.hint,footer{font-size:12px;text-align:center;color:#bcb1c7}footer{padding:14px}label{font-size:13px}
-</style></head><body><main><header><small>OHANA TINKER · PLAY LAB 01</small><h1>Stardust Labyrinth</h1><p>Guide Biscuit's little star home.</p></header><section><div class="row"><label for="level">Board</label><select id="level"><option>01 · First light</option><option>02 · The winding way</option><option>03 · Pickering's experiment</option><option>Relaxed · No holes</option></select></div><div class="board"><canvas id="board" width="360" height="420" aria-label="Labyrinth game board"></canvas></div><p id="status" role="status"></p><div class="row"><button id="tilt" class="primary">Enable phone tilt</button><button id="restart">Restart</button></div><div class="row"><button id="cal" disabled>Calibrate angle</button><button id="next" hidden>Next board</button></div><div class="row"><label for="gain">Tilt sensitivity</label><output id="percent">100%</output></div><input type="range" id="gain" min="40" max="180" step="10" value="100"><p id="motion" class="hint">Hold the arrow buttons or use keyboard arrows. Motion requires a compatible browser and permission.</p><div class="pad"><button data-dir="up" aria-label="Up">↑</button><button data-dir="left" aria-label="Left">←</button><button data-dir="down" aria-label="Down">↓</button><button data-dir="right" aria-label="Right">→</button></div></section><footer>Nothing goes wrong. Just a little less correctly sometimes.</footer></main><script>
+</style></head><body><main><header><small>OHANA TINKER · PLAY LAB 01 · v0.2</small><h1>Stardust Labyrinth</h1><p>Guide Biscuit's little star home.</p></header><section><div class="row"><label for="level">Board</label><select id="level"><option>01 · First light</option><option>02 · The winding way</option><option>03 · Pickering's experiment</option><option>Relaxed · No holes</option></select></div><div class="board"><canvas id="board" width="360" height="420" aria-label="Labyrinth game board"></canvas></div><p id="status" role="status"></p><div class="row"><button id="tilt" class="primary">Enable phone tilt</button><button id="restart">Restart</button></div><div class="row"><button id="cal" disabled>Calibrate angle</button><button id="next" hidden>Next board</button></div><div class="row"><label for="gain">Tilt sensitivity</label><output id="percent">100%</output></div><input type="range" id="gain" min="40" max="180" step="10" value="100"><label style="display:flex;align-items:center;gap:9px;margin:8px 0"><input type="checkbox" id="reverseY" style="width:18px;height:18px"> Reverse forward/back tilt</label><p id="motion" class="hint">Hold the arrow buttons or use keyboard arrows. Motion requires a compatible browser and permission.</p><div class="pad"><button data-dir="up" aria-label="Up">↑</button><button data-dir="left" aria-label="Left">←</button><button data-dir="down" aria-label="Down">↓</button><button data-dir="right" aria-label="Right">→</button></div></section><footer>Nothing goes wrong. Just a little less correctly sometimes.</footer></main><script>
 'use strict';
 const $=id=>document.getElementById(id), c=$('board').getContext('2d'), W=360,H=420,R=9;
 const boards=[
@@ -13,7 +13,42 @@ const boards=[
 let i=0,x,y,vx,vy,state,enabled=false,raw=null,neutral=null,tilt=[0,0];const keys=new Set();const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function reset(){[x,y]=boards[i].start;vx=vy=0;state='play';keys.clear();$('next').hidden=true;$('status').textContent='Roll the golden star into the glowing blue nest.';}
 $('level').onchange=()=>{i=$('level').selectedIndex;reset()};$('restart').onclick=reset;$('next').onclick=()=>{i=(i+1)%boards.length;$('level').selectedIndex=i;reset()};$('gain').oninput=()=>{$('percent').value=$('gain').value+'%'};
-function orient(e){if(!Number.isFinite(e.beta)||!Number.isFinite(e.gamma))return;raw=[e.gamma,e.beta];if(!neutral){neutral=raw.slice();$('cal').disabled=false;$('motion').textContent='Tilt active. Calibrate again if you change position.';}const dx=clamp((raw[0]-neutral[0])/25,-1,1),dy=clamp((raw[1]-neutral[1])/25,-1,1),a=((screen.orientation&&screen.orientation.angle)||window.orientation||0)*Math.PI/180;tilt=[dx*Math.cos(a)+dy*Math.sin(a),dy*Math.cos(a)-dx*Math.sin(a)];}
+// Use the calibrated phone plane as a virtual horizontal surface.
+// The columns of the W3C Z-X-Y rotation matrix are the phone's axes.
+function axes(alpha,beta,gamma) {
+  const k=Math.PI/180,a=alpha*k,b=beta*k,g=gamma*k;
+  const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cg=Math.cos(g),sg=Math.sin(g);
+  return [
+    [ca*cg-sa*sb*sg,sa*cg+ca*sb*sg,-cb*sg],
+    [-sa*cb,ca*cb,sb],
+    [ca*sg+sa*sb*cg,sa*sg-ca*sb*cg,cb*cg]
+  ];
+}
+function virtualTilt(current,reference,angle,reverse) {
+  const [right,up]=axes(...current), normal=axes(...reference)[2];
+  const product=(u,v)=>u[0]*v[0]+u[1]*v[1]+u[2]*v[2];
+  const scale=Math.sin(25*Math.PI/180);
+  const x=-product(normal,right)/scale,y=product(normal,up)/scale;
+  const a=angle*Math.PI/180;
+  let sx=x*Math.cos(a)+y*Math.sin(a),sy=y*Math.cos(a)-x*Math.sin(a);
+  if(reverse)sy=-sy;
+  const length=Math.hypot(sx,sy);
+  if(length<0.025)return [0,0];
+  const factor=Math.min(1,1/length)*(1-0.025/length);
+  return [sx*factor,sy*factor];
+}
+function orient(e) {
+  if(!Number.isFinite(e.beta)||!Number.isFinite(e.gamma))return;
+  raw=[Number.isFinite(e.alpha)?e.alpha:0,e.beta,e.gamma];
+  if(!neutral){
+    neutral=raw.slice();
+    $('cal').disabled=false;
+    $('motion').textContent='Tilt active. Your starting position is level. Calibrate again if you change position.';
+  }
+  const angle=(screen.orientation&&screen.orientation.angle)||window.orientation||0;
+  tilt=virtualTilt(raw,neutral,angle,$('reverseY').checked);
+}
+$('reverseY').onchange=()=>{tilt=[0,0];vx=vy=0;};
 $('tilt').onclick=async()=>{if(enabled){window.removeEventListener('deviceorientation',orient);enabled=false;raw=neutral=null;tilt=[0,0];$('cal').disabled=true;$('tilt').textContent='Enable phone tilt';$('motion').textContent='Tilt off. Arrow controls are available.';return;}try{if(!window.DeviceOrientationEvent)throw Error();if(typeof DeviceOrientationEvent.requestPermission==='function'&&await DeviceOrientationEvent.requestPermission()!=='granted')throw Error();enabled=true;window.addEventListener('deviceorientation',orient);$('tilt').textContent='Disable phone tilt';$('motion').textContent='Waiting for motion readings. If none arrive, try an HTTPS-hosted version or use arrows.';}catch(e){$('motion').textContent='Motion access unavailable or denied. Use the arrow controls instead.';}};
 $('cal').onclick=()=>{if(raw){neutral=raw.slice();tilt=[0,0];vx=vy=0;$('motion').textContent='Calibrated. Your current angle is level.';}};
 const map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',a:'left',s:'down',d:'right'};
