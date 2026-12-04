@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#20152e"><title>Nimbus’s Weather Factory | Ohana Tinker</title>
 <style>
 *{box-sizing:border-box}html{background:#20152e;color-scheme:dark}body{margin:0;font:15px system-ui,sans-serif;color:#f7e7cc;background:radial-gradient(ellipse at 20% 0,#53385b,#20152e 75%);min-height:100dvh}main{max-width:480px;margin:auto;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}header{text-align:center}small{color:#e5bd83;letter-spacing:2px}h1{font:600 29px Georgia,serif;color:#ffdfaa;margin:7px 0}p{color:#d8c4dc;margin:7px 0;line-height:1.4}a{color:#edc68d}button,select{font:inherit;color:#f8e5c7;background:linear-gradient(#60405c,#382740);border:1px solid #b68a60;border-radius:13px;min-height:44px;padding:8px 12px;cursor:pointer}button:active{background:#755071}button[hidden]{display:none}.primary{background:linear-gradient(#f7d49a,#c99760);color:#352036;font-weight:650}.panel{margin-top:12px;padding:12px;background:#2c203b;border:1px solid #97704e;border-radius:19px;box-shadow:0 7px 22px #130d20aa}.row{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:8px 0}.row button{flex:1}#garden{width:100%;display:block;aspect-ratio:360/400;background:#261d3b;border:5px solid #b17b51;border-radius:15px;touch-action:manipulation}#garden button{cursor:pointer}#status{color:#fbdba3;min-height:42px;text-align:center}#channels{display:flex;flex-wrap:wrap;gap:6px}#channels button{flex:1;min-width:75px;font-size:12px}#channels button:focus-visible{outline:2px solid white}.hint{font-size:12px;text-align:center;color:#cbb7d2}#levels{max-width:70%}#progress{font-variant-numeric:tabular-nums;color:#a6dfdc}svg text{font-family:system-ui,sans-serif;user-select:none}.stream{stroke-dasharray:4 8;animation:flow .55s linear infinite}@keyframes flow{to{stroke-dashoffset:-24}}@media(prefers-reduced-motion:reduce){.stream{animation:none}}@media(orientation:landscape){main{max-width:1000px;padding:max(5px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}header{display:none}.panel{margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,300px);grid-template-areas:"board side";gap:12px;min-height:0}#garden{grid-area:board;width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 38px);justify-self:center;align-self:center}.side{grid-area:side;max-height:calc(100dvh - 38px);overflow:auto}.side .row{margin:5px 0}.side button{min-height:38px}}
-</style></head><body><main><header><small>OHANA TINKER · PLAY LAB 02</small><h1>Nimbus’s Weather Factory</h1><p>A little rain goes a long way.</p></header><div class="panel"><svg id="garden" viewBox="0 0 360 400" role="img" aria-label="Garden with water channels and three plants"></svg><div class="side"><div class="row"><a href="./">← Stardust Labyrinth</a><small>v0.4</small></div><div class="row"><label for="levels">Garden</label><select id="levels"><option>A thirsty garden</option><option>Twisting streams</option><option>Pickering’s plumbing</option></select></div><p id="status" role="status">Tap a wooden plank to tilt it. Guide the rain into all three pots.</p><div id="channels" aria-label="Turn channels"></div><div class="row"><span>Plants blooming</span><strong id="progress">0 / 3</strong></div><div class="row"><button id="rain" class="primary">Pause rain</button><button id="restart">Restart</button><button id="next" hidden>Next garden</button></div><p class="hint">No timer. Plants keep the water they collect. You can turn channels while it rains.</p></div></div></main>
+</style></head><body><main><header><small>OHANA TINKER · PLAY LAB 02</small><h1>Nimbus’s Weather Factory</h1><p>A little rain goes a long way.</p></header><div class="panel"><svg id="garden" viewBox="0 0 360 400" role="img" aria-label="Garden with water channels and three plants"></svg><div class="side"><div class="row"><a href="./">← Stardust Labyrinth</a><small>v0.5</small></div><div class="row"><label for="levels">Garden</label><select id="levels"><option>A thirsty garden</option><option>Twisting streams</option><option>Pickering’s plumbing</option></select></div><p id="status" role="status">Tap a wooden plank to tilt it. Guide the rain into all three pots.</p><div id="channels" aria-label="Turn channels"></div><div class="row"><span>Plants blooming</span><strong id="progress">0 / 3</strong></div><div class="row"><button id="rain" class="primary">Pause rain</button><button id="restart">Restart</button><button id="next" hidden>Next garden</button></div><p class="hint">No timer. Plants keep the water they collect. You can turn channels while it rains.</p></div></div></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), svg=$('garden');
@@ -155,26 +155,37 @@ function tick(time){
   splashes=splashes.filter(p=>p.life>0);updatePlants();
  }
  dropsGroup.replaceChildren();
- // Join consecutive water samples into a continuous stream. Break the ribbon
- // only when a changed plank sends the older and newer water along different routes.
- const paths=[];
- let path='',previous=null;
- const point=(p)=>p.x.toFixed(2)+' '+p.y.toFixed(2);
+ // Round stream corners using local quadratic curves. Keep the curve on
+ // the water side of the wood; do not interpolate across a diverted stream.
+ const runs=[];let run=[];
  for(let j=particles.length-1;j>=0;j--){
-  const p=particles[j];
-  const gap=previous?Math.hypot(p.x-previous.x,p.y-previous.y):0;
-  if(!previous||gap>10){
-   if(path)paths.push(path);
-   path='M'+point(p);
-   if(!previous&&Math.hypot(p.x-180,p.y-75)<10)path='M180 75 L'+point(p);
-  }else path+=' L'+point(p);
-  previous=p;
+  const p=particles[j],prev=run[run.length-1];
+  if(prev&&Math.hypot(p.x-prev.x,p.y-prev.y)>10){runs.push(run);run=[];}
+  if(!run.length&&j===particles.length-1&&Math.hypot(p.x-180,p.y-75)<10)run.push({x:180,y:75});
+  run.push(p);
  }
- if(path)paths.push(path);
- const water=paths.join(' ');
- if(water){
-  const layers=[['#4c9fd0',8,.25],['#68bcd9',5.8,.86],['#a3e4f4',3.4,.86],['#e1f9ff',1.1,.72]];
+ if(run.length)runs.push(run);
+ const point=p=>p.x.toFixed(2)+' '+p.y.toFixed(2);
+ function smooth(points){
+  if(points.length<2)return '';
+  let d='M'+point(points[0]);
+  for(let j=1;j<points.length-1;j++){
+   const a=points[j-1],p=points[j],b=points[j+1];
+   const l1=Math.hypot(a.x-p.x,a.y-p.y),l2=Math.hypot(b.x-p.x,b.y-p.y);
+   if(l1<.001||l2<.001)continue;
+   const r=Math.min(6,l1*.48,l2*.48);
+   const u={x:p.x+(a.x-p.x)*r/l1,y:p.y+(a.y-p.y)*r/l1};
+   const v={x:p.x+(b.x-p.x)*r/l2,y:p.y+(b.y-p.y)*r/l2};
+   d+=' L'+point(u)+' Q'+point(p)+' '+point(v);
+  }
+  return d+' L'+point(points[points.length-1]);
+ }
+ const water=runs.map(smooth).join(' ');
+ if(water.trim()){
+  const layers=[['#55a8ce',7,.18],['#73c8e2',5.6,.76],['#a9e6f0',3.5,.86],['#e1f9ff',1.1,.52]];
   for(const [color,width,opacity] of layers)make('path',{d:water,fill:'none',stroke:color,'stroke-width':width,'stroke-linecap':'round','stroke-linejoin':'round',opacity},dropsGroup);
+  // Moving highlights make the continuous ribbon read as water rather than a cable.
+  const shimmer=make('path',{d:water,fill:'none',stroke:'#efffff','stroke-width':1.5,'stroke-linecap':'round','stroke-dasharray':'3 20',opacity:.28,'stroke-dashoffset':-(time*.055)%23},dropsGroup);
  }
  for(const p of splashes)make('circle',{cx:p.x,cy:p.y,r:1.1,fill:'#b8eeff',opacity:Math.min(.8,p.life*3)},dropsGroup);
  requestAnimationFrame(tick);
