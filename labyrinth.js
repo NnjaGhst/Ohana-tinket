@@ -285,6 +285,7 @@ function placeSymbol(x, y) {
 function drawObstacles(obstacles){
  for(const o of obstacles||[]){
   c.save();
+  if(window.OhanaObstacleArt?.draw(c,o)){c.restore();continue;}
   if(o.points){
    c.lineCap='round';c.lineJoin='round';c.strokeStyle='#6d3e24';c.lineWidth=o.r*2+2;c.beginPath();o.points.forEach(([a,b],j)=>j?c.lineTo(a,b):c.moveTo(a,b));c.stroke();c.strokeStyle='#c7924d';c.lineWidth=o.r*2;c.stroke();
   }else if(o.type==='star'){
