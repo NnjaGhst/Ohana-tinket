@@ -61,12 +61,16 @@ h1 span { display: block }
 .frame-art, .lantern, .sparkle { pointer-events: none; position: absolute }
 .frame-art { inset: 0; width: 100%; height: 100% }
 .lantern {
-  top: 4%;
-  right: 21%;
-  width: 12%;
-  height: 16%;
+  /* Hang from the lower edge of the B in the title, outside the maze. */
+  top: 43%;
+  left: 8%;
+  width: 9%;
+  height: 53%;
+  max-height: calc(57% - 4px);
+  z-index: 1;
   object-fit: contain;
   object-position: top;
+  transform-origin: 50% 0%;
 }
 .sparkle { width: 19%; left: -4%; bottom: -3.5% }
 
