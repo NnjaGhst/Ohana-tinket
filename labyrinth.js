@@ -254,8 +254,8 @@ function resolveObstacle(px,py,r,restitution,kick=0){
 }
 function collideObstacles(obstacles){
  for(const o of obstacles||[]){
-  if(o.points){for(let j=1;j<o.points.length;j++){const [a,b]=o.points[j-1],[c,d]=o.points[j],dx=c-a,dy=d-b,t=clamp(((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy||1),0,1);resolveObstacle(a+t*dx,b+t*dy,o.r,.15);}}
-  else resolveObstacle(o.x,o.y,o.r,o.type==='star'?.85:.25,o.type==='star'?24:0);
+  if(o.points){for(let j=1;j<o.points.length;j++){const [a,b]=o.points[j-1],[c,d]=o.points[j],dx=c-a,dy=d-b,t=clamp(((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy||1),0,1);resolveObstacle(a+t*dx,b+t*dy,o.r,.25);}}
+  else resolveObstacle(o.x,o.y,o.r,o.type==='star'?1.2:.45,o.type==='star'?55:0);
  }
 }
 function step(dt){if(settingsPaused||state!=='play')return;const gain=+$('gain').value/100,ax=keys.size?+keys.has('right')-+keys.has('left'):tilt[0]*gain,ay=keys.size?+keys.has('down')-+keys.has('up'):tilt[1]*gain;vx=clamp((vx+ax*450*dt)*Math.exp(-2.8*dt),-175,175);vy=clamp((vy+ay*450*dt)*Math.exp(-2.8*dt),-175,175);x+=vx*dt;y+=vy*dt;if(x<R||x>W-R){x=clamp(x,R,W-R);vx*=-.25}if(y<R||y>H-R){y=clamp(y,R,H-R);vy*=-.25}
