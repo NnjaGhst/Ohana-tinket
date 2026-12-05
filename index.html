@@ -53,7 +53,7 @@
   <dialog id="levelDialog" aria-labelledby="levelsHeading">
     <h2 id="levelsHeading">Choose a board</h2>
     <select id="level" aria-label="Choose board"></select>
-    <button id="levelsClose" class="primary">Done</button>
+    <label for="randomDifficulty">Random maze difficulty</label><select id="randomDifficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select><button id="randomStage" class="primary">Generate random maze</button><button id="levelsClose">Done</button>
   </dialog>
   <dialog id="settingsDialog" aria-labelledby="settingsHeading">
     <div class="settingsHeader">
@@ -74,9 +74,10 @@
     <label class="check-setting"><input type="checkbox" id="showArrows"> Show arrow controls when tilt is off</label>
     <p id="motion" class="hint">Hold the arrow buttons or use keyboard arrows. Motion requires a compatible browser and permission.</p>
     <a class="settings-home" href="./home.html">All games</a>
-    <div class="mode-label" id="layoutMode">Portrait mode · v0.15</div>
+    <div class="mode-label" id="layoutMode">Portrait mode · v0.18</div>
   </dialog>
   <script src="./levels.js?v=17"></script>
-  <script src="./labyrinth.js?v=15"></script>
+  <script src="./maze-tools.js?v=18"></script>
+  <script src="./labyrinth.js?v=18"></script>
 </body>
 </html>
