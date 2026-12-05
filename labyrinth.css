@@ -227,35 +227,23 @@ label, .hint { font-size: 13px; line-height: 1.4 }
 .mode-label { color: #e6bc87; font-size: 11px; text-align: center }
 
 @media (orientation: landscape) {
-  main {
-    width: 100%;
-    padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
-    background-size: cover;
-  }
-  .game {
-    grid-template-columns: minmax(0, 1fr) clamp(240px, 36%, 380px);
-    grid-template-rows: minmax(64px, 25%) minmax(0, 1fr);
-    grid-template-areas: "board title" "board controls";
-    gap: 4px 12px;
-  }
-  h1 {
-    inset: 15% 54px auto 0;
-    font-size: clamp(18px, min(4.3vw, 6.8vh), 34px);
-  }
-  #settingsOpen { right: 1%; top: 15%; bottom: auto; width: 44px; height: 44px }
-  .play-surface { width: var(--frame-width, 90%); height: var(--frame-height, 90%) }
-  .frame-art {
-    inset: 50% auto auto 50%;
-    width: var(--frame-height);
-    height: var(--frame-width);
-    transform: translate(-50%, -50%) rotate(90deg);
-  }
-  #board { inset: 5.14% 3.55% auto; width: 91.2%; height: 89.6% }
-  .lantern, .sparkle { display: none }
-  .controls { --control-size: clamp(44px, 13vh, 62px) }
-  #biscuitMascot { width: 38%; height: 52%; bottom: 5% }
-  .quick { left: 36%; right: 0; top: 70% }
-  #status { left: 0; right: 0; top: 4% }
-  #next { right: 12%; bottom: calc(30% + var(--control-size) / 2 + 4px) }
-  body.show-arrows:not(.tilt-active) .pad { left: 3%; bottom: 7% }
+  main { width:100%; padding-inline:0; background: #241a3e url("./assets/labyrinth/background-landscape.webp") center / cover no-repeat; }
+  .game { display:block; }
+  .board { position:absolute; inset:0; display:grid; place-items:center; }
+  .play-surface { width:var(--frame-width, 65vw); height:var(--frame-height, 70vh); }
+  .frame-art { inset:0; width:100%; height:100%; transform:none; }
+  #board { inset:11.6% 5% auto 4.7%; width:90.3%; height:79.4%; border-radius:5%; }
+  .game-header { position:absolute; inset:0 0 auto; height:12%; z-index:2; pointer-events:none; }
+  h1 { inset:0 60px auto; font-size:clamp(16px, min(3.2vw, 5.5vh), 32px); }
+  h1 span { display:inline; }
+  #settingsOpen { pointer-events:auto; right:max(12px, env(safe-area-inset-right)); top:0; width:44px; height:44px; }
+  .lantern,.sparkle { display:none; }
+  .controls { position:absolute; inset:0; pointer-events:none; --control-size:clamp(44px, 11vh, 58px); }
+  #biscuitMascot { width:16%; height:35%; bottom:2%; left:max(2%, env(safe-area-inset-left)); }
+  .quick { pointer-events:auto; left:auto; right:max(12px, env(safe-area-inset-right)); top:50%; width:var(--control-size); grid-template-columns:1fr; gap:5px; }
+  #status { left:20%; right:20%; top:auto; bottom:1%; font-size:clamp(11px, 2.8vh, 14px); }
+  .controls:has(#next:not([hidden])) #status { right:20%; }
+  #next { pointer-events:auto; right:max(12px, env(safe-area-inset-right)); bottom:2%; transform:none; }
+  body.show-arrows:not(.tilt-active) .pad { pointer-events:auto; left:max(2%, env(safe-area-inset-left)); bottom:2%; }
+  body.show-arrows:not(.tilt-active) #biscuitMascot { display:none; }
 }

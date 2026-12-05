@@ -355,9 +355,9 @@ function drawBoard() {
 const boardSlot = document.querySelector('.board');
 function fitBoard() {
   if (landscape) {
-    const unit = Math.min(boardSlot.clientWidth / 1688, boardSlot.clientHeight / 992);
-    boardSlot.style.setProperty('--frame-width', 1688 * unit + 'px');
-    boardSlot.style.setProperty('--frame-height', 992 * unit + 'px');
+    const unit = Math.min(boardSlot.clientWidth * .76 / 1635, boardSlot.clientHeight * .76 / 962);
+    boardSlot.style.setProperty('--frame-width', 1635 * unit + 'px');
+    boardSlot.style.setProperty('--frame-height', 962 * unit + 'px');
   }
   // Short browser viewports compress the frame. Keep the round pieces round.
   const bounds = c.canvas.getBoundingClientRect();
