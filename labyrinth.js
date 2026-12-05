@@ -326,13 +326,13 @@ function drawBoard() {
     drawStardust();
     c.scale(1.2,1.2);
     // Soft radial halo: opacity reaches zero smoothly at the outer edge.
-    const glowRadius = R * 2.5;
-    const glow = c.createRadialGradient(0, 0, R * .65, 0, 0, glowRadius);
-    glow.addColorStop(0, 'rgba(255,198,106,.42)');
-    glow.addColorStop(.25, 'rgba(255,198,106,.28)');
-    glow.addColorStop(.55, 'rgba(255,198,106,.10)');
-    glow.addColorStop(.8, 'rgba(255,198,106,.025)');
-    glow.addColorStop(1, 'rgba(255,198,106,0)');
+    const glowRadius = R * 3.4;
+    const glow = c.createRadialGradient(0, 0, R * 0.4, 0, 0, glowRadius);
+    glow.addColorStop(0, 'rgba(255,221,140,.58)');
+    glow.addColorStop(.16, 'rgba(255,198,106,.36)');
+    glow.addColorStop(.38, 'rgba(232,170,255,.20)');
+    glow.addColorStop(.68, 'rgba(182,110,255,.10)');
+    glow.addColorStop(1, 'rgba(182,110,255,0)');
     c.fillStyle = glow;
     c.beginPath();
     c.arc(0, 0, glowRadius, 0, Math.PI * 2);
