@@ -52,12 +52,7 @@
   </main>
   <dialog id="levelDialog" aria-labelledby="levelsHeading">
     <h2 id="levelsHeading">Choose a board</h2>
-    <select id="level" aria-label="Choose board">
-      <option>01 · First light</option>
-      <option>02 · The winding way</option>
-      <option>03 · Pickering’s experiment</option>
-      <option>Relaxed · No holes</option>
-    </select>
+    <select id="level" aria-label="Choose board"></select>
     <button id="levelsClose" class="primary">Done</button>
   </dialog>
   <dialog id="settingsDialog" aria-labelledby="settingsHeading">
@@ -79,8 +74,9 @@
     <label class="check-setting"><input type="checkbox" id="showArrows"> Show arrow controls when tilt is off</label>
     <p id="motion" class="hint">Hold the arrow buttons or use keyboard arrows. Motion requires a compatible browser and permission.</p>
     <a class="settings-home" href="./home.html">All games</a>
-    <div class="mode-label" id="layoutMode">Portrait mode · v0.13</div>
+    <div class="mode-label" id="layoutMode">Portrait mode · v0.15</div>
   </dialog>
-  <script src="./labyrinth.js?v=13"></script>
+  <script src="./levels.js?v=15"></script>
+  <script src="./labyrinth.js?v=15"></script>
 </body>
 </html>
