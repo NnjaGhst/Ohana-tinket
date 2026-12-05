@@ -208,24 +208,6 @@ window.OhanaLabyrinthLevels = [
         "y": 340
       },
       {
-        "type": "thorn-corner",
-        "r": 5,
-        "points": [
-          [
-            193,
-            149
-          ],
-          [
-            193,
-            127
-          ],
-          [
-            163,
-            127
-          ]
-        ]
-      },
-      {
         "type": "thorn",
         "r": 5,
         "points": [
@@ -550,16 +532,16 @@ window.OhanaLabyrinthLevels = [
         "r": 5,
         "points": [
           [
-            113,
-            283
+            254,
+            327.19230769230774
           ],
           [
-            113,
-            305
+            254,
+            307
           ],
           [
-            83,
-            305
+            284,
+            307
           ]
         ]
       }

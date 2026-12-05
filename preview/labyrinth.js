@@ -259,8 +259,9 @@ function collideObstacles(obstacles){
  }
 }
 function step(dt){if(settingsPaused||state!=='play')return;const gain=+$('gain').value/100,ax=keys.size?+keys.has('right')-+keys.has('left'):tilt[0]*gain,ay=keys.size?+keys.has('down')-+keys.has('up'):tilt[1]*gain;vx=clamp((vx+ax*450*dt)*Math.exp(-2.8*dt),-175,175);vy=clamp((vy+ay*450*dt)*Math.exp(-2.8*dt),-175,175);x+=vx*dt;y+=vy*dt;if(x<R||x>W-R){x=clamp(x,R,W-R);vx*=-.25}if(y<R||y>H-R){y=clamp(y,R,H-R);vy*=-.25}
+collideObstacles((boards[i].obstacles||[]).filter(o=>o.type==='thorn-corner'));
 for(const [a,b,w,h] of boards[i].walls){const dx=x-clamp(x,a,a+w),dy=y-clamp(y,b,b+h),d=Math.hypot(dx,dy);if(d<R&&d>0){const ux=dx/d,uy=dy/d;x+=ux*(R-d);y+=uy*(R-d);const dot=vx*ux+vy*uy;if(dot<0){vx-=1.2*dot*ux;vy-=1.2*dot*uy}}}
-collideObstacles(boards[i].obstacles);x=clamp(x,R,W-R);y=clamp(y,R,H-R);
+collideObstacles((boards[i].obstacles||[]).filter(o=>o.type!=='thorn-corner'));x=clamp(x,R,W-R);y=clamp(y,R,H-R);
 for(const [a,b] of boards[i].holes){if(Math.hypot(x-a,y-b)<12){state='fallen';vx=vy=0;keys.clear();setStatus('Tap Restart to try again.');return;}}
 if(Math.hypot(x-boards[i].goal[0],y-boards[i].goal[1])<16){state='won';vx=vy=0;keys.clear();setStatus('Stardust delivered!');$('next').hidden=false;}}
 function dot(x,y,r,color){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill()}
@@ -285,6 +286,7 @@ function placeSymbol(x, y) {
 function drawObstacles(obstacles){
  for(const o of obstacles||[]){
   c.save();
+  if(!o.points){c.translate(o.x,o.y);c.scale(symbolScaleX,symbolScaleY);c.translate(-o.x,-o.y);}
   if(window.OhanaObstacleArt?.draw(c,o)){c.restore();continue;}
   if(o.points){
    c.lineCap='round';c.lineJoin='round';c.strokeStyle='#6d3e24';c.lineWidth=o.r*2+2;c.beginPath();o.points.forEach(([a,b],j)=>j?c.lineTo(a,b):c.moveTo(a,b));c.stroke();c.strokeStyle='#c7924d';c.lineWidth=o.r*2;c.stroke();
@@ -332,6 +334,7 @@ function drawBoard() {
         const near=(t,l,r,tolerance)=>Math.min(Math.abs(t-l),Math.abs(t-r))<=tolerance;
         if(!near(cx,u,u+p,w/2+4)||!near(cy,b,b+h,q/2+4))continue;
         const dx=u+p/2>cx?1:-1,dy=b+h/2>cy?1:-1;
+        if((board.obstacles||[]).some(o=>o.type==='thorn-corner'&&Math.hypot(o.points[1][0]-cx,o.points[1][1]-cy)<2))continue;
         const key=Math.round(cx)+','+Math.round(cy);if(drawn.has(key))continue;drawn.add(key);
         const arm=Math.min(52,Math.abs((dx>0?u+p:u)-cx)/.76,Math.abs((dy>0?b+h:b)-cy)/.70);
         if(arm<12)continue;

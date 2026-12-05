@@ -28,10 +28,26 @@ window.OhanaMaze = (()=>{
  }
  function safeGeometry(s){let b=geometry(s),j=join(b);return JSON.stringify(b.walls)===JSON.stringify(j.walls)||route(j)?j:b}
  // Place obstacles in open space and retain a verified route.
+ function attachCorner(s,random=Math.random){
+ const b=safeGeometry(s), candidates=[];
+ for(const [a,y,w,h] of b.walls){if(w>=h)continue;
+ for(const [u,v,p,q] of b.walls){if(p<=q)continue;
+ const x=a+w/2,z=v+q/2,near=(t,l,r)=>Math.min(Math.abs(t-l),Math.abs(t-r))<=4;
+ if(!near(x,u,u+p)||!near(z,y,y+h)||x<u||x>u+p||z<y||z>y+h)continue;
+ const dx=u+p/2>x?1:-1,dy=y+h/2>z?1:-1;
+ const len=Math.min(30,Math.abs((dx>0?u+p:u)-x),Math.abs((dy>0?y+h:y)-z));
+ if(len<18)continue;
+ const o={type:'thorn-corner',r:5,points:[[x,(z+dy*len)/sy],[x,z/sy],[x+dx*len,z/sy]]};
+ if((s.obstacles||[]).some(o2=>obstacleDistance(obstacleGeometry(o2),x,z)<o2.r+20))continue;
+ candidates.push(o);
+ }}
+ while(candidates.length){const o=candidates.splice(Math.floor(random()*candidates.length),1)[0],trial={...s,obstacles:[...(s.obstacles||[]),o]};if(route(safeGeometry(trial)))return trial;}
+ return s;
+ }
  function decorate(s,types,random=Math.random){
   const b=safeGeometry(s), obstacles=(s.obstacles||[]).slice(), runtime=obstacles.map(obstacleGeometry);
   const distWall=(x,y,w)=>Math.hypot(x-clamp(x,w[0],w[0]+w[2]),y-clamp(y,w[1],w[1]+w[3]));
-  for(const type of types){
+  for(const type of types.filter(t=>t!=='thorn-corner')){
    const r=type==='star'?19:type==='amethyst'?23:5;
    for(let attempt=0;attempt<160;attempt++){
     const x=Math.round(25+random()*310),y=Math.round(20+random()*380);
@@ -44,7 +60,7 @@ window.OhanaMaze = (()=>{
     obstacles.push(o);runtime.push(ob);break;
    }
   }
-  return {...s,obstacles};
+  const result={...s,obstacles};return types.includes('thorn-corner')?attachCorner(result,random):result;
  }
  function generate(difficulty='medium'){
   const configs={easy:[3,4,2],medium:[4,5,5],hard:[5,6,9]},[cols,rows,holeCount]=configs[difficulty]||configs.medium;
@@ -68,5 +84,5 @@ window.OhanaMaze = (()=>{
   }
   return {id:'random',name:'Random · '+difficulty,start:[35,35],goal:[325,385],walls:[],holes:[]};
  }
- return {geometry,safeGeometry,route,generate,decorate};
+ return {geometry,safeGeometry,route,generate,decorate,attachCorner};
 })();
