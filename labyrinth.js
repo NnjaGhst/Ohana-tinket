@@ -45,6 +45,7 @@ const levelCatalog=window.OhanaLabyrinthLevels || [
 {id:"relaxed",name:"Relaxed · No holes",start:[40,45],goal:[318,375],walls:[[90,0,14,255],[180,165,14,255],[270,0,14,255]],holes:[]}
 ];
 const portraitBoards=levelCatalog.map(board=>{
+  if(window.OhanaMaze)return window.OhanaMaze.safeGeometry(board);
   const sy=PORTRAIT_H/420;
   return {start:[board.start[0],board.start[1]*sy],goal:[board.goal[0],board.goal[1]*sy],holes:board.holes.map(([a,b])=>[a,b*sy]),walls:board.walls.map(([a,b,w,h])=>w<h?[a+3,b*sy,8,h*sy]:[a,(b+7)*sy-4,w,8])};
 });
@@ -57,10 +58,20 @@ let landscape=false,needsCalibration=false,settingsPaused=false;const keys=new S
 function rotatePoint([px,py]){return [PORTRAIT_H-py,px];}
 function unrotatePoint([px,py]){return [py,PORTRAIT_H-px];}
 function rotateRect([a,b,w,h]){return [PORTRAIT_H-b-h,a,h,w];}
-const landscapeBoards=portraitBoards.map(b=>({
+const rotateBoard=b=>({
   start:rotatePoint(b.start),goal:rotatePoint(b.goal),
   walls:b.walls.map(rotateRect),holes:b.holes.map(rotatePoint)
-}));
+});
+const landscapeBoards=portraitBoards.map(rotateBoard);
+let randomIndex=-1;
+function randomStage(){
+ if(!window.OhanaMaze)return;
+ const s=window.OhanaMaze.generate($('randomDifficulty').value),b=window.OhanaMaze.safeGeometry(s);
+ if(randomIndex<0){randomIndex=portraitBoards.length;levelSelect.add(new Option('Random maze','random'));}
+ portraitBoards[randomIndex]=b;landscapeBoards[randomIndex]=rotateBoard(b);i=randomIndex;levelSelect.selectedIndex=i;reset();
+ if($('levelDialog').open)$('levelDialog').close();
+}
+$('randomStage').onclick=randomStage;
 const orientationQuery=window.matchMedia('(orientation: landscape)');
 function screenAngle(){
   const modern=screen.orientation&&screen.orientation.angle;
@@ -79,7 +90,7 @@ function syncLayout(){
     W=landscape?PORTRAIT_H:PORTRAIT_W;H=landscape?PORTRAIT_W:PORTRAIT_H;
     $('board').width=W;$('board').height=H;
     requestAnimationFrame(fitBoard);
-    $('layoutMode').textContent=(landscape?'Landscape':'Portrait')+' mode · v0.15';
+    $('layoutMode').textContent=(landscape?'Landscape':'Portrait')+' mode · v0.18';
   }
   lastAngle=angle;
   if(changed){
@@ -103,7 +114,7 @@ function setStatus(message = '') {
   status.textContent = message || 'Roll the golden star into the glowing blue nest.';
 }
 function reset(){[x,y]=boards[i].start;vx=vy=0;state='play';keys.clear();$('next').hidden=true;setStatus();}
-$('level').onchange=()=>{i=$('level').selectedIndex;reset();if($('levelDialog').open)$('levelDialog').close();};$('restart').onclick=reset;$('next').onclick=()=>{i=(i+1)%boards.length;$('level').selectedIndex=i;reset()};$('gain').oninput=()=>{$('percent').value=$('gain').value+'%'};
+$('level').onchange=()=>{i=$('level').selectedIndex;reset();if($('levelDialog').open)$('levelDialog').close();};$('restart').onclick=reset;$('next').onclick=()=>{if(i===randomIndex){randomStage();return;}i=(i+1)%levelCatalog.length;$('level').selectedIndex=i;reset()};$('gain').oninput=()=>{$('percent').value=$('gain').value+'%'};
 // Use the calibrated phone plane as a virtual horizontal surface.
 // The columns of the W3C Z-X-Y rotation matrix are the phone's axes.
 function axes(alpha,beta,gamma) {
@@ -264,6 +275,16 @@ function drawBoard() {
     c.fillStyle=wood;c.fillRect(a,b,w,h);
     c.strokeStyle='#f4cd9b88';c.lineWidth=.7;c.beginPath();
     if(w<h){c.moveTo(a+1,b);c.lineTo(a+1,b+h);}else{c.moveTo(a,b+1);c.lineTo(a+w,b+1);}c.stroke();
+  }
+  // Fill connected right-angle joints with matching gold wood, without changing collisions.
+  for(const [a,b,w,h] of board.walls){if(w>=h)continue;
+    for(const [u,v,p,q] of board.walls){if(p<q)continue;
+      const cx=a+w/2,cy=v+q/2;
+      if(cx<u||cx>u+p||cy<b||cy>b+h)continue;
+      const g=c.createRadialGradient(cx-1,cy-1,0,cx,cy,5);
+      g.addColorStop(0,'#f5ce91');g.addColorStop(.65,'#c99551');g.addColorStop(1,'#9c693a');
+      c.fillStyle=g;c.beginPath();c.arc(cx,cy,4,0,Math.PI*2);c.fill();
+    }
   }
   for (const [a, b] of board.holes) {
     placeSymbol(a, b);
