@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#20152e">
+<title>Stardust Trails | Ohana Tinker</title>
+<style>
+*{box-sizing:border-box}html{background:#20152e;color-scheme:dark}body{margin:0;color:#f7e7cc;font:15px system-ui,sans-serif;background:radial-gradient(ellipse at 20% 0,#53385b,#20152e 75%);min-height:100dvh}main{max-width:480px;margin:auto;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}header{text-align:center}small{color:#e5bd83;letter-spacing:2px;font-size:11px}h1{font:600 29px Georgia,serif;color:#ffdfaa;margin:7px 0}p{line-height:1.4;color:#d8c4dc;margin:7px 0}a{color:#edc68d}.panel{margin-top:12px;padding:12px;background:#2c203b;border:1px solid #97704e;border-radius:19px;box-shadow:0 7px 22px #130d20aa}.row{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:8px 0}.row button{flex:1}button,select{font:inherit;color:#f8e5c7;background:linear-gradient(#60405c,#382740);border:1px solid #b68a60;border-radius:13px;min-height:44px;padding:8px 12px;cursor:pointer}button:active{background:#755071}button:disabled{opacity:.45}button[hidden]{display:none}.primary{background:linear-gradient(#f7d49a,#c99760);color:#352036;font-weight:650}canvas{display:block;width:100%;aspect-ratio:360/420;background:#281d3c;border:5px solid #b17b51;border-radius:15px;touch-action:none;cursor:crosshair;box-shadow:0 4px 0 #65402f}#status{color:#ffdb9d;min-height:42px;text-align:center}#progress{color:#a6dfdc;font-variant-numeric:tabular-nums}.hint{font-size:12px;color:#cbb7d2;text-align:center}.nav{display:flex;flex-wrap:wrap;gap:10px;font-size:12px}.nav small{margin-left:auto}select{max-width:72%}#ink{font-size:12px;color:#d8c4dc}#inkBar{width:100%;height:5px;border-radius:6px;background:#594463;overflow:hidden}#inkFill{height:100%;background:#d8c5f3;width:100%}@media(orientation:landscape){main{max-width:none;width:100%;height:100dvh;padding:max(5px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}header{display:none}.panel{margin:0;height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,300px);gap:12px;padding:8px;align-items:center}canvas{width:auto;height:auto;max-height:100%;max-width:100%;min-height:0;justify-self:center}.side{max-height:100%;overflow:auto}.side .row{margin:5px 0}.side button{min-height:38px}}
+/* Shared Ohana moonlit art direction */
+html{background:#20152e}
+body{background:radial-gradient(ellipse at 12% 8%,#67517c66,transparent 37%),radial-gradient(ellipse at 90% 82%,#69456877,transparent 45%),linear-gradient(145deg,#201a39,#30203e 54%,#17152e);color:#f8e6cb}
+header{position:relative;padding:12px 8px 6px}
+header:before,header:after{content:'✦';position:absolute;top:20px;color:#eec581;font-size:22px;text-shadow:0 0 14px #f9ce7c88;pointer-events:none}
+header:before{left:5px}header:after{right:5px}
+header h1{font-family:Georgia,serif;color:#ffe1a8;text-shadow:0 2px 2px #402334,0 0 20px #eac18044;letter-spacing:-.5px}
+header small{color:#eac78f}header p{color:#dfcde8}
+.panel,section{background:linear-gradient(150deg,#493354c9,#251b37f5);border:1px solid #b68b65;border-radius:22px;box-shadow:inset 0 1px #f7d5a533,0 8px 24px #100c1e88}
+button,select{background:linear-gradient(180deg,#74516e,#4a304f 55%,#35263e);border:1px solid #d2a16e;border-radius:18px;box-shadow:inset 0 1px #ffe5b455,0 3px 6px #160e2599;color:#ffe8c5}
+.primary,#settingsClose{background:linear-gradient(180deg,#ffebbd,#e9ba79 55%,#b77a48);color:#382336;border-color:#ffe2a5}
+button:active{filter:brightness(1.15);transform:translateY(1px)}
+#status{color:#ffe1aa}
+canvas,#garden{border-color:#b98355;box-shadow:0 0 0 1px #e9bd82,0 4px 0 #704632,0 8px 18px #100b20aa}
+#inkFill{background:linear-gradient(90deg,#9274cc,#ead5ff);box-shadow:0 0 6px #d8bbff}
+a{color:#f0cb96}
+@media(orientation:landscape){header{display:none}}
+</style>
+</head>
+<body><main><header><small>OHANA TINKER · PLAY LAB 03</small><h1>Biscuit &amp; Button's<br>Stardust Trails</h1><p>A little magic, a path of your own.</p></header>
+<div class="panel"><canvas id="board" width="720" height="840" aria-label="Draw ribbons of light on the game board to guide falling stardust"></canvas>
+<div class="side"><a href="./home.html" style="display:inline-block;margin:3px 0 5px;font-size:13px;text-decoration:none">‹ All games</a><div class="nav"><a href="./">Labyrinth</a><a href="./weather.html?v=6">Weather Factory</a><small>v0.5</small></div>
+<div class="row"><label for="level">Puzzle</label><select id="level"><option>01 · First light</option><option>02 · Two sleepy stars</option><option>03 · Around the moonstone</option><option>04 · A little support</option><option>05 · Resting bridges</option><option>06 · The balancing act</option></select></div>
+<p id="status" role="status">Draw a sloping ribbon from below Biscuit toward the sleeping star.</p>
+<div class="row"><span>Stars awakened</span><strong id="progress">0 / 1</strong></div>
+<div id="ink">Ribbon remaining</div><div id="inkBar"><div id="inkFill"></div></div>
+<div class="row"><button id="undo">Undo ribbon</button><button id="clear">Clear ribbons</button></div>
+<div class="row"><button id="flow" class="primary">Pause flow</button><button id="restart">Restart</button><button id="next" hidden>Next puzzle</button></div>
+<p class="hint">Draw directly on the board. Stardust bounces and rolls along your ribbons. In puzzles 4–6, ribbons have weight. Golden pegs and moonstones are solid supports, not glue. Balance the ribbon above them. You can pause while drawing. Awakened stars stay lit until you restart.</p></div></div></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),canvas=$('board'),ctx=canvas.getContext('2d');
+const W=360,H=420,R=2.8,INK=1000;
+const levels=[{"source":[180,60],"targets":[[285,350]],"stone":[]},{"source":[180,60],"targets":[[65,350],[295,350]],"stone":[]},{"source":[180,60],"targets":[[62,350],[295,350]],"stone":[{"x":125,"y":190,"w":110,"h":22}]},{"source":[180,60],"targets":[[270,350]],"stone":[],"anchors":[[145,145],[220,170]]},{"source":[180,60],"targets":[[90,350],[270,350]],"stone":[{"x":155,"y":245,"w":50,"h":18}],"anchors":[[110,175],[145,155],[215,155],[250,175]]},{"source":[180,60],"targets":[[80,365],[280,365]],"stone":[{"x":155,"y":245,"w":50,"h":18}],"anchors":[[110,175],[145,155],[215,155],[250,175]]}];
+let falling=[];
+let level=0,ribbons=[],active=null,pointer=null,particles=[],charges=[],running=true,won=false,spawn=0,last=performance.now(),elapsed=0;
+function reset(){
+ ribbons=[];falling=[];active=null;pointer=null;particles=[];charges=levels[level].targets.map(()=>0);running=true;won=false;spawn=0;
+ $('flow').disabled=false;$('flow').textContent='Pause flow';$('next').hidden=true;
+ $('status').textContent=level===0?'Draw a sloping ribbon toward the sleeping star.':level<3?'Guide the stardust to every sleeping star.':'Rest ribbons on the golden pegs or moonstones. Nothing is glued.';
+ update();
+}
+function length(line){let sum=0;for(let i=1;i<line.length;i++)sum+=Math.hypot(line[i].x-line[i-1].x,line[i].y-line[i-1].y);return sum}
+function used(){return ribbons.reduce((n,line)=>n+length(line),0)+(active?length(active):0)}
+function update(){
+ const count=charges.filter(v=>v>=1).length;
+ $('progress').textContent=count+' / '+charges.length;$('inkFill').style.width=Math.max(0,100*(1-used()/INK))+'%';
+ $('undo').disabled=!ribbons.length;$('clear').disabled=!ribbons.length&&!active;
+ if(count===charges.length&&!won){won=true;running=false;particles=[];$('status').textContent='All stars are awake! Biscuit and Button approve.';$('flow').textContent='Complete';$('flow').disabled=true;$('next').hidden=false;}
+}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function coords(e){const r=canvas.getBoundingClientRect(),b=5;return {x:clamp((e.clientX-r.left-b)*W/(r.width-2*b),4,W-4),y:clamp((e.clientY-r.top-b)*H/(r.height-2*b),80,H-8)}}
+canvas.addEventListener('pointerdown',e=>{if(won||pointer!==null)return;e.preventDefault();pointer=e.pointerId;canvas.setPointerCapture(pointer);active=[coords(e)]});
+canvas.addEventListener('pointermove',e=>{if(pointer!==e.pointerId||!active)return;e.preventDefault();const p=coords(e),q=active[active.length-1],d=Math.hypot(p.x-q.x,p.y-q.y);if(d<2)return;const remain=INK-used();if(remain<2)return;if(d>remain){p.x=q.x+(p.x-q.x)*remain/d;p.y=q.y+(p.y-q.y)*remain/d;}active.push(p);update()});
+// Rigid drawn shapes with length-weighted mass and gravity-driven rotation.
+function bodyFor(line){
+ let mass=0,cx=0,cy=0;
+ for(let j=1;j<line.length;j++){const a=line[j-1],b=line[j],m=Math.hypot(b.x-a.x,b.y-a.y);mass+=m;cx+=m*(a.x+b.x)/2;cy+=m*(a.y+b.y)/2;}
+ cx/=mass||1;cy/=mass||1;
+ const local=line.map(p=>({x:p.x-cx,y:p.y-cy}));
+ let inertia=0;
+ for(let j=1;j<local.length;j++){const a=local[j-1],b=local[j],m=Math.hypot(b.x-a.x,b.y-a.y);inertia+=m*(a.x*a.x+a.x*b.x+b.x*b.x+a.y*a.y+a.y*b.y+b.y*b.y)/3;}
+ return {local,inertia:Math.max(25,inertia/(mass||1)),x:cx,y:cy,angle:0,w:0,vx:0,vy:0};
+}
+function worldLine(body){
+ const c=Math.cos(body.angle),s=Math.sin(body.angle);
+ return body.local.map(p=>({x:body.x+c*p.x-s*p.y,y:body.y+s*p.x+c*p.y}));
+}
+function advanceBody(body,dt,stones,pegs){
+ const old=worldLine(body);
+ body.vy+=340*dt;body.x+=body.vx*dt;body.y+=body.vy*dt;body.angle+=body.w*dt;
+ for(let iter=0;iter<6;iter++){
+  const points=worldLine(body),contacts=[];
+  for(const [x,y] of pegs){
+   let best=null;
+   for(let j=1;j<points.length;j++){
+    const a=points[j-1],b=points[j],dx=b.x-a.x,dy=b.y-a.y;
+    const t=clamp(((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1),0,1);
+    const px=a.x+t*dx,py=a.y+t*dy,d=Math.hypot(px-x,py-y);
+    if(d<10&&(!best||10-d>best.depth)){
+     let nx=d>.001?(px-x)/d:0,ny=d>.001?(py-y)/d:-1;
+     best={px,py,nx,ny,depth:10-d};
+    }
+   }
+   if(best)contacts.push(best);
+  }
+  for(const stone of stones){
+   let best=null;
+   for(let j=1;j<points.length;j++){
+    const a=points[j-1],b=points[j],dx=b.x-a.x,dy=b.y-a.y;
+    const lo=Math.max(Math.min(a.x,b.x),stone.x),hi=Math.min(Math.max(a.x,b.x),stone.x+stone.w);
+    if(lo>hi)continue;
+    for(const px of [lo,hi]){
+     const t=Math.abs(dx)>.001?clamp((px-a.x)/dx,0,1):0;
+     const py=a.y+t*dy,prev=old[j-1].y+(old[j].y-old[j-1].y)*t;
+     if(py>stone.y-3&&prev<=stone.y+2&&py<stone.y+12){const q={px,py,nx:0,ny:-1,depth:py-stone.y+3};if(!best||q.depth>best.depth)best=q;}
+    }
+   }
+   if(best)contacts.push(best);
+  }
+  if(!contacts.length)break;
+  for(const q of contacts){
+   const rx=q.px-body.x,ry=q.py-body.y,cross=rx*q.ny-ry*q.nx,inv=1+cross*cross/body.inertia;
+   const corr=Math.max(0,q.depth-.08)*.75/inv;
+   body.x+=q.nx*corr;body.y+=q.ny*corr;body.angle+=cross*corr/body.inertia;
+   const vn=(body.vx-body.w*ry)*q.nx+(body.vy+body.w*rx)*q.ny;
+   if(vn<0){
+    const impulse=-vn/inv;
+    body.vx+=impulse*q.nx;body.vy+=impulse*q.ny;body.w+=impulse*cross/body.inertia;
+    const tx=-q.ny,ty=q.nx,tc=rx*ty-ry*tx;
+    const vt=(body.vx-body.w*ry)*tx+(body.vy+body.w*rx)*ty;
+    const friction=clamp(-vt/(1+tc*tc/body.inertia),-impulse*1.15,impulse*1.15);
+    body.vx+=friction*tx;body.vy+=friction*ty;body.w+=friction*tc/body.inertia;
+   }
+  }
+ }
+ body.w*=Math.exp(-.8*dt);
+}
+function refreshBodies(dt){
+ for(let j=ribbons.length-1;j>=0;j--){
+  const line=ribbons[j],body=line.body;if(!body)continue;
+  for(let k=0;k<4;k++)advanceBody(body,dt/4,levels[level].stone,levels[level].anchors||[]);
+  const points=worldLine(body);
+  for(let k=0;k<line.length;k++){line[k].x=points[k].x;line[k].y=points[k].y;}
+  if(points.every(p=>p.y>H+20)){ribbons.splice(j,1);}
+ }
+}
+function finish(e){
+ if(pointer!==e.pointerId)return;
+ if(active&&length(active)>5){
+  if(level<3)ribbons.push(active);
+  else{
+   active.body=bodyFor(active);
+   ribbons.push(active);
+   $('status').textContent='Balance your ribbon on the golden pegs.';
+  }
+ }
+ active=null;pointer=null;update();
+}
+for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(name,finish);
+$('undo').onclick=()=>{ribbons.pop();update()};
+$('clear').onclick=()=>{ribbons=[];falling=[];active=null;pointer=null;update()};
+$('flow').onclick=()=>{if(won)return;running=!running;$('flow').textContent=running?'Pause flow':'Resume flow'};
+$('restart').onclick=reset;
+$('level').onchange=()=>{level=$('level').selectedIndex;reset()};
+$('next').onclick=()=>{level=(level+1)%levels.length;$('level').selectedIndex=level;reset()};
+function surfaces(){
+ const lines=active&&level<3?[...ribbons,active]:ribbons,segments=[];
+ for(const line of lines)for(let j=1;j<line.length;j++){const a=line[j-1],b=line[j];if(Math.abs(b.x-a.x)>.5){const [l,r]=a.x<b.x?[a,b]:[b,a];segments.push({l,r,slope:(r.y-l.y)/(r.x-l.x)})}}
+ for(const s of levels[level].stone)segments.push({l:{x:s.x,y:s.y},r:{x:s.x+s.w,y:s.y},slope:0});
+ return segments;
+}
+function step(p,dt,segs){
+ const ox=p.x,oy=p.y;
+ p.vy=Math.min(215,p.vy+270*dt);p.vx*=Math.exp(-(level>=3?2.5:.9)*dt);
+ let nx=ox+p.vx*dt,ny=oy+p.vy*dt;
+ let hit=null,best=2;
+ for(const s of segs){
+ const yAt=x=>s.l.y+s.slope*(x-s.l.x)-R-2;
+ const d0=oy-yAt(ox),d1=ny-yAt(nx);
+ if(d0<=.01&&d1>=0&&d1>d0){
+ const t=clamp(-d0/(d1-d0),0,1),hx=ox+(nx-ox)*t;
+ if(hx>=s.l.x&&hx<=s.r.x&&t<best){hit=s;best=t}
+ }
+ }
+ if(hit){
+ const sl=hit.slope;
+ p.x=ox+(nx-ox)*best;p.y=hit.l.y+sl*(p.x-hit.l.x)-R-2-.025;
+ // Separate dust grains bounce off the surface normal, then settle into a slide.
+ const norm=Math.sqrt(1+sl*sl),normalX=sl/norm,normalY=-1/norm;
+ const impact=p.vx*normalX+p.vy*normalY;
+ if(impact<-32){
+  const bounce=(p.bounce??.28)*(level>=3?.75:1);
+  p.vx=clamp(p.vx-(1+bounce)*impact*normalX,-150,150);
+  p.vy=p.vy-(1+bounce)*impact*normalY;
+ }else{
+  const v=(p.vx+p.vy*sl)/(1+sl*sl);
+  p.vx=clamp(v,-150,150);p.vy=sl*p.vx;
+ }
+ }else{p.x=nx;p.y=ny}
+ const targets=levels[level].targets;
+ for(let j=0;j<targets.length;j++){
+ const [x,y]=targets[j];
+ if(Math.hypot(p.x-x,p.y-y)<(level>=3?34:25)){charges[j]=Math.min(1,charges[j]+.07);p.dead=true;return}
+ }
+ if(p.y>H+10||p.x<-15||p.x>W+15)p.dead=true;
+}
+function star(x,y,r,color){ctx.beginPath();for(let j=0;j<10;j++){const a=-Math.PI/2+j*Math.PI/5,rr=j%2?r*.45:r;const xx=x+Math.cos(a)*rr,yy=y+Math.sin(a)*rr;j?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)}ctx.closePath();ctx.fillStyle=color;ctx.fill()}
+function circle(x,y,r,color){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill()}
+function cat(x,y,light){ctx.save();ctx.translate(x,y);const fur=light?'#ded6e9':'#484564';ctx.fillStyle=fur;ctx.beginPath();ctx.moveTo(-19,-5);ctx.lineTo(-22,-24);ctx.lineTo(-7,-15);ctx.lineTo(9,-15);ctx.lineTo(22,-24);ctx.lineTo(19,-5);ctx.fill();circle(0,0,19,fur);for(const dx of [-7,7]){circle(dx,-1,5,light?'#9b75bd':'#edb95c');circle(dx,-1,2.5,'#23192e');circle(dx-1,-2,1,'#fff')}circle(0,6,2,'#e7a9ac');ctx.restore()}
+function draw(){
+ const g=ctx.createRadialGradient(160,120,10,180,210,280);g.addColorStop(0,'#59436f');g.addColorStop(1,'#211a3c');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ for(let j=0;j<60;j++){const x=(j*71+13)%W,y=(j*137+29)%H;circle(x,y,j%7===0?1.2:.6,'#dbc4ed4d')}
+ const l=levels[level];
+ for(const [ax,ay] of l.anchors||[]){ctx.shadowColor='#e8b974';ctx.shadowBlur=8;circle(ax,ay,8,'#a57248');ctx.shadowBlur=0;circle(ax,ay,5,'#ffe1a0');circle(ax,ay,2,'#78523f');}
+ cat(l.source[0],34,false);cat(326,34,true);ctx.fillStyle='#d9c7ed';ctx.font='10px system-ui';ctx.textAlign='center';ctx.fillText('Button',326,65);
+ for(const s of l.stone){ctx.fillStyle='#706080';ctx.fillRect(s.x,s.y,s.w,s.h);ctx.fillStyle='#ac93b9';ctx.fillRect(s.x,s.y,s.w,3);star(s.x+s.w/2,s.y+11,6,'#e6cda9')}
+ for(const line of [...ribbons,...(active?[active]:[]),...falling.map(f=>f.line.map(p=>({x:p.x,y:p.y+f.offset})))]){if(line.length<2)continue;ctx.beginPath();line.forEach((p,j)=>j?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.lineCap='round';ctx.lineJoin='round';ctx.shadowColor='#bf9aff';ctx.shadowBlur=8;ctx.strokeStyle='#ad84e8';ctx.lineWidth=5;ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='#eadcfa';ctx.lineWidth=2;ctx.stroke()}
+ l.targets.forEach(([x,y],j)=>{const v=charges[j];ctx.shadowBlur=v>=1?20:0;ctx.shadowColor='#ffd48b';circle(x,y,22,v>=1?'#9b6e3b':'#493a5f');ctx.shadowBlur=0;star(x,y,16,v>=1?'#ffe8a4':'#b3a0c8');ctx.strokeStyle='#e7c184';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,25,-Math.PI/2,-Math.PI/2+Math.PI*2*v);ctx.stroke();});
+ for(const p of particles){ctx.shadowColor='#ffd382';ctx.shadowBlur=5;circle(p.x,p.y,p.size??R,'#f9d786');ctx.shadowBlur=0;circle(p.x-.6,p.y-.7,.8,'#fff8d8')}
+}
+function frame(t){const dt=Math.max(0,Math.min((t-last)/1000,.045));last=t;
+ if(level>=3&&!won)refreshBodies(dt);
+ if(running&&!won){spawn+=dt;while(spawn>.075){spawn-=.075;const [x,y]=levels[level].source;particles.push({x:x+(Math.random()-.5)*6,y,vx:(Math.random()-.5)*16,vy:8,bounce:.20+Math.random()*.16,size:1.4+Math.random()*1.5})}
+ 
+ const segs=surfaces();for(const p of particles)for(let j=0;j<5&&!p.dead;j++)step(p,dt/5,segs);particles=particles.filter(p=>!p.dead).slice(-350);update()}
+ for(const f of falling){f.vy+=320*dt;f.offset+=f.vy*dt;}falling=falling.filter(f=>f.offset<H);
+ ctx.setTransform(2,0,0,2,0,0);draw();requestAnimationFrame(frame)}
+reset();requestAnimationFrame(frame);
+</script></body></html>
