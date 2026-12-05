@@ -9,13 +9,13 @@ for (const name of ['wall', 'nest', 'ball', 'sitting', 'celebration', 'starvine'
 }
 
 const stardustSheet = new Image();
-stardustSheet.src = assetRoot + 'stardust.png';
+stardustSheet.src = assetRoot + 'stardust.png?v=2';
 let stardustElapsed = 0;
 function drawStardust(){
   if(state!=='play'||!stardustSheet.complete||stardustSheet.naturalWidth!==1024||stardustSheet.naturalHeight!==768)return;
   const frame=Math.floor(stardustElapsed*20)%48;
-  const size=64;
-  // Two overlapping layers, half a cycle apart, at the original approved size.
+  const size=2*R*1.2*2.8;
+  // Two overlapping layers, half a cycle apart, at 2.8 times the displayed ball diameter.
   for(const f of [frame,(frame+24)%48]){
     c.drawImage(stardustSheet,(f%8)*128,Math.floor(f/8)*128,128,128,-size/2,-size/2,size,size);
   }
