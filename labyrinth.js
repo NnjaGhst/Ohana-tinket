@@ -75,7 +75,7 @@ function unrotatePoint([px,py]){return [py,PORTRAIT_H-px];}
 function rotateRect([a,b,w,h]){return [PORTRAIT_H-b-h,a,h,w];}
 const rotateBoard=b=>({
   start:rotatePoint(b.start),goal:rotatePoint(b.goal),
-  walls:b.walls.map(rotateRect),holes:b.holes.map(rotatePoint)
+  walls:b.walls.map(rotateRect),holes:b.holes.map(rotatePoint),obstacles:(b.obstacles||[]).map(o=>{if(o.points)return {...o,points:o.points.map(rotatePoint)};const [x,y]=rotatePoint([o.x,o.y]);return {...o,x,y}})
 });
 const landscapeBoards=portraitBoards.map(rotateBoard);
 let randomIndex=-1;
@@ -242,8 +242,25 @@ $('cal').onclick = () => {
 const map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',a:'left',s:'down',d:'right'};
 window.addEventListener('keydown',e=>{if(!settingsPaused&&map[e.key]&&!['INPUT','SELECT'].includes(document.activeElement.tagName)){e.preventDefault();keys.add(map[e.key]);}});window.addEventListener('keyup',e=>keys.delete(map[e.key]));window.addEventListener('blur',()=>{keys.clear();vx=vy=0});
 document.querySelectorAll('[data-dir]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(b.dataset.dir)};for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>keys.delete(b.dataset.dir));});
+// Rounded obstacle bodies use geometry independent of decorative artwork.
+function resolveObstacle(px,py,r,restitution,kick=0){
+ let dx=x-px,dy=y-py,d=Math.hypot(dx,dy);const limit=R+r;
+ if(d>=limit)return;
+ if(d<1e-6){const speed=Math.hypot(vx,vy);dx=speed?-vx/speed:1;dy=speed?-vy/speed:0;d=0;}
+ const nx=d?dx/d:dx,ny=d?dy/d:dy;
+ x=px+nx*(limit+.01);y=py+ny*(limit+.01);
+ const inward=vx*nx+vy*ny;
+ if(inward<0){const impulse=(1+restitution)*(-inward)+kick;vx+=impulse*nx;vy+=impulse*ny;const speed=Math.hypot(vx,vy);if(speed>200){vx*=200/speed;vy*=200/speed;}}
+}
+function collideObstacles(obstacles){
+ for(const o of obstacles||[]){
+  if(o.points){for(let j=1;j<o.points.length;j++){const [a,b]=o.points[j-1],[c,d]=o.points[j],dx=c-a,dy=d-b,t=clamp(((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy||1),0,1);resolveObstacle(a+t*dx,b+t*dy,o.r,.15);}}
+  else resolveObstacle(o.x,o.y,o.r,o.type==='star'?.85:.25,o.type==='star'?24:0);
+ }
+}
 function step(dt){if(settingsPaused||state!=='play')return;const gain=+$('gain').value/100,ax=keys.size?+keys.has('right')-+keys.has('left'):tilt[0]*gain,ay=keys.size?+keys.has('down')-+keys.has('up'):tilt[1]*gain;vx=clamp((vx+ax*450*dt)*Math.exp(-2.8*dt),-175,175);vy=clamp((vy+ay*450*dt)*Math.exp(-2.8*dt),-175,175);x+=vx*dt;y+=vy*dt;if(x<R||x>W-R){x=clamp(x,R,W-R);vx*=-.25}if(y<R||y>H-R){y=clamp(y,R,H-R);vy*=-.25}
 for(const [a,b,w,h] of boards[i].walls){const dx=x-clamp(x,a,a+w),dy=y-clamp(y,b,b+h),d=Math.hypot(dx,dy);if(d<R&&d>0){const ux=dx/d,uy=dy/d;x+=ux*(R-d);y+=uy*(R-d);const dot=vx*ux+vy*uy;if(dot<0){vx-=1.2*dot*ux;vy-=1.2*dot*uy}}}
+collideObstacles(boards[i].obstacles);x=clamp(x,R,W-R);y=clamp(y,R,H-R);
 for(const [a,b] of boards[i].holes){if(Math.hypot(x-a,y-b)<12){state='fallen';vx=vy=0;keys.clear();setStatus('Tap Restart to try again.');return;}}
 if(Math.hypot(x-boards[i].goal[0],y-boards[i].goal[1])<16){state='won';vx=vy=0;keys.clear();setStatus('Stardust delivered!');$('next').hidden=false;}}
 function dot(x,y,r,color){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill()}
@@ -265,6 +282,19 @@ function placeSymbol(x, y) {
   c.scale(symbolScaleX, symbolScaleY);
 }
 
+function drawObstacles(obstacles){
+ for(const o of obstacles||[]){
+  c.save();
+  if(o.points){
+   c.lineCap='round';c.lineJoin='round';c.strokeStyle='#6d3e24';c.lineWidth=o.r*2+2;c.beginPath();o.points.forEach(([a,b],j)=>j?c.lineTo(a,b):c.moveTo(a,b));c.stroke();c.strokeStyle='#c7924d';c.lineWidth=o.r*2;c.stroke();
+  }else if(o.type==='star'){
+   dot(o.x,o.y,o.r,'#a66a30');dot(o.x,o.y,o.r-2,'#e7b85d');star(o.x,o.y,o.r*.75,'#fff0a9');
+  }else{
+   dot(o.x,o.y,o.r,'#60458c');dot(o.x,o.y,o.r-3,'#8c6ac1');c.fillStyle='#bfa1ed';c.beginPath();c.moveTo(o.x,o.y-o.r*.85);c.lineTo(o.x+o.r*.55,o.y);c.lineTo(o.x,o.y+o.r*.72);c.lineTo(o.x-o.r*.55,o.y);c.closePath();c.fill();
+  }
+  c.restore();
+ }
+}
 function drawBoard() {
   const board = boards[i];
   placeSymbol(...board.start);
@@ -312,6 +342,7 @@ function drawBoard() {
       }
     }
   }
+  drawObstacles(board.obstacles);
   for (const [a, b] of board.holes) {
     placeSymbol(a, b);
     dot(0, 0, 17, '#916b58');

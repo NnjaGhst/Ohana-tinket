@@ -441,5 +441,65 @@ window.OhanaLabyrinthLevels = [
       ]
     ],
     "holes": []
+  },
+  {
+    "id": "obstacle-lab",
+    "name": "Obstacle laboratory · Test",
+    "start": [
+      38,
+      35
+    ],
+    "goal": [
+      320,
+      385
+    ],
+    "walls": [],
+    "holes": [],
+    "obstacles": [
+      {
+        "type": "star",
+        "x": 110,
+        "y": 95,
+        "r": 19
+      },
+      {
+        "type": "amethyst",
+        "x": 245,
+        "y": 170,
+        "r": 23
+      },
+      {
+        "type": "thorn",
+        "points": [
+          [
+            35,
+            240
+          ],
+          [
+            155,
+            240
+          ]
+        ],
+        "r": 5
+      },
+      {
+        "type": "thorn-corner",
+        "points": [
+          [
+            210,
+            320
+          ],
+          [
+            210,
+            260
+          ],
+          [
+            300,
+            260
+          ]
+        ],
+        "r": 5
+      }
+    ]
   }
 ];
