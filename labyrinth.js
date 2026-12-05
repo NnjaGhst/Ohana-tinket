@@ -24,6 +24,16 @@ function updateMascot() {
   mascot.src = sprites[pose].src;
 }
 
+const lantern = document.querySelector('.lantern');
+let lanternAngle=0, lanternVelocity=0;
+function swingLantern(dt){
+  const target=settingsPaused?0:clamp(-tilt[0]*22,-22,22);
+  lanternVelocity+=(target-lanternAngle)*32*dt;
+  lanternVelocity*=Math.exp(-4.5*dt);
+  lanternAngle+=lanternVelocity*dt;
+  lantern.style.transformOrigin='50% 0%';
+  lantern.style.transform=`rotate(${lanternAngle}deg)`;
+}
 const PORTRAIT_W = 360, PORTRAIT_H = 624;
 let W=PORTRAIT_W,H=PORTRAIT_H;
 $('board').width=W;$('board').height=H;
@@ -67,7 +77,7 @@ function syncLayout(){
     W=landscape?PORTRAIT_H:PORTRAIT_W;H=landscape?PORTRAIT_W:PORTRAIT_H;
     $('board').width=W;$('board').height=H;
     requestAnimationFrame(fitBoard);
-    $('layoutMode').textContent=(landscape?'Landscape':'Portrait')+' mode · v0.12';
+    $('layoutMode').textContent=(landscape?'Landscape':'Portrait')+' mode · v0.13';
   }
   lastAngle=angle;
   if(changed){
@@ -235,10 +245,10 @@ function drawBoard() {
 
   const [gx, gy] = board.goal;
   placeSymbol(gx, gy);
-  if (!sprite('nest', -18, -16, 36, 32)) {
+  if (!sprite('nest', -20.7, -18.4, 41.4, 36.8)) {
     c.shadowColor = '#8abaff';
     c.shadowBlur = 15;
-    dot(0, 0, 16, '#3f6aaf');
+    dot(0, 0, 18.4, '#3f6aaf');
     c.shadowBlur = 0;
     dot(0, 0, 11, '#233f81');
     star(0, 0, 8, '#d8faff');
@@ -262,6 +272,7 @@ function drawBoard() {
   }
   if (state !== 'fallen') {
     placeSymbol(x, y);
+    c.scale(1.2,1.2);
     c.shadowBlur = 13;
     c.shadowColor = '#ffc66a';
     if (!sprite('ball', -R, -R, 2 * R, 2 * R)) {
@@ -304,4 +315,4 @@ window.visualViewport?.addEventListener('resize',fitViewport);
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(fitBoard).observe(boardSlot);
 window.addEventListener('orientationchange',()=>requestAnimationFrame(fitBoard));
 fitViewport();
-let last=performance.now();function frame(t){const dt=Math.min((t-last)/1000,.045);last=t;for(let j=0;j<3;j++)step(dt/3);draw();requestAnimationFrame(frame)}syncLayout();reset();requestAnimationFrame(frame);
+let last=performance.now();function frame(t){const dt=Math.min((t-last)/1000,.045);last=t;for(let j=0;j<3;j++)step(dt/3);swingLantern(dt);draw();requestAnimationFrame(frame)}syncLayout();reset();requestAnimationFrame(frame);
