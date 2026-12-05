@@ -14,7 +14,7 @@ let stardustElapsed = 0;
 function drawStardust(){
   if(state!=='play'||!stardustSheet.complete||stardustSheet.naturalWidth!==1024||stardustSheet.naturalHeight!==768)return;
   const frame=Math.floor(stardustElapsed*20)%48;
-  const size=64;
+  const size=128;
   c.drawImage(stardustSheet,(frame%8)*128,Math.floor(frame/8)*128,128,128,-size/2,-size/2,size,size);
 }
 const ready = name => sprites[name].complete && sprites[name].naturalWidth > 0;
