@@ -75,7 +75,7 @@ function unrotatePoint([px,py]){return [py,PORTRAIT_H-px];}
 function rotateRect([a,b,w,h]){return [PORTRAIT_H-b-h,a,h,w];}
 const rotateBoard=b=>({
   start:rotatePoint(b.start),goal:rotatePoint(b.goal),
-  walls:b.walls.map(rotateRect),holes:b.holes.map(rotatePoint),obstacles:(b.obstacles||[]).map(o=>{if(o.points)return {...o,points:o.points.map(rotatePoint)};const [x,y]=rotatePoint([o.x,o.y]);return {...o,x,y}})
+  walls:b.walls.map(rotateRect),holes:b.holes.map(rotatePoint),portals:(b.portals||[]).map(p=>({...p,a:rotatePoint(p.a),b:rotatePoint(p.b)})),obstacles:(b.obstacles||[]).map(o=>{if(o.points)return {...o,points:o.points.map(rotatePoint)};const [x,y]=rotatePoint([o.x,o.y]);return {...o,x,y}})
 });
 const landscapeBoards=portraitBoards.map(rotateBoard);
 let randomIndex=-1;
@@ -128,7 +128,7 @@ function setStatus(message = '') {
   status.dataset.idle = String(!message);
   status.textContent = message || 'Roll the golden star into the glowing blue nest.';
 }
-function reset(){stardustElapsed=0;[x,y]=boards[i].start;vx=vy=0;state='play';keys.clear();$('next').hidden=true;setStatus();}
+function reset(){portalCooldown=0;portalExitLock=false;portalFlash=0;stardustElapsed=0;[x,y]=boards[i].start;vx=vy=0;state='play';keys.clear();$('next').hidden=true;setStatus();}
 $('level').onchange=()=>{i=$('level').selectedIndex;reset();if($('levelDialog').open)$('levelDialog').close();};$('restart').onclick=reset;$('next').onclick=()=>{if(i===randomIndex){randomStage();return;}i=(i+1)%levelCatalog.length;$('level').selectedIndex=i;reset()};$('gain').oninput=()=>{$('percent').value=$('gain').value+'%'};
 // Use the calibrated phone plane as a virtual horizontal surface.
 // The columns of the W3C Z-X-Y rotation matrix are the phone's axes.
@@ -258,10 +258,43 @@ function collideObstacles(obstacles){
   else resolveObstacle(o.x,o.y,o.r,o.type==='star'?1.2:.45,o.type==='star'?55:0);
  }
 }
+// Portal state is separate from ball collision and only active in stages with paired portals.
+let portalCooldown=0,portalExitLock=false,portalFlash=0;
+function updatePortals(dt){
+ portalCooldown=Math.max(0,portalCooldown-dt);
+ portalFlash=Math.max(0,portalFlash-dt);
+ const portals=boards[i].portals||[];
+ const inside=(p)=>Math.hypot(x-p[0],y-p[1])<19+R;
+ if(portalExitLock&&!portals.some(p=>inside(p.a)||inside(p.b)))portalExitLock=false;
+ if(portalCooldown>0||portalExitLock)return;
+ for(const p of portals){
+  for(const [entry,exit] of [[p.a,p.b],[p.b,p.a]]){
+   if(Math.hypot(x-entry[0],y-entry[1])>=p.r)continue;
+   [x,y]=exit;vx*=.35;vy*=.35;
+   portalCooldown=.65;portalExitLock=true;portalFlash=.55;
+   return;
+  }
+ }
+}
+function drawPortals(portals){
+ for(const p of portals||[])for(const pos of [p.a,p.b]){
+  placeSymbol(...pos);
+  const r=p.r, t=stardustElapsed;
+  const halo=c.createRadialGradient(0,0,r*.15,0,0,r*1.65);
+  halo.addColorStop(0,'rgba(80,35,130,.45)');halo.addColorStop(.55,'rgba(154,92,240,.28)');halo.addColorStop(1,'rgba(154,92,240,0)');
+  dot(0,0,r*1.65,halo);
+  dot(0,0,r*.88,'#261744');c.lineWidth=2;c.strokeStyle='#dbb66a';c.beginPath();c.arc(0,0,r*.94,0,Math.PI*2);c.stroke();
+  for(let j=0;j<3;j++){c.beginPath();c.strokeStyle=j%2?'#f9d68d':'#b99bff';c.lineWidth=1.4;c.arc(0,0,r*(.35+j*.20),t*(j%2?-1.3:1.6)+j*2,t*(j%2?-1.3:1.6)+j*2+Math.PI*1.35);c.stroke();}
+  for(let j=0;j<6;j++){const a=j*Math.PI/3+t*.55;star(Math.cos(a)*r*1.12,Math.sin(a)*r*1.12,2.1,'#fce2a0')}
+  if(portalFlash>0){c.globalAlpha=portalFlash/.55;c.strokeStyle='#fff0ce';c.lineWidth=2;c.beginPath();c.arc(0,0,r*(1.1+(.55-portalFlash)),0,Math.PI*2);c.stroke();}
+  c.restore();
+ }
+}
 function step(dt){if(settingsPaused||state!=='play')return;const gain=+$('gain').value/100,ax=keys.size?+keys.has('right')-+keys.has('left'):tilt[0]*gain,ay=keys.size?+keys.has('down')-+keys.has('up'):tilt[1]*gain;vx=clamp((vx+ax*450*dt)*Math.exp(-2.8*dt),-175,175);vy=clamp((vy+ay*450*dt)*Math.exp(-2.8*dt),-175,175);x+=vx*dt;y+=vy*dt;if(x<R||x>W-R){x=clamp(x,R,W-R);vx*=-.25}if(y<R||y>H-R){y=clamp(y,R,H-R);vy*=-.25}
 collideObstacles((boards[i].obstacles||[]).filter(o=>o.type==='thorn-corner'));
 for(const [a,b,w,h] of boards[i].walls){const dx=x-clamp(x,a,a+w),dy=y-clamp(y,b,b+h),d=Math.hypot(dx,dy);if(d<R&&d>0){const ux=dx/d,uy=dy/d;x+=ux*(R-d);y+=uy*(R-d);const dot=vx*ux+vy*uy;if(dot<0){vx-=1.2*dot*ux;vy-=1.2*dot*uy}}}
 collideObstacles((boards[i].obstacles||[]).filter(o=>o.type!=='thorn-corner'));x=clamp(x,R,W-R);y=clamp(y,R,H-R);
+updatePortals(dt);
 for(const [a,b] of boards[i].holes){if(Math.hypot(x-a,y-b)<12){state='fallen';vx=vy=0;keys.clear();setStatus('Tap Restart to try again.');return;}}
 if(Math.hypot(x-boards[i].goal[0],y-boards[i].goal[1])<16){state='won';vx=vy=0;keys.clear();setStatus('Stardust delivered!');$('next').hidden=false;}}
 function dot(x,y,r,color){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill()}
@@ -347,6 +380,7 @@ function drawBoard() {
     }
   }
   drawObstacles(board.obstacles);
+  drawPortals(board.portals);
   for (const [a, b] of board.holes) {
     placeSymbol(a, b);
     dot(0, 0, 17, '#916b58');

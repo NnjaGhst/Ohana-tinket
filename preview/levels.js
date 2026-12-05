@@ -647,5 +647,41 @@ window.OhanaLabyrinthLevels = [
         "r": 5
       }
     ]
+  },
+  {
+    "id": "portal-lab",
+    "name": "Stardust portal · Test",
+    "start": [
+      75,
+      355
+    ],
+    "goal": [
+      286,
+      65
+    ],
+    "walls": [
+      [
+        173,
+        0,
+        14,
+        420
+      ]
+    ],
+    "holes": [],
+    "obstacles": [],
+    "portals": [
+      {
+        "id": "violet",
+        "a": [
+          75,
+          220
+        ],
+        "b": [
+          275,
+          270
+        ],
+        "r": 19
+      }
+    ]
   }
 ];
