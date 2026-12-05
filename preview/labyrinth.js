@@ -385,7 +385,10 @@ function drawBoard() {
 const boardSlot = document.querySelector('.board');
 function fitBoard() {
   if (landscape) {
-    const unit = Math.min(boardSlot.clientWidth * .76 / 1635, boardSlot.clientHeight * .76 / 962);
+    // Reserve side space for controls, while using more of the available height.
+    const side = Math.min(boardSlot.clientWidth * .23, Math.max(100, boardSlot.clientWidth * .10));
+    const unit = Math.min((boardSlot.clientWidth - 2 * side) / 1635, boardSlot.clientHeight * .90 / 962);
+    boardSlot.parentElement.style.setProperty('--landscape-frame-width', 1635 * unit + 'px');
     boardSlot.style.setProperty('--frame-width', 1635 * unit + 'px');
     boardSlot.style.setProperty('--frame-height', 962 * unit + 'px');
   }
