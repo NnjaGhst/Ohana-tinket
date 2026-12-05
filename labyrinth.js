@@ -8,6 +8,15 @@ for (const name of ['wall', 'nest', 'ball', 'sitting', 'celebration', 'starvine'
   sprites[name] = image;
 }
 
+const stardustSheet = new Image();
+stardustSheet.src = assetRoot + 'stardust.png';
+let stardustElapsed = 0;
+function drawStardust(){
+  if(state!=='play'||!stardustSheet.complete||stardustSheet.naturalWidth!==1024||stardustSheet.naturalHeight!==768)return;
+  const frame=Math.floor(stardustElapsed*20)%48;
+  const size=40;
+  c.drawImage(stardustSheet,(frame%8)*128,Math.floor(frame/8)*128,128,128,-size/2,-size/2,size,size);
+}
 const ready = name => sprites[name].complete && sprites[name].naturalWidth > 0;
 function sprite(name, x, y, width, height) {
   if (!ready(name)) return false;
@@ -113,7 +122,7 @@ function setStatus(message = '') {
   status.dataset.idle = String(!message);
   status.textContent = message || 'Roll the golden star into the glowing blue nest.';
 }
-function reset(){[x,y]=boards[i].start;vx=vy=0;state='play';keys.clear();$('next').hidden=true;setStatus();}
+function reset(){stardustElapsed=0;[x,y]=boards[i].start;vx=vy=0;state='play';keys.clear();$('next').hidden=true;setStatus();}
 $('level').onchange=()=>{i=$('level').selectedIndex;reset();if($('levelDialog').open)$('levelDialog').close();};$('restart').onclick=reset;$('next').onclick=()=>{if(i===randomIndex){randomStage();return;}i=(i+1)%levelCatalog.length;$('level').selectedIndex=i;reset()};$('gain').oninput=()=>{$('percent').value=$('gain').value+'%'};
 // Use the calibrated phone plane as a virtual horizontal surface.
 // The columns of the W3C Z-X-Y rotation matrix are the phone's axes.
@@ -308,6 +317,7 @@ function drawBoard() {
   }
   if (state !== 'fallen') {
     placeSymbol(x, y);
+    drawStardust();
     c.scale(1.2,1.2);
     c.shadowBlur = 13;
     c.shadowColor = '#ffc66a';
@@ -351,4 +361,4 @@ window.visualViewport?.addEventListener('resize',fitViewport);
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(fitBoard).observe(boardSlot);
 window.addEventListener('orientationchange',()=>requestAnimationFrame(fitBoard));
 fitViewport();
-let last=performance.now();function frame(t){const dt=Math.min((t-last)/1000,.045);last=t;for(let j=0;j<3;j++)step(dt/3);swingLantern(dt);draw();requestAnimationFrame(frame)}syncLayout();reset();requestAnimationFrame(frame);
+let last=performance.now();function frame(t){const dt=Math.min((t-last)/1000,.045);last=t;for(let j=0;j<3;j++)step(dt/3);swingLantern(dt);if(state==='play'&&!settingsPaused)stardustElapsed=(stardustElapsed+dt)%2.4;draw();requestAnimationFrame(frame)}syncLayout();reset();requestAnimationFrame(frame);
