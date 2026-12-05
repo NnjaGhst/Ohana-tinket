@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id), c=$('board').getContext('2d'), R=9;
 const assetRoot = './assets/labyrinth/';
 const sprites = {};
-for (const name of ['wall', 'nest', 'ball', 'sitting', 'celebration', 'starvine']) {
+for (const name of ['wall', 'nest', 'basket', 'ball', 'sitting', 'celebration', 'starvine']) {
   const image = new Image();
   image.src = assetRoot + name + '.webp';
   sprites[name] = image;
@@ -273,7 +273,7 @@ function drawBoard() {
 
   const [gx, gy] = board.goal;
   placeSymbol(gx, gy);
-  if (!sprite('nest', -20.7, -18.4, 41.4, 36.8)) {
+  if (!sprite('basket', -20.7, -20.7, 41.4, 41.4) && !sprite('nest', -20.7, -18.4, 41.4, 36.8)) {
     c.shadowColor = '#8abaff';
     c.shadowBlur = 15;
     dot(0, 0, 18.4, '#3f6aaf');
