@@ -3,11 +3,12 @@ window.OhanaMaze = (()=>{
  const sy=624/420, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  function obstacleGeometry(o){return o.points?{...o,points:o.points.map(([x,y])=>[x,y*sy])}:{...o,y:o.y*sy}}
  function obstacleDistance(o,x,y){if(!o.points)return Math.hypot(x-o.x,y-o.y);let d=Infinity;for(let j=1;j<o.points.length;j++){const [a,b]=o.points[j-1],[c,e]=o.points[j],dx=c-a,dy=e-b,t=clamp(((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy||1),0,1);d=Math.min(d,Math.hypot(x-a-t*dx,y-b-t*dy))}return d}
- function geometry(s){return {obstacles:(s.obstacles||[]).map(obstacleGeometry),start:[s.start[0],s.start[1]*sy],goal:[s.goal[0],s.goal[1]*sy],holes:s.holes.map(([x,y])=>[x,y*sy]),walls:s.walls.map(([a,b,w,h])=>w<h?[a+3,b*sy,8,h*sy]:[a,(b+7)*sy-4,w,8])}}
+ function geometry(s){return {portals:(s.portals||[]).map(p=>({...p,a:[p.a[0],p.a[1]*sy],b:[p.b[0],p.b[1]*sy]})),obstacles:(s.obstacles||[]).map(obstacleGeometry),start:[s.start[0],s.start[1]*sy],goal:[s.goal[0],s.goal[1]*sy],holes:s.holes.map(([x,y])=>[x,y*sy]),walls:s.walls.map(([a,b,w,h])=>w<h?[a+3,b*sy,8,h*sy]:[a,(b+7)*sy-4,w,8])}}
  function route(b){
   const blocked=(x,y)=>x<9||x>351||y<9||y>615||b.walls.some(([a,c,w,h])=>Math.hypot(x-clamp(x,a,a+w),y-clamp(y,c,c+h))<9)||(b.obstacles||[]).some(o=>obstacleDistance(o,x,y)<o.r+9)||b.holes.some(([a,c])=>Math.hypot(x-a,y-c)<12);
   let q=[b.start],seen=new Set([b.start.join(',')]);if(blocked(...b.start))return false;
   for(let i=0;i<q.length;i++){let [x,y]=q[i];if(Math.hypot(x-b.goal[0],y-b.goal[1])<16)return true;
+   for(const p of b.portals||[])for(const [a,z] of [[p.a,p.b],[p.b,p.a]])if(Math.hypot(x-a[0],y-a[1])<p.r&&!blocked(...z)){const k=z.join(',');if(!seen.has(k)){seen.add(k);q.push(z);}}
    for(let [dx,dy] of [[3,0],[-3,0],[0,3],[0,-3]]){let n=[x+dx,y+dy],k=n.join(',');if(!seen.has(k)&&!blocked(...n)&&!blocked(x+dx/2,y+dy/2)){seen.add(k);q.push(n)}}}
   return false;
  }
