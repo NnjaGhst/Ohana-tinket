@@ -27,6 +27,41 @@ window.OhanaMaze = (()=>{
   return {...b,walls};
  }
  function safeGeometry(s){let b=geometry(s),j=join(b);return JSON.stringify(b.walls)===JSON.stringify(j.walls)||route(j)?j:b}
+ // Place obstacles in open space and retain a verified route.
+ function attachCorner(s,random=Math.random){
+ const b=safeGeometry(s), candidates=[];
+ for(const [a,y,w,h] of b.walls){if(w>=h)continue;
+ for(const [u,v,p,q] of b.walls){if(p<=q)continue;
+ const x=a+w/2,z=v+q/2,near=(t,l,r)=>Math.min(Math.abs(t-l),Math.abs(t-r))<=4;
+ if(!near(x,u,u+p)||!near(z,y,y+h)||x<u||x>u+p||z<y||z>y+h)continue;
+ const dx=u+p/2>x?1:-1,dy=y+h/2>z?1:-1;
+ const len=Math.min(30,Math.abs((dx>0?u+p:u)-x),Math.abs((dy>0?y+h:y)-z));
+ if(len<18)continue;
+ const o={type:'thorn-corner',r:5,points:[[x,(z+dy*len)/sy],[x,z/sy],[x+dx*len,z/sy]]};
+ if((s.obstacles||[]).some(o2=>obstacleDistance(obstacleGeometry(o2),x,z)<o2.r+20))continue;
+ candidates.push(o);
+ }}
+ while(candidates.length){const o=candidates.splice(Math.floor(random()*candidates.length),1)[0],trial={...s,obstacles:[...(s.obstacles||[]),o]};if(route(safeGeometry(trial)))return trial;}
+ return s;
+ }
+ function decorate(s,types,random=Math.random){
+  const b=safeGeometry(s), obstacles=(s.obstacles||[]).slice(), runtime=obstacles.map(obstacleGeometry);
+  const distWall=(x,y,w)=>Math.hypot(x-clamp(x,w[0],w[0]+w[2]),y-clamp(y,w[1],w[1]+w[3]));
+  for(const type of types.filter(t=>t!=='thorn-corner')){
+   const r=type==='star'?19:type==='amethyst'?23:5;
+   for(let attempt=0;attempt<160;attempt++){
+    const x=Math.round(25+random()*310),y=Math.round(20+random()*380);
+    const sx=random()<.5?-1:1,sygn=random()<.5?-1:1;
+    const o=type==='thorn'?{type,r,points:random()<.5?[[x-20,y],[x+20,y]]:[[x,y-15],[x,y+15]]}:type==='thorn-corner'?{type,r,points:[[x,y+sygn*22],[x,y],[x+sx*30,y]]}:{type,r,x,y};
+    const ob=obstacleGeometry(o),pts=ob.points?[]:[[ob.x,ob.y]];
+    if(ob.points)for(let i=1;i<ob.points.length;i++){const a=ob.points[i-1],c=ob.points[i],n=Math.ceil(Math.hypot(c[0]-a[0],c[1]-a[1])/4);for(let j=0;j<=n;j++)pts.push([a[0]+(c[0]-a[0])*j/n,a[1]+(c[1]-a[1])*j/n]);}
+    if(!pts.every(([a,c])=>a>=r+10&&a<=360-r-10&&c>=r+10&&c<=624-r-10&&b.walls.every(w=>distWall(a,c,w)>=r+7)&&b.holes.every(p=>Math.hypot(a-p[0],c-p[1])>=r+24)&&[b.start,b.goal].every(p=>Math.hypot(a-p[0],c-p[1])>=r+30)&&runtime.every(p=>obstacleDistance(p,a,c)>=r+p.r+10)))continue;
+    if(!route({...b,obstacles:[...runtime,ob]})||!route(safeGeometry({...s,obstacles:[...obstacles,o]})))continue;
+    obstacles.push(o);runtime.push(ob);break;
+   }
+  }
+  const result={...s,obstacles};return types.includes('thorn-corner')?attachCorner(result,random):result;
+ }
  function generate(difficulty='medium'){
   const configs={easy:[3,4,2],medium:[4,5,5],hard:[5,6,9]},[cols,rows,holeCount]=configs[difficulty]||configs.medium;
   const cw=360/cols,ch=420/rows, total=cols*rows;
@@ -45,9 +80,9 @@ window.OhanaMaze = (()=>{
    for(let k=candidates.length-1;k>0;k--){let j=Math.floor(Math.random()*(k+1));[candidates[k],candidates[j]]=[candidates[j],candidates[k]]}
    for(let i of candidates.slice(0,holeCount)){let [x,y]=center(i);if(path.has(i))x+=cw*.28;holes.push([x,y])}
    let s={id:'random',name:'Random · '+difficulty,start:center(start),goal:center(goal),walls,holes};
-   if(route(safeGeometry(s)))return s;
+   if(route(safeGeometry(s)))return decorate(s,({easy:['star'],medium:['star','amethyst','thorn'],hard:['star','amethyst','thorn','thorn-corner','star']}[difficulty]||['star','amethyst','thorn']));
   }
   return {id:'random',name:'Random · '+difficulty,start:[35,35],goal:[325,385],walls:[],holes:[]};
  }
- return {geometry,safeGeometry,route,generate};
+ return {geometry,safeGeometry,route,generate,decorate,attachCorner};
 })();

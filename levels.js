@@ -45,6 +45,20 @@ window.OhanaLabyrinthLevels = [
         293,
         280
       ]
+    ],
+    "obstacles": [
+      {
+        "type": "star",
+        "r": 19,
+        "x": 202,
+        "y": 179
+      },
+      {
+        "type": "amethyst",
+        "r": 23,
+        "x": 151,
+        "y": 300
+      }
     ]
   },
   {
@@ -101,6 +115,34 @@ window.OhanaLabyrinthLevels = [
         150,
         65
       ]
+    ],
+    "obstacles": [
+      {
+        "type": "star",
+        "r": 19,
+        "x": 307,
+        "y": 77
+      },
+      {
+        "type": "amethyst",
+        "r": 23,
+        "x": 300,
+        "y": 39
+      },
+      {
+        "type": "thorn",
+        "r": 5,
+        "points": [
+          [
+            268,
+            251
+          ],
+          [
+            268,
+            281
+          ]
+        ]
+      }
     ]
   },
   {
@@ -151,6 +193,34 @@ window.OhanaLabyrinthLevels = [
         180,
         45
       ]
+    ],
+    "obstacles": [
+      {
+        "type": "star",
+        "r": 19,
+        "x": 235,
+        "y": 257
+      },
+      {
+        "type": "amethyst",
+        "r": 23,
+        "x": 254,
+        "y": 340
+      },
+      {
+        "type": "thorn",
+        "r": 5,
+        "points": [
+          [
+            243,
+            26
+          ],
+          [
+            243,
+            56
+          ]
+        ]
+      }
     ]
   },
   {
@@ -237,6 +307,34 @@ window.OhanaLabyrinthLevels = [
         213,
         136
       ]
+    ],
+    "obstacles": [
+      {
+        "type": "star",
+        "r": 19,
+        "x": 257,
+        "y": 381
+      },
+      {
+        "type": "amethyst",
+        "r": 23,
+        "x": 274,
+        "y": 68
+      },
+      {
+        "type": "thorn",
+        "r": 5,
+        "points": [
+          [
+            215,
+            197
+          ],
+          [
+            255,
+            197
+          ]
+        ]
+      }
     ]
   },
   {
@@ -407,6 +505,46 @@ window.OhanaLabyrinthLevels = [
         342,
         284
       ]
+    ],
+    "obstacles": [
+      {
+        "type": "thorn",
+        "r": 5,
+        "points": [
+          [
+            36,
+            300
+          ],
+          [
+            36,
+            330
+          ]
+        ]
+      },
+      {
+        "type": "star",
+        "r": 19,
+        "x": 110,
+        "y": 389
+      },
+      {
+        "type": "thorn-corner",
+        "r": 5,
+        "points": [
+          [
+            254,
+            327.19230769230774
+          ],
+          [
+            254,
+            307
+          ],
+          [
+            284,
+            307
+          ]
+        ]
+      }
     ]
   },
   {
@@ -440,7 +578,15 @@ window.OhanaLabyrinthLevels = [
         255
       ]
     ],
-    "holes": []
+    "holes": [],
+    "obstacles": [
+      {
+        "type": "amethyst",
+        "r": 23,
+        "x": 245,
+        "y": 307
+      }
+    ]
   },
   {
     "id": "obstacle-lab",
