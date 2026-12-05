@@ -75,7 +75,7 @@ function unrotatePoint([px,py]){return [py,PORTRAIT_H-px];}
 function rotateRect([a,b,w,h]){return [PORTRAIT_H-b-h,a,h,w];}
 const rotateBoard=b=>({
   start:rotatePoint(b.start),goal:rotatePoint(b.goal),
-  walls:b.walls.map(rotateRect),holes:b.holes.map(rotatePoint),portals:(b.portals||[]).map(p=>({...p,a:rotatePoint(p.a),b:rotatePoint(p.b)})),obstacles:(b.obstacles||[]).map(o=>{if(o.points)return {...o,points:o.points.map(rotatePoint)};const [x,y]=rotatePoint([o.x,o.y]);return {...o,x,y}})
+  switches:(b.switches||[]).map(s=>({...s,at:rotatePoint(s.at)})),gates:(b.gates||[]).map(g=>({...g,rect:rotateRect(g.rect)})),walls:b.walls.map(rotateRect),holes:b.holes.map(rotatePoint),portals:(b.portals||[]).map(p=>({...p,a:rotatePoint(p.a),b:rotatePoint(p.b)})),obstacles:(b.obstacles||[]).map(o=>{if(o.points)return {...o,points:o.points.map(rotatePoint)};const [x,y]=rotatePoint([o.x,o.y]);return {...o,x,y}})
 });
 const landscapeBoards=portraitBoards.map(rotateBoard);
 let randomIndex=-1;
@@ -128,7 +128,7 @@ function setStatus(message = '') {
   status.dataset.idle = String(!message);
   status.textContent = message || 'Roll the golden star into the glowing blue nest.';
 }
-function reset(){portalCooldown=0;portalExitLock=false;portalFlash=0;stardustElapsed=0;[x,y]=boards[i].start;vx=vy=0;state='play';keys.clear();$('next').hidden=true;setStatus();}
+function reset(){openedGates.clear();gateGlow.clear();portalCooldown=0;portalExitLock=false;portalFlash=0;stardustElapsed=0;[x,y]=boards[i].start;vx=vy=0;state='play';keys.clear();$('next').hidden=true;setStatus();}
 $('level').onchange=()=>{i=$('level').selectedIndex;reset();if($('levelDialog').open)$('levelDialog').close();};$('restart').onclick=reset;$('next').onclick=()=>{if(i===randomIndex){randomStage();return;}i=(i+1)%levelCatalog.length;$('level').selectedIndex=i;reset()};$('gain').oninput=()=>{$('percent').value=$('gain').value+'%'};
 // Use the calibrated phone plane as a virtual horizontal surface.
 // The columns of the W3C Z-X-Y rotation matrix are the phone's axes.
@@ -290,11 +290,34 @@ function drawPortals(portals){
   c.restore();
  }
 }
+const openedGates=new Set(),gateGlow=new Map();
+function updateMoonstones(dt){
+ for(const [id,t] of gateGlow)gateGlow.set(id,Math.max(0,t-dt));
+ for(const s of boards[i].switches||[])if(!openedGates.has(s.id)&&Math.hypot(x-s.at[0],y-s.at[1])<s.r){
+ openedGates.add(s.id);gateGlow.set(s.id,.8);setStatus('Moonstone activated! The gate is open.');
+ }
+}
+function solidWalls(b){return [...b.walls,...(b.gates||[]).filter(g=>!openedGates.has(g.id)).map(g=>g.rect)]}
+function drawMoonstones(b){
+ for(const s of b.switches||[]){placeSymbol(...s.at);const r=s.r,on=openedGates.has(s.id),pulse=gateGlow.get(s.id)||0;
+ const halo=c.createRadialGradient(0,0,r*.2,0,0,r*1.7);halo.addColorStop(0,on?'#a8f5dd88':'#a99cff66');halo.addColorStop(1,'#a99cff00');dot(0,0,r*1.7,halo);
+ dot(0,0,r,'#946f40');dot(0,0,r-2,on?'#347b70':'#38305d');c.strokeStyle=on?'#c9ffe9':'#e8cc99';c.lineWidth=1.5;c.beginPath();c.arc(0,0,r-4,0,Math.PI*2);c.stroke();
+ c.fillStyle=on?'#d8fff0':'#ddd0ff';c.beginPath();c.arc(-2,0,r*.58,-Math.PI*.62,Math.PI*.62,true);c.arc(3,-2,r*.49,Math.PI*.58,-Math.PI*.58,false);c.closePath();c.fill();
+ star(r*.43,-r*.35,2.8,on?'#fff4bb':'#dbc5ff');
+ if(pulse>0){c.globalAlpha=pulse/.8;c.strokeStyle='#e5fff2';c.beginPath();c.arc(0,0,r*(1.1+(.8-pulse)),0,Math.PI*2);c.stroke();}c.restore();
+ }
+ for(const g of b.gates||[]){const [a,y,w,h]=g.rect,vertical=h>w,len=vertical?h:w,th=vertical?w:h,on=openedGates.has(g.id),pulse=gateGlow.get(g.id)||0;
+ c.save();c.translate(a+w/2,y+h/2);if(vertical)c.rotate(Math.PI/2);
+ if(!on){c.shadowColor='#ba93ff';c.shadowBlur=8;c.fillStyle='#ad8650';c.fillRect(-len/2,-th/2-2,len,th+4);c.shadowBlur=0;c.fillStyle='#514071';c.fillRect(-len/2+2,-th/2,len-4,th);c.strokeStyle='#d8b97a';c.lineWidth=1.8;for(let j=-len/2+6;j<len/2;j+=9){c.beginPath();c.moveTo(j,-th/2);c.lineTo(j,th/2);c.stroke();}star(0,0,th*.8,'#e9d1ff');}
+ else {c.fillStyle='#80d9bb';c.globalAlpha=.55;for(const sign of [-1,1])c.fillRect(sign*(len/2-3)-2,-th/2-2,4,th+4);if(pulse>0){c.globalAlpha=pulse/.8;c.strokeStyle='#dcffe9';c.lineWidth=2;c.beginPath();c.moveTo(-len/2,0);c.lineTo(len/2,0);c.stroke();}}
+ c.restore();
+ }
+}
 function step(dt){if(settingsPaused||state!=='play')return;const gain=+$('gain').value/100,ax=keys.size?+keys.has('right')-+keys.has('left'):tilt[0]*gain,ay=keys.size?+keys.has('down')-+keys.has('up'):tilt[1]*gain;vx=clamp((vx+ax*450*dt)*Math.exp(-2.8*dt),-175,175);vy=clamp((vy+ay*450*dt)*Math.exp(-2.8*dt),-175,175);x+=vx*dt;y+=vy*dt;if(x<R||x>W-R){x=clamp(x,R,W-R);vx*=-.25}if(y<R||y>H-R){y=clamp(y,R,H-R);vy*=-.25}
 collideObstacles((boards[i].obstacles||[]).filter(o=>o.type==='thorn-corner'));
-for(const [a,b,w,h] of boards[i].walls){const dx=x-clamp(x,a,a+w),dy=y-clamp(y,b,b+h),d=Math.hypot(dx,dy);if(d<R&&d>0){const ux=dx/d,uy=dy/d;x+=ux*(R-d);y+=uy*(R-d);const dot=vx*ux+vy*uy;if(dot<0){vx-=1.2*dot*ux;vy-=1.2*dot*uy}}}
+for(const [a,b,w,h] of solidWalls(boards[i])){const dx=x-clamp(x,a,a+w),dy=y-clamp(y,b,b+h),d=Math.hypot(dx,dy);if(d<R&&d>0){const ux=dx/d,uy=dy/d;x+=ux*(R-d);y+=uy*(R-d);const dot=vx*ux+vy*uy;if(dot<0){vx-=1.2*dot*ux;vy-=1.2*dot*uy}}}
 collideObstacles((boards[i].obstacles||[]).filter(o=>o.type!=='thorn-corner'));x=clamp(x,R,W-R);y=clamp(y,R,H-R);
-updatePortals(dt);
+updatePortals(dt);updateMoonstones(dt);
 for(const [a,b] of boards[i].holes){if(Math.hypot(x-a,y-b)<12){state='fallen';vx=vy=0;keys.clear();setStatus('Tap Restart to try again.');return;}}
 if(Math.hypot(x-boards[i].goal[0],y-boards[i].goal[1])<16){state='won';vx=vy=0;keys.clear();setStatus('Stardust delivered!');$('next').hidden=false;}}
 function dot(x,y,r,color){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill()}
@@ -381,6 +404,7 @@ function drawBoard() {
   }
   drawObstacles(board.obstacles);
   drawPortals(board.portals);
+  drawMoonstones(board);
   for (const [a, b] of board.holes) {
     placeSymbol(a, b);
     dot(0, 0, 17, '#916b58');
