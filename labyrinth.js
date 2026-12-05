@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id), c=$('board').getContext('2d'), R=9;
 const assetRoot = './assets/labyrinth/';
 const sprites = {};
-for (const name of ['wall', 'nest', 'ball', 'sitting', 'celebration']) {
+for (const name of ['wall', 'nest', 'ball', 'sitting', 'celebration', 'starvine']) {
   const image = new Image();
   image.src = assetRoot + name + '.webp';
   sprites[name] = image;
@@ -90,7 +90,7 @@ function syncLayout(){
     W=landscape?PORTRAIT_H:PORTRAIT_W;H=landscape?PORTRAIT_W:PORTRAIT_H;
     $('board').width=W;$('board').height=H;
     requestAnimationFrame(fitBoard);
-    $('layoutMode').textContent=(landscape?'Landscape':'Portrait')+' mode · v0.18';
+    $('layoutMode').textContent=(landscape?'Landscape':'Portrait')+' mode · v0.19';
   }
   lastAngle=angle;
   if(changed){
@@ -276,14 +276,27 @@ function drawBoard() {
     c.strokeStyle='#f4cd9b88';c.lineWidth=.7;c.beginPath();
     if(w<h){c.moveTo(a+1,b);c.lineTo(a+1,b+h);}else{c.moveTo(a,b+1);c.lineTo(a+w,b+1);}c.stroke();
   }
-  // Fill connected right-angle joints with matching gold wood, without changing collisions.
-  for(const [a,b,w,h] of board.walls){if(w>=h)continue;
-    for(const [u,v,p,q] of board.walls){if(p<q)continue;
-      const cx=a+w/2,cy=v+q/2;
-      if(cx<u||cx>u+p||cy<b||cy>b+h)continue;
-      const g=c.createRadialGradient(cx-1,cy-1,0,cx,cy,5);
-      g.addColorStop(0,'#f5ce91');g.addColorStop(.65,'#c99551');g.addColorStop(1,'#9c693a');
-      c.fillStyle=g;c.beginPath();c.arc(cx,cy,4,0,Math.PI*2);c.fill();
+  // Purely decorative Starvine: render only at L-shaped wall endpoints.
+  // No collision geometry is added or altered here.
+  if(ready('starvine')){
+    const drawn=new Set();
+    for(const [a,b,w,h] of board.walls){if(w>=h)continue;
+      for(const [u,v,p,q] of board.walls){if(p<q)continue;
+        const cx=a+w/2,cy=v+q/2;
+        const near=(t,l,r)=>Math.min(Math.abs(t-l),Math.abs(t-r))<=5;
+        if(!near(cx,u,u+p)||!near(cy,b,b+h))continue;
+        const dx=u+p/2>cx?1:-1,dy=b+h/2>cy?1:-1;
+        const key=Math.round(cx)+','+Math.round(cy);if(drawn.has(key))continue;drawn.add(key);
+        // Original artwork extends up and right from its star (15%, 86%).
+        // Limit decoration to the available arm lengths and keep it small.
+        const arm=Math.min(29,p-4,h-4);if(arm<12)continue;
+        c.save();c.translate(cx,cy);
+        // Rotate the original up/right corner to match the two wall directions.
+        const angle=dx===1?(dy===-1?0:Math.PI/2):(dy===1?Math.PI:-Math.PI/2);
+        c.rotate(angle);
+        sprite('starvine',-arm*.15,-arm*.86,arm,arm);
+        c.restore();
+      }
     }
   }
   for (const [a, b] of board.holes) {
