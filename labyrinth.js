@@ -37,17 +37,19 @@ function swingLantern(dt){
 const PORTRAIT_W = 360, PORTRAIT_H = 624;
 let W=PORTRAIT_W,H=PORTRAIT_H;
 $('board').width=W;$('board').height=H;
-const portraitBoards=[
-{start:[38,50],goal:[319,50],walls:[[100,90,14,230],[230,90,14,230],[100,320,144,14]],holes:[[65,165],[177,210],[293,280]]},
-{start:[38,45],goal:[318,375],walls:[[90,0,14,290],[90,290,120,14],[210,110,14,194],[210,110,150,14]],holes:[[48,200],[150,345],[270,200],[150,65]]},
-{start:[40,45],goal:[316,375],walls:[[0,95,275,14],[85,195,275,14],[0,295,275,14]],holes:[[320,145],[45,245],[190,355],[180,45]]},
-{start:[40,45],goal:[318,375],walls:[[90,0,14,255],[180,165,14,255],[270,0,14,255]],holes:[]}
+// Build independent runtime geometry from the shared stage catalog.
+const levelCatalog=window.OhanaLabyrinthLevels || [
+{id:"stage-1",name:"01 · First light",start:[38,50],goal:[319,50],walls:[[100,90,14,230],[230,90,14,230],[100,320,144,14]],holes:[[65,165],[177,210],[293,280]]},
+{id:"stage-2",name:"02 · The winding way",start:[38,45],goal:[318,375],walls:[[90,0,14,290],[90,290,120,14],[210,110,14,194],[210,110,150,14]],holes:[[48,200],[150,345],[270,200],[150,65]]},
+{id:"stage-3",name:"03 · Pickering’s experiment",start:[40,45],goal:[316,375],walls:[[0,95,275,14],[85,195,275,14],[0,295,275,14]],holes:[[320,145],[45,245],[190,355],[180,45]]},
+{id:"relaxed",name:"Relaxed · No holes",start:[40,45],goal:[318,375],walls:[[90,0,14,255],[180,165,14,255],[270,0,14,255]],holes:[]}
 ];
-for(const board of portraitBoards){
+const portraitBoards=levelCatalog.map(board=>{
   const sy=PORTRAIT_H/420;
-  board.start[1]*=sy;board.goal[1]*=sy;board.holes=board.holes.map(([a,b])=>[a,b*sy]);
-  board.walls=board.walls.map(([a,b,w,h])=>w<h?[a+3,b*sy,8,h*sy]:[a,(b+7)*sy-4,w,8]);
-}
+  return {start:[board.start[0],board.start[1]*sy],goal:[board.goal[0],board.goal[1]*sy],holes:board.holes.map(([a,b])=>[a,b*sy]),walls:board.walls.map(([a,b,w,h])=>w<h?[a+3,b*sy,8,h*sy]:[a,(b+7)*sy-4,w,8])};
+});
+const levelSelect=$('level');
+levelSelect.replaceChildren(...levelCatalog.map(level=>new Option(level.name,level.id)));
 let boards=portraitBoards;
 let i=0,x,y,vx,vy,state,enabled=false,raw=null,neutral=null,tilt=[0,0];
 let landscape=false,needsCalibration=false,settingsPaused=false;const keys=new Set();const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -77,7 +79,7 @@ function syncLayout(){
     W=landscape?PORTRAIT_H:PORTRAIT_W;H=landscape?PORTRAIT_W:PORTRAIT_H;
     $('board').width=W;$('board').height=H;
     requestAnimationFrame(fitBoard);
-    $('layoutMode').textContent=(landscape?'Landscape':'Portrait')+' mode · v0.13';
+    $('layoutMode').textContent=(landscape?'Landscape':'Portrait')+' mode · v0.15';
   }
   lastAngle=angle;
   if(changed){
