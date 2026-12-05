@@ -9,7 +9,7 @@ for (const name of ['wall', 'nest', 'ball', 'sitting', 'celebration', 'starvine'
 }
 
 const stardustSheet = new Image();
-stardustSheet.src = assetRoot + 'stardust.png?v=2';
+stardustSheet.src = assetRoot + 'stardust.png?v=dd52d8fd';
 let stardustElapsed = 0;
 function drawStardust(){
   if(state!=='play'||!stardustSheet.complete||stardustSheet.naturalWidth!==1024||stardustSheet.naturalHeight!==768)return;
