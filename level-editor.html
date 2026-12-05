@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ohana Level Workshop</title><style>
 *{box-sizing:border-box}body{margin:0;background:#20172e;color:#ffe6b5;font:16px system-ui}main{max-width:950px;margin:auto;padding:16px}h1{font:30px Georgia;margin:0 0 12px}a{color:#eac58d}section{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:20px}canvas{display:block;width:100%;height:auto;touch-action:none;background:#2b2042;border:2px solid #c99860;border-radius:8px}button,input,select,textarea{font:inherit;color:inherit;background:#39294b;border:1px solid #b58b60;border-radius:8px;padding:10px;min-height:44px}button[aria-pressed=true]{background:#e7bd7f;color:#23172e}button{cursor:pointer}label{display:block;margin:8px 0}input,select,textarea{width:100%}textarea{font:12px monospace;min-height:120px}.tools{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.hint{font-size:14px;color:#dac9eb}#status{min-height:48px} @media(max-width:650px){section{grid-template-columns:1fr}canvas{max-width:360px;margin:auto}}
-</style><main><a href="./index.html">← Back to game</a><h1>Ohana Level Workshop</h1><p class="hint">Design stages on the original 360 × 420 authoring grid. Drag for walls, tap to place pieces. Changes stay in this workshop until exported.</p><section><div><canvas id="board" width="360" height="420" aria-label="Stage editing board"></canvas><div class="tools" id="tools"><button data-tool="wall" aria-pressed="true">Wall</button><button data-tool="hole">Hole</button><button data-tool="start">Start</button><button data-tool="goal">Basket</button><button data-tool="erase">Erase</button></div><div class="tools"><button id="undo">Undo</button><button id="clear">New blank</button><button id="check">Check route</button><button id="test">Play test</button></div><p id="status" role="status"></p></div><div><label>Load existing stage<select id="load"></select></label><label>Stage name<input id="name" value="New stage"></label><label>Unique stage ID<input id="id" value="new-stage"></label><div class="tools"><button id="save">Save draft</button><button id="restore">Restore draft</button><button id="export">Export stage</button><button id="import">Import JSON</button></div><label>Stage data<textarea id="json" placeholder="Exported JSON appears here"></textarea></label><p class="hint">The route checker estimates clearance using the same wall geometry and collision radii as the game. It is not a guarantee of practical tilt difficulty. Exported stages can be added to levels.js separately.</p></div></section></main><script src="./levels.js?v=15"></script><script>
+</style><main><a href="./index.html">← Back to game</a><h1>Ohana Level Workshop</h1><p class="hint">Design stages on the original 360 × 420 authoring grid. Drag for walls, tap to place pieces. Changes stay in this workshop until exported.</p><section><div><canvas id="board" width="360" height="420" aria-label="Stage editing board"></canvas><div class="tools" id="tools"><button data-tool="wall" aria-pressed="true">Wall</button><button data-tool="hole">Hole</button><button data-tool="start">Start</button><button data-tool="goal">Basket</button><button data-tool="erase">Erase</button></div><div class="tools"><button id="undo">Undo</button><button id="clear">New blank</button><button id="check">Check route</button><button id="test">Play test</button></div><p id="status" role="status"></p></div><div><label>Load existing stage<select id="load"></select></label><label>Stage name<input id="name" value="New stage"></label><label>Unique stage ID<input id="id" value="new-stage"></label><div class="tools"><button id="save">Save draft</button><button id="restore">Restore draft</button><button id="export">Export stage</button><button id="import">Import JSON</button><button id="githubExport">Export to GitHub</button></div><div id="githubPanel" hidden><p class="hint">Your stage is ready to publish. Copy the updated stage catalog, open GitHub, replace the contents of levels.js, review the diff, then commit. Only proceed if the diff adds your new stage. If someone else updated the file meanwhile, prepare the export again.</p><button id="githubCopy">Copy updated catalog</button> <a href="https://github.com/NnjaGhst/Ohana-tinket/edit/main/levels.js" target="_blank" rel="noopener noreferrer">Open GitHub editor ↗</a></div><label>Stage data<textarea id="json" placeholder="Exported JSON appears here"></textarea></label><p class="hint">The route checker estimates clearance using the same wall geometry and collision radii as the game. It is not a guarantee of practical tilt difficulty. Exported stages can be added to levels.js separately.</p></div></section></main><script src="./levels.js?v=16"></script><script>
 'use strict';
 const $=id=>document.getElementById(id), canvas=$('board'),c=canvas.getContext('2d'),clone=o=>JSON.parse(JSON.stringify(o)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sy=624/420;
 const blank=()=>({id:'new-stage',name:'New stage',start:[35,35],goal:[325,385],walls:[],holes:[]});
@@ -28,6 +28,36 @@ function valid(s){return s&&typeof s.id==='string'&&typeof s.name==='string'&&[s
 $('save').onclick=()=>{meta();try{localStorage.setItem('ohana-workshop-draft',JSON.stringify(stage));msg('Draft saved on this browser.')}catch{msg('Browser storage unavailable. Export instead.')}}
 $('restore').onclick=()=>{try{let s=JSON.parse(localStorage.getItem('ohana-workshop-draft'));if(!valid(s))throw Error();load(s);msg('Draft restored.')}catch{msg('No valid saved draft.')}};
 $('export').onclick=()=>{meta();$('json').value=JSON.stringify(stage,null,2);msg('Stage JSON ready to copy. Nothing published.')}
+let githubCatalog='';
+$('githubExport').onclick=async()=>{
+  const button=$('githubExport');button.disabled=true;$('githubPanel').hidden=true;githubCatalog='';
+  try{
+    meta();
+    if(!valid(stage))throw Error('Stage contains invalid geometry.');
+    if(!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/.test(stage.id))throw Error('Use a unique ID containing letters, numbers, hyphens or underscores.');
+    $('check').click();
+    if(!route)throw Error('No valid route found. Adjust the obstacles before publishing.');
+    const draft=clone(stage);
+    msg('Reading the latest stage catalog from GitHub…');
+    const response=await fetch('https://raw.githubusercontent.com/NnjaGhst/Ohana-tinket/main/levels.js?fresh='+Date.now(),{cache:'no-store'});
+    if(!response.ok)throw Error('Could not fetch the latest catalog.');
+    const source=await response.text(),match=source.match(/window\.OhanaLabyrinthLevels\s*=\s*(\[[\s\S]*\])\s*;\s*$/);
+    if(!match)throw Error('Unexpected catalog format. Nothing was changed.');
+    const catalog=JSON.parse(match[1]);
+    if(!Array.isArray(catalog)||!catalog.every(valid))throw Error('The existing catalog could not be validated.');
+    if(catalog.some(s=>s.id===draft.id))throw Error('That ID already exists. Choose a new unique ID to publish a new stage.');
+    const relaxed=catalog.findIndex(s=>s.id==='relaxed');
+    catalog.splice(relaxed<0?catalog.length:relaxed,0,draft);
+    githubCatalog=source.slice(0,match.index)+'window.OhanaLabyrinthLevels = '+JSON.stringify(catalog,null,2)+';\n';
+    $('json').value=githubCatalog;$('githubPanel').hidden=false;
+    msg('Export prepared. Copy the updated catalog and commit it on GitHub. No credentials are stored here.');
+  }catch(e){msg(e.message||'Export failed. Nothing was published.')}finally{button.disabled=false;}
+};
+$('githubCopy').onclick=async()=>{
+  if(!githubCatalog)return;
+  try{await navigator.clipboard.writeText(githubCatalog);msg('Catalog copied. Open GitHub and replace the file contents.');}
+  catch{$('json').value=githubCatalog;$('json').focus();$('json').select();msg('Clipboard unavailable. Copy the selected catalog manually.');}
+};
 $('import').onclick=()=>{try{let s=JSON.parse($('json').value);if(!valid(s))throw Error();load(s);msg('Stage imported.')}catch{msg('Invalid stage JSON or out-of-bounds geometry.')}}
 function geometry(){return stage.walls.map(([a,b,w,h])=>w<h?[a+3,b*sy,8,h*sy]:[a,(b+7)*sy-4,w,8])}
 function blocked(x,y,walls){if(x<9||x>351||y<9||y>615)return true;return walls.some(([a,b,w,h])=>Math.hypot(x-clamp(x,a,a+w),y-clamp(y,b,b+h))<9)||stage.holes.some(([a,b])=>Math.hypot(x-a,y-b*sy)<12)}
