@@ -1,0 +1,249 @@
+@font-face {
+  font-family: Kavoon;
+  src: url("./assets/labyrinth/Kavoon-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+* { box-sizing: border-box }
+html { color-scheme: dark; background: #1c1734 }
+body {
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  color: #ffe8c5;
+  font: 15px system-ui, sans-serif;
+}
+main {
+  width: min(100%, 560px);
+  height: var(--game-height, 100dvh);
+  margin: auto;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  background: #241a3e url("./assets/labyrinth/background.webp") center / 100% 100% no-repeat;
+}
+.game {
+  height: 100%;
+  position: relative;
+  display: grid;
+  grid-template-rows: 18% 66% minmax(0, 1fr);
+  grid-template-areas: "title" "board" "controls";
+}
+.game-header { grid-area: title; position: relative }
+h1 {
+  margin: 0;
+  position: absolute;
+  inset: 21% 0 auto;
+  font: 400 clamp(23px, min(10.7vw, 6.5vh), 51px)/1.08 Kavoon, "Cooper Black", Georgia, serif;
+  letter-spacing: -.035em;
+  text-align: center;
+  color: #ffd46c;
+  -webkit-text-stroke: .065em #271735;
+  paint-order: stroke fill;
+  text-shadow: 0 2px #281634, 0 3px 8px #241028;
+}
+h1 span { display: block }
+
+.board {
+  grid-area: board;
+  display: grid;
+  min-height: 0;
+  min-width: 0;
+  place-items: center;
+}
+.play-surface { position: relative; width: 85%; height: 100% }
+#board {
+  position: absolute;
+  inset: 3.5% 5.2% auto;
+  width: 89.6%;
+  height: 92.95%;
+  border-radius: 6%;
+  background: #281c40 url("./assets/labyrinth/floor.webp") center / cover;
+}
+.frame-art, .lantern, .sparkle { pointer-events: none; position: absolute }
+.frame-art { inset: 0; width: 100%; height: 100% }
+.lantern {
+  /* Hang below the s in Stardust, outside the maze. */
+  top: 43%;
+  left: 80%;
+  width: 9%;
+  height: 53%;
+  max-height: calc(57% - 4px);
+  z-index: 1;
+  object-fit: contain;
+  object-position: top;
+  transform-origin: 50% 0%;
+  filter: drop-shadow(0 2px 3px #170c28) drop-shadow(0 0 5px #ffbe5755);
+}
+.sparkle { width: 19%; left: -4%; bottom: -3.5% }
+
+.controls {
+  --control-size: clamp(44px, 13vw, 63px);
+  position: relative;
+  grid-area: controls;
+  min-height: 0;
+}
+#biscuitMascot {
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+  width: 35%;
+  height: 123%;
+  bottom: 3%;
+  left: 2%;
+  object-fit: contain;
+  object-position: left bottom;
+  filter: drop-shadow(0 3px 5px #160d2999);
+}
+.quick {
+  position: absolute;
+  top: 50%;
+  right: 5%;
+  left: 40%;
+  transform: translateY(-50%);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-items: center;
+  align-items: center;
+}
+.art-button {
+  display: grid;
+  place-items: center;
+  width: var(--control-size, 44px);
+  height: var(--control-size, 44px);
+  aspect-ratio: 1;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  touch-action: manipulation;
+}
+.art-button img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.art-button:active { filter: brightness(1.16) }
+button:focus-visible, a:focus-visible, select:focus-visible {
+  outline: 2px solid #ffe19f;
+  outline-offset: 3px;
+}
+#settingsOpen { position: absolute; right: 3%; top: 0; bottom: auto; z-index: 2; width: clamp(28px, 7.5vw, 38px); height: 44px; }
+#settingsOpen img { width: 100%; height: auto; }
+#next {
+  position: absolute;
+  right: 14%;
+  bottom: calc(50% + var(--control-size) / 2 + 5px);
+  transform: translateX(50%);
+  z-index: 2;
+}
+#status {
+  position: absolute;
+  top: 2%;
+  left: 37%;
+  right: 6%;
+  margin: 0;
+  color: #fff0cc;
+  font-size: clamp(11px, 2.8vw, 14px);
+  line-height: 1.18;
+  text-align: center;
+  text-shadow: 0 1px 4px #190d29, 0 1px 4px #190d29;
+}
+.controls:has(#next:not([hidden])) #status { right: 22% }
+#status[data-idle="true"] {
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.pad { display: none }
+body.show-arrows:not(.tilt-active) .pad {
+  display: grid;
+  grid-template-columns: repeat(2, 44px);
+  position: absolute;
+  bottom: 2%;
+  left: 3%;
+  gap: 3px;
+  z-index: 2;
+}
+.pad button[data-dir] { padding: 0; font-size: 20px; touch-action: none }
+
+button, select {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  min-height: 44px;
+}
+button[hidden] { display: none }
+button:disabled { opacity: .55; cursor: default }
+button:not(.art-button), select {
+  padding: 8px 12px;
+  border: 1px solid #c29264;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #653b64, #382342);
+}
+button.primary, #settingsClose {
+  background: linear-gradient(180deg, #ffebbd, #e9ba79 60%, #be864f);
+  color: #382336;
+  font-weight: 650;
+}
+dialog {
+  color: #ffe8c5;
+  background: linear-gradient(145deg, #503252, #261b38);
+  border: 1px solid #c89a69;
+  border-radius: 20px;
+  padding: 18px;
+  width: min(380px, calc(100% - 28px));
+  max-height: calc(100% - 28px);
+  overflow: auto;
+}
+dialog::backdrop { background: #170e27cc }
+dialog h2 { font: 25px Georgia, serif; margin: 0 }
+#levelDialog select, #levelDialog button { width: 100% }
+#levelDialog select { margin: 14px 0 }
+.settingsHeader, .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.settingGroup {
+  border: 1px solid #b78a6155;
+  border-radius: 12px;
+  padding: 14px;
+  margin: 12px 0;
+}
+.settingGroup h3 { margin: 0 0 10px; color: #e6bc87; font-size: 13px }
+.settingGroup #tilt { width: 100%; margin-bottom: 10px }
+input { accent-color: #dfbb85 }
+input[type="range"] { width: 100% }
+.check-setting { display: flex; align-items: center; gap: 9px; margin: 8px 0 }
+.check-setting input { width: 18px; height: 18px; margin: 0 }
+label, .hint { font-size: 13px; line-height: 1.4 }
+.hint { color: #e0cfeb }
+.settings-home { display: inline-block; color: #f5d69e; padding: 10px 0 }
+.mode-label { color: #e6bc87; font-size: 11px; text-align: center }
+
+@media (orientation: landscape) {
+  main { width:100%; padding-inline:0; background: #241a3e url("./assets/labyrinth/background-landscape.png") center / cover no-repeat; }
+  .game { display:block; }
+  .board { position:absolute; inset:0; display:grid; place-items:center; }
+  .play-surface { width:var(--frame-width, 65vw); height:var(--frame-height, 70vh); }
+  .frame-art { inset:0; width:100%; height:100%; transform:none; }
+  #board { inset:11.6% 5% auto 4.7%; width:90.3%; height:79.4%; border-radius:5%; }
+  .game-header { position:absolute; inset:0 0 auto; height:12%; z-index:2; pointer-events:none; }
+  h1 { inset:0 60px auto; font-size:clamp(16px, min(3.2vw, 5.5vh), 32px); }
+  h1 span { display:inline; }
+  #settingsOpen { pointer-events:auto; right:max(12px, env(safe-area-inset-right)); top:0; width:44px; height:44px; }
+  .lantern,.sparkle { display:none; }
+  .controls { position:absolute; inset:0; pointer-events:none; --control-size:clamp(44px, 11vh, 58px); }
+  #biscuitMascot { width:16%; height:35%; bottom:2%; left:max(2%, env(safe-area-inset-left)); }
+  .quick { pointer-events:auto; left:auto; right:max(12px, env(safe-area-inset-right)); top:50%; width:var(--control-size); grid-template-columns:1fr; gap:5px; }
+  #status { left:20%; right:20%; top:auto; bottom:1%; font-size:clamp(11px, 2.8vh, 14px); }
+  .controls:has(#next:not([hidden])) #status { right:20%; }
+  #next { pointer-events:auto; right:max(12px, env(safe-area-inset-right)); bottom:2%; transform:none; }
+  body.show-arrows:not(.tilt-active) .pad { pointer-events:auto; left:max(2%, env(safe-area-inset-left)); bottom:2%; }
+  body.show-arrows:not(.tilt-active) #biscuitMascot { display:none; }
+}

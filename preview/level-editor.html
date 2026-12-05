@@ -1,0 +1,99 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ohana Level Workshop</title><style>
+*{box-sizing:border-box}body{margin:0;background:#20172e;color:#ffe6b5;font:16px system-ui}main{max-width:950px;margin:auto;padding:16px}h1{font:30px Georgia;margin:0 0 12px}a{color:#eac58d}section{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:20px}canvas{display:block;width:100%;height:auto;touch-action:none;background:#2b2042;border:2px solid #c99860;border-radius:8px}button,input,select,textarea{font:inherit;color:inherit;background:#39294b;border:1px solid #b58b60;border-radius:8px;padding:10px;min-height:44px}button[aria-pressed=true]{background:#e7bd7f;color:#23172e}button{cursor:pointer}label{display:block;margin:8px 0}input,select,textarea{width:100%}textarea{font:12px monospace;min-height:120px}.tools{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.hint{font-size:14px;color:#dac9eb}#status{min-height:48px} @media(max-width:650px){section{grid-template-columns:1fr}canvas{max-width:360px;margin:auto}}
+</style><main><a href="./index.html">← Back to game</a><h1>Ohana Level Workshop · Preview</h1><p class="hint">Design stages on the original 360 × 420 authoring grid. Drag for walls, tap to place pieces. Changes stay in this workshop until exported.</p><section><div><canvas id="board" width="360" height="420" aria-label="Stage editing board"></canvas><div class="tools" id="tools"><button data-tool="wall" aria-pressed="true">Wall</button><button data-tool="hole">Hole</button><button data-tool="start">Start</button><button data-tool="goal">Basket</button><button data-tool="star">Star bumper</button><button data-tool="amethyst">Amethyst</button><button data-tool="thorn">Thornbranch</button><button data-tool="thorn-corner">Thorn corner</button><button data-tool="erase">Erase</button></div><div class="tools"><button id="undo">Undo</button><button id="clear">New blank</button><select id="randomDifficulty" aria-label="Random difficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select><button id="randomStage">Generate random</button><button id="check">Check route</button><button id="test">Play test</button></div><p id="status" role="status"></p></div><div><label>Load existing stage<select id="load"></select></label><label>Stage name<input id="name" value="New stage"></label><label>Unique stage ID<input id="id" value="new-stage"></label><div class="tools"><button id="save">Save draft</button><button id="restore">Restore draft</button><button id="export">Export stage</button><button id="import">Import JSON</button><button id="githubExport" hidden disabled>Export to GitHub</button></div><div id="githubPanel" hidden><p class="hint">Your stage is ready to publish. Copy the updated stage catalog, open GitHub, replace the contents of levels.js, review the diff, then commit. Only proceed if the diff adds your new stage. If someone else updated the file meanwhile, prepare the export again.</p><button id="githubCopy">Copy updated catalog</button> <a href="https://github.com/NnjaGhst/Ohana-tinket/edit/main/levels.js" target="_blank" rel="noopener noreferrer">Open GitHub editor ↗</a></div><label>Stage data<textarea id="json" placeholder="Exported JSON appears here"></textarea></label><p class="hint">The route checker estimates clearance using the same wall geometry and collision radii as the game. It is not a guarantee of practical tilt difficulty. Exported stages can be added to levels.js separately.</p></div></section></main><script src="./levels.js?v=35"></script><script src="./maze-tools.js?v=35"></script><script src="./obstacle-art.js?v=1"></script><script>
+'use strict';
+const $=id=>document.getElementById(id), canvas=$('board'),c=canvas.getContext('2d'),clone=o=>JSON.parse(JSON.stringify(o)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sy=624/420;
+const blank=()=>({id:'new-stage',name:'New stage',start:[35,35],goal:[325,385],walls:[],holes:[],obstacles:[]});
+let testWalls=[];let stage=blank(),history=[],tool='wall',anchor=null,preview=null,route=null,testing=false,ball=null,keys=new Set(),last=0;
+function msg(s){$('status').textContent=s}
+function sync(){ $('name').value=stage.name;$('id').value=stage.id;route=null;draw() }
+function meta(){stage.name=$('name').value.trim()||'New stage';stage.id=$('id').value.trim()||'new-stage'}
+function checkpoint(){meta();history.push(clone(stage));if(history.length>80)history.shift();route=null}
+function stop(){testing=false;ball=null;keys.clear();$('test').textContent='Play test'}
+function load(s){stop();history=[];stage=clone(s);stage.obstacles=stage.obstacles||[];sync()}
+function point(e){let r=canvas.getBoundingClientRect();return [clamp((e.clientX-r.left)*360/r.width,0,360),clamp((e.clientY-r.top)*420/r.height,0,420)]}
+function rawWall(a,b){let dx=b[0]-a[0],dy=b[1]-a[1];if(Math.abs(dx)>Math.abs(dy)){let x=Math.round(Math.min(a[0],b[0])),y=clamp(Math.round(a[1]-7),0,406);return [x,y,Math.max(14,Math.min(360-x,Math.round(Math.abs(dx)))),14]}let x=clamp(Math.round(a[0]-7),0,346),y=Math.round(Math.min(a[1],b[1]));return [x,y,14,Math.max(14,Math.min(420-y,Math.round(Math.abs(dy))))]}
+function wall(a,b){
+ const snap=p=>{let [x,y]=p;let bestX=8,bestY=8;
+ for(const [u,v,w,h] of stage.walls){
+  const xs=w<h?[u+w/2]:[u,u+w],ys=w<h?[v,v+h]:[v+h/2];
+  if(y>=v-12&&y<=v+h+12)for(let k of xs)if(Math.abs(p[0]-k)<bestX){bestX=Math.abs(p[0]-k);x=k}
+  if(x>=u-12&&x<=u+w+12)for(let k of ys)if(Math.abs(p[1]-k)<bestY){bestY=Math.abs(p[1]-k);y=k}
+ }return [x,y]};
+ return rawWall(snap(a),snap(b));
+}
+$('randomStage').onclick=()=>{checkpoint();stop();stage=window.OhanaMaze.generate($('randomDifficulty').value);stage.id='maze-'+Date.now();stage.name='Random '+$('randomDifficulty').value;sync();msg('Random stage generated. Edit or export it.')};
+function obstaclePoints(a,b,kind){if(kind==='thorn-corner')return [a,[a[0],b[1]],b];return Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1])?[a,[b[0],a[1]]]:[a,[a[0],b[1]]]}
+function distance(o,x,y){if(!o.points)return Math.hypot(x-o.x,y-o.y*sy);let d=Infinity;for(let j=1;j<o.points.length;j++){const [a,b]=o.points[j-1],[u,v]=o.points[j],dx=u-a,dy=(v-b)*sy,t=clamp(((x-a)*dx+(y-b*sy)*dy)/(dx*dx+dy*dy||1),0,1);d=Math.min(d,Math.hypot(x-a-t*dx,y-b*sy-t*dy))}return d}
+function drawObstacle(o){c.save();if(window.OhanaObstacleArt){c.save();c.scale(1,1/sy);const runtime=o.points?{...o,points:o.points.map(([x,y])=>[x,y*sy])}:{...o,y:o.y*sy};const painted=window.OhanaObstacleArt.draw(c,runtime);c.restore();if(painted){c.restore();return;}}if(o.points){c.strokeStyle='#c7924d';c.lineWidth=o.r*2;c.lineCap='round';c.lineJoin='round';c.beginPath();o.points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()}else{c.fillStyle=o.type==='star'?'#e7b85d':'#9970ca';c.beginPath();c.ellipse(o.x,o.y,o.r,o.r/sy,0,0,Math.PI*2);c.fill();c.fillStyle='#fff1cc';c.font='bold 16px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(o.type==='star'?'✦':'◆',o.x,o.y)}c.restore()}
+function disk(x,y,r,color){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill()}
+function draw(){c.clearRect(0,0,360,420);c.strokeStyle='#ffffff0b';c.lineWidth=1;for(let x=0;x<360;x+=20){c.beginPath();c.moveTo(x,0);c.lineTo(x,420);c.stroke()}for(let y=0;y<420;y+=20){c.beginPath();c.moveTo(0,y);c.lineTo(360,y);c.stroke()}if(route){c.strokeStyle='#8cd6a0';c.lineWidth=3;c.beginPath();route.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()}c.fillStyle='#d5a46a';stage.walls.forEach(w=>c.fillRect(...w));if(preview&&!preview.type){c.fillStyle='#ffda8a88';c.fillRect(...preview)}(stage.obstacles||[]).forEach(drawObstacle);if(anchor&&preview&&preview.type)drawObstacle(preview);stage.holes.forEach(([x,y])=>{disk(x,y,12,'#b18a63');disk(x,y,9,'#100c1b')});disk(...stage.start,10,'#b5a2dc');disk(...stage.goal,14,'#76aaff');disk(...stage.goal,7,'#c4ebff');if(ball)disk(ball.x,ball.y/sy,8,'#ffe19a')}
+function erase(p){let [x,y]=p;let oi=(stage.obstacles||[]).findIndex(o=>distance(o,x,y*sy)<o.r+6);if(oi>=0){stage.obstacles.splice(oi,1);return}let wi=stage.walls.findIndex(([a,b,w,h])=>x>=a-5&&x<=a+w+5&&y>=b-5&&y<=b+h+5);if(wi>=0){stage.walls.splice(wi,1);return}let hi=stage.holes.findIndex(([a,b])=>Math.hypot(x-a,y-b)<18);if(hi>=0)stage.holes.splice(hi,1)}
+canvas.onpointerdown=e=>{if(testing)return;canvas.setPointerCapture(e.pointerId);anchor=point(e);if(tool==='wall'){preview=wall(anchor,anchor);draw()}}
+canvas.onpointermove=e=>{if(anchor&&tool==='wall'){preview=wall(anchor,point(e));draw()}else if(anchor&&['thorn','thorn-corner'].includes(tool)){preview={type:tool,points:obstaclePoints(anchor,point(e),tool),r:5};draw()}}
+canvas.onpointercancel=()=>{anchor=preview=null;draw()}
+canvas.onpointerup=e=>{if(!anchor||testing)return;let p=point(e).map(Math.round);checkpoint();if(tool==='wall'){let w=wall(anchor,p);w[0]=Math.min(w[0],360-w[2]);w[1]=Math.min(w[1],420-w[3]);stage.walls.push(w)}else if(['star','amethyst','thorn','thorn-corner'].includes(tool)){stage.obstacles=stage.obstacles||[];if(tool==='star'||tool==='amethyst'){const r=tool==='star'?19:23;stage.obstacles.push({type:tool,x:clamp(p[0],r,360-r),y:clamp(p[1],r/sy,420-r/sy),r})}else{const points=obstaclePoints(anchor.map(Math.round),p,tool).map(([x,y])=>[clamp(x,5,355),clamp(y,5/sy,420-5/sy)]);if(points.slice(1).every((q,i)=>Math.hypot(q[0]-points[i][0],(q[1]-points[i][1])*sy)>=10))stage.obstacles.push({type:tool,points,r:5});else msg('Drag farther to create each branch arm.')}}else if(tool==='erase')erase(p);else if(tool==='hole')stage.holes.push(p.map((v,i)=>clamp(v,12,i?408:348)));else stage[tool]=p.map((v,i)=>clamp(v,12,i?408:348));anchor=preview=null;draw()}
+$('tools').onclick=e=>{if(!e.target.dataset.tool)return;stop();tool=e.target.dataset.tool;document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===tool)));draw()}
+$('load').replaceChildren(new Option('Choose a stage',''),...window.OhanaLabyrinthLevels.map(s=>new Option(s.name,s.id)));$('load').onchange=()=>{let s=window.OhanaLabyrinthLevels.find(s=>s.id===$('load').value);if(s)load(s)}
+$('clear').onclick=()=>{stop();checkpoint();stage=blank();sync()}
+$('undo').onclick=()=>{stop();if(history.length){stage=history.pop();sync()}}
+function validObstacles(s){return s.obstacles===undefined||(Array.isArray(s.obstacles)&&s.obstacles.every(o=>o&&['star','amethyst','thorn','thorn-corner'].includes(o.type)&&Number.isFinite(o.r)&&o.r>0&&o.r<=40&&(o.type==='star'||o.type==='amethyst'?Number.isFinite(o.x)&&Number.isFinite(o.y)&&o.x>=o.r&&o.x<=360-o.r&&o.y>=o.r/sy&&o.y<=420-o.r/sy:Array.isArray(o.points)&&o.points.length===(o.type==='thorn'?2:3)&&o.points.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[0]>=o.r&&p[0]<=360-o.r&&p[1]>=o.r/sy&&p[1]<=420-o.r/sy)&&o.points.slice(1).every((p,i)=>(p[0]===o.points[i][0])!==(p[1]===o.points[i][1])))))}
+function valid(s){return s&&validObstacles(s)&&typeof s.id==='string'&&typeof s.name==='string'&&[s.start,s.goal].every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[0]>=9&&p[0]<=351&&p[1]>=9/sy&&p[1]<=420-9/sy)&&Array.isArray(s.walls)&&s.walls.every(w=>Array.isArray(w)&&w.length===4&&w.every(Number.isFinite)&&w[0]>=0&&w[1]>=0&&w[2]>0&&w[3]>0&&w[0]+w[2]<=360&&w[1]+w[3]<=420)&&Array.isArray(s.holes)&&s.holes.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[0]>=0&&p[0]<=360&&p[1]>=0&&p[1]<=420)}
+$('save').onclick=()=>{meta();try{localStorage.setItem('ohana-workshop-draft',JSON.stringify(stage));msg('Draft saved on this browser.')}catch{msg('Browser storage unavailable. Export instead.')}}
+$('restore').onclick=()=>{try{let s=JSON.parse(localStorage.getItem('ohana-workshop-draft'));if(!valid(s))throw Error();load(s);msg('Draft restored.')}catch{msg('No valid saved draft.')}};
+$('export').onclick=()=>{meta();$('json').value=JSON.stringify(stage,null,2);msg('Stage JSON ready to copy. Nothing published.')}
+let githubCatalog='';
+$('githubExport').onclick=async()=>{
+  const button=$('githubExport');button.disabled=true;$('githubPanel').hidden=true;githubCatalog='';
+  try{
+    meta();
+    if(!valid(stage))throw Error('Stage contains invalid geometry.');
+    if(!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/.test(stage.id))throw Error('Use a unique ID containing letters, numbers, hyphens or underscores.');
+    $('check').click();
+    if(!route)throw Error('No valid route found. Adjust the obstacles before publishing.');
+    const draft=clone(stage);
+    msg('Reading the latest stage catalog from GitHub…');
+    const response=await fetch('https://raw.githubusercontent.com/NnjaGhst/Ohana-tinket/main/levels.js?fresh='+Date.now(),{cache:'no-store'});
+    if(!response.ok)throw Error('Could not fetch the latest catalog.');
+    const source=await response.text(),match=source.match(/window\.OhanaLabyrinthLevels\s*=\s*(\[[\s\S]*\])\s*;\s*$/);
+    if(!match)throw Error('Unexpected catalog format. Nothing was changed.');
+    const catalog=JSON.parse(match[1]);
+    if(!Array.isArray(catalog)||!catalog.every(valid))throw Error('The existing catalog could not be validated.');
+    if(catalog.some(s=>s.id===draft.id))throw Error('That ID already exists. Choose a new unique ID to publish a new stage.');
+    const relaxed=catalog.findIndex(s=>s.id==='relaxed');
+    catalog.splice(relaxed<0?catalog.length:relaxed,0,draft);
+    githubCatalog=source.slice(0,match.index)+'window.OhanaLabyrinthLevels = '+JSON.stringify(catalog,null,2)+';\n';
+    $('json').value=githubCatalog;$('githubPanel').hidden=false;
+    msg('Export prepared. Copy the updated catalog and commit it on GitHub. No credentials are stored here.');
+  }catch(e){msg(e.message||'Export failed. Nothing was published.')}finally{button.disabled=false;}
+};
+$('githubCopy').onclick=async()=>{
+  if(!githubCatalog)return;
+  try{await navigator.clipboard.writeText(githubCatalog);msg('Catalog copied. Open GitHub and replace the file contents.');}
+  catch{$('json').value=githubCatalog;$('json').focus();$('json').select();msg('Clipboard unavailable. Copy the selected catalog manually.');}
+};
+$('import').onclick=()=>{try{let s=JSON.parse($('json').value);if(!valid(s))throw Error();load(s);msg('Stage imported.')}catch{msg('Invalid stage JSON or out-of-bounds geometry.')}}
+function geometry(){return window.OhanaMaze.safeGeometry(stage).walls}
+function blocked(x,y,walls){if(x<9||x>351||y<9||y>615)return true;return walls.some(([a,b,w,h])=>Math.hypot(x-clamp(x,a,a+w),y-clamp(y,b,b+h))<9)||(stage.obstacles||[]).some(o=>distance(o,x,y)<o.r+9)||stage.holes.some(([a,b])=>Math.hypot(x-a,y-b*sy)<12)}
+$('check').onclick=()=>{stop();let walls=geometry(),s=[stage.start[0],stage.start[1]*sy],g=[stage.goal[0],stage.goal[1]*sy],step=3,q=[s],prev=new Map(),key=p=>p.join(','),end=null;prev.set(key(s),null);route=null;if(blocked(...s,walls)){msg('Start position is blocked.');draw();return}for(let i=0;i<q.length;i++){let p=q[i];if(Math.hypot(p[0]-g[0],p[1]-g[1])<16){end=p;break}for(let [dx,dy] of [[step,0],[-step,0],[0,step],[0,-step]]){let n=[p[0]+dx,p[1]+dy],k=key(n);if(!prev.has(k)&&!blocked(...n,walls)&&!blocked(p[0]+dx/2,p[1]+dy/2,walls)){prev.set(k,p);q.push(n)}}}if(end){route=[];for(let p=end;p;p=prev.get(key(p)))route.push([p[0],p[1]/sy]);route.reverse();msg('A possible route exists. Green line shows it.')}else msg('No route found on the 3-pixel search grid. Adjust the obstacles.');draw()}
+$('test').onclick=()=>{if(testing){stop();draw();return}route=null;testWalls=geometry();testing=true;ball={x:stage.start[0],y:stage.start[1]*sy,vx:0,vy:0};$('test').textContent='Stop test';msg('Use arrow keys or the direction buttons below. This is a keyboard/touch simulation, not phone tilt.');draw()}
+const pad=document.createElement('div');pad.className='tools';pad.style.cssText='display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;touch-action:none;user-select:none;-webkit-user-select:none';
+const direction={ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1],ArrowRight:[1,0]};
+function nudge(k){if(!testing||!ball)return;const [dx,dy]=direction[k];ball.vx=clamp(ball.vx+dx*65,-175,175);ball.vy=clamp(ball.vy+dy*65,-175,175)}
+for(let [k,t] of [['ArrowLeft','←'],['ArrowUp','↑'],['ArrowDown','↓'],['ArrowRight','→']]){
+ let b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-label',k.slice(5));b.style.cssText='touch-action:none;min-height:56px;font-size:25px';
+ let pointers=new Set();
+ b.addEventListener('pointerdown',e=>{e.preventDefault();if(!testing)return;pointers.add(e.pointerId);keys.add(k);nudge(k);try{b.setPointerCapture(e.pointerId)}catch{}});
+ const release=e=>{pointers.delete(e.pointerId);if(!pointers.size)keys.delete(k)};
+ for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,release);
+ b.addEventListener('click',e=>{if(e.detail===0)nudge(k)});
+ pad.append(b)
+}
+$('status').before(pad);
+window.addEventListener('keydown',e=>{if(testing&&direction[e.key]&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)){e.preventDefault();if(!keys.has(e.key))nudge(e.key);keys.add(e.key)}});
+window.addEventListener('keyup',e=>keys.delete(e.key));window.addEventListener('blur',()=>keys.clear());document.addEventListener('visibilitychange',()=>{if(document.hidden)keys.clear()});
+function resolveObstacle(b,px,py,r,restitution,kick=0){let dx=b.x-px,dy=b.y-py,d=Math.hypot(dx,dy),limit=9+r;if(d>=limit)return;if(d<1e-6){const speed=Math.hypot(b.vx,b.vy);dx=speed?-b.vx/speed:1;dy=speed?-b.vy/speed:0;d=0}const nx=d?dx/d:dx,ny=d?dy/d:dy;b.x=px+nx*(limit+.01);b.y=py+ny*(limit+.01);const inward=b.vx*nx+b.vy*ny;if(inward<0){const impulse=(1+restitution)*(-inward)+kick;b.vx+=impulse*nx;b.vy+=impulse*ny;const speed=Math.hypot(b.vx,b.vy);if(speed>200){b.vx*=200/speed;b.vy*=200/speed}}}
+function collideObstacles(b){for(const o of stage.obstacles||[]){if(o.points){for(let j=1;j<o.points.length;j++){const [a,y]=o.points[j-1],[u,v]=o.points[j],dx=u-a,dy=(v-y)*sy,t=clamp(((b.x-a)*dx+(b.y-y*sy)*dy)/(dx*dx+dy*dy||1),0,1);resolveObstacle(b,a+t*dx,y*sy+t*dy,o.r,o.type==='thorn-corner'?1.05:.25,o.type==='thorn-corner'?40:0)}}else resolveObstacle(b,o.x,o.y*sy,o.r,o.type==='star'?1.2:.45,o.type==='star'?55:0)}b.x=clamp(b.x,9,351);b.y=clamp(b.y,9,615)}
+function tick(t){let dt=Math.min((t-last)/1000,.045)||0;last=t;if(testing&&ball){let walls=testWalls;for(let j=0;j<3;j++){let d=dt/3,b=ball,ax=+keys.has('ArrowRight')-+keys.has('ArrowLeft'),ay=+keys.has('ArrowDown')-+keys.has('ArrowUp');b.vx=clamp((b.vx+ax*450*d)*Math.exp(-2.8*d),-175,175);b.vy=clamp((b.vy+ay*450*d)*Math.exp(-2.8*d),-175,175);b.x+=b.vx*d;b.y+=b.vy*d;if(b.x<9||b.x>351){b.x=clamp(b.x,9,351);b.vx*=-.25}if(b.y<9||b.y>615){b.y=clamp(b.y,9,615);b.vy*=-.25}for(let [a,y,w,h] of walls){let dx=b.x-clamp(b.x,a,a+w),dy=b.y-clamp(b.y,y,y+h),r=Math.hypot(dx,dy);if(r<9&&r>0){let ux=dx/r,uy=dy/r;b.x+=ux*(9-r);b.y+=uy*(9-r);let dot=b.vx*ux+b.vy*uy;if(dot<0){b.vx-=1.2*dot*ux;b.vy-=1.2*dot*uy}}}collideObstacles(b);if(stage.holes.some(([x,y])=>Math.hypot(b.x-x,b.y-y*sy)<12)){stop();msg('Fell into a hole. Start another test.');break}if(Math.hypot(b.x-stage.goal[0],b.y-stage.goal[1]*sy)<16){stop();msg('Stardust delivered! Test completed.');break}}draw()}requestAnimationFrame(tick)}
+sync();requestAnimationFrame(tick);
+</script></html>
