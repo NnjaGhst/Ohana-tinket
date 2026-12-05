@@ -325,8 +325,19 @@ function drawBoard() {
     placeSymbol(x, y);
     drawStardust();
     c.scale(1.2,1.2);
-    c.shadowBlur = 13;
-    c.shadowColor = '#ffc66a';
+    // Soft radial halo: opacity reaches zero smoothly at the outer edge.
+    const glowRadius = R * 2.5;
+    const glow = c.createRadialGradient(0, 0, R * .65, 0, 0, glowRadius);
+    glow.addColorStop(0, 'rgba(255,198,106,.42)');
+    glow.addColorStop(.25, 'rgba(255,198,106,.28)');
+    glow.addColorStop(.55, 'rgba(255,198,106,.10)');
+    glow.addColorStop(.8, 'rgba(255,198,106,.025)');
+    glow.addColorStop(1, 'rgba(255,198,106,0)');
+    c.fillStyle = glow;
+    c.beginPath();
+    c.arc(0, 0, glowRadius, 0, Math.PI * 2);
+    c.fill();
+    c.shadowBlur = 0;
     if (!sprite('ball', -R, -R, 2 * R, 2 * R)) {
       const ball = c.createRadialGradient(-3, -4, 1, 0, 0, R);
       ball.addColorStop(0, '#fff6c9');
