@@ -246,7 +246,7 @@ label, .hint { font-size: 13px; line-height: 1.4 }
   #settingsOpen { pointer-events:auto; right:max(12px, env(safe-area-inset-right)); top:0; width:44px; height:44px; }
   .lantern,.sparkle { display:none; }
   .controls { position:absolute; inset:0; pointer-events:none; --control-size:clamp(44px, 11vh, 58px); }
-  #biscuitMascot { width:min(16%, max(0px, calc((100% - var(--landscape-frame-width, 65vw)) / 2 - max(2%, env(safe-area-inset-left)) - 8px))); height:35%; bottom:2%; left:max(2%, env(safe-area-inset-left)); }
+  #biscuitMascot { width:min(20%, max(0px, calc((100% - var(--landscape-frame-width, 65vw)) / 2 + 5%))); height:46%; bottom:2%; left:max(0px, env(safe-area-inset-left)); }
   .quick { pointer-events:auto; left:auto; right:max(12px, env(safe-area-inset-right)); top:50%; width:var(--control-size); grid-template-columns:1fr; gap:5px; }
   #status { left:20%; right:20%; top:auto; bottom:1%; font-size:clamp(11px, 2.8vh, 14px); }
   .controls:has(#next:not([hidden])) #status { right:20%; }
