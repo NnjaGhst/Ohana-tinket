@@ -1,647 +1,86 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#20152e"><title>Ohana Tinker | Stardust Labyrinth</title><style>
-html{background:#191a25;min-height:100%;width:100%;color-scheme:dark}
-body{overflow-x:hidden}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#3b354e,#191a25 75%);color:#f4e9d8;font:15px system-ui,sans-serif;min-height:100vh}main{max-width:460px;margin:auto;padding:calc(16px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}header{text-align:center}small{letter-spacing:2px;color:#d6bb8c}h1{font:32px Georgia,serif;margin:8px 0}p{margin:6px 0;color:#d2c7da}section{background:#272738;border:1px solid #514b60;border-radius:18px;padding:13px;margin-top:14px}select,button{font:inherit;color:#f4e9d8;background:#3a374c;border:1px solid #625a72;border-radius:10px;padding:10px;min-height:44px}button{touch-action:none;user-select:none;cursor:pointer}button:disabled{opacity:.4}button:active{background:#796785}button[hidden]{display:none}.primary{background:#dfbb85;color:#30243a;font-weight:650}.row{display:flex;gap:8px;margin:8px 0;align-items:center;justify-content:space-between}.row button{flex:1}.board{border:4px solid #9f805e;border-radius:14px;overflow:hidden;background:#332b40}canvas{width:100%;max-height:55vh;object-fit:contain;display:block;aspect-ratio:6/7}#status{text-align:center;min-height:42px;color:#f2d29e;padding-top:7px}input{width:100%;accent-color:#dfbb85}.pad{display:grid;grid-template-columns:repeat(3,54px);justify-content:center;gap:5px}.pad button:first-child{grid-column:2}.pad button:nth-child(2){grid-column:1}.pad button{font-size:24px;padding:4px}.hint,footer{font-size:12px;text-align:center;color:#bcb1c7}footer{padding:14px}label{font-size:13px}
-
-.mode-label{font-size:11px;letter-spacing:.6px;color:#d6bb8c;text-align:center}
-@media (orientation:landscape){
-  main{max-width:none;width:100%;height:100vh;height:100dvh;max-height:none;margin:0;padding:max(4px,env(safe-area-inset-top,0px)) max(6px,env(safe-area-inset-right,0px)) max(4px,env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
-  header,footer{display:none}
-  section{margin:0;height:100%;display:grid;grid-template-columns:minmax(0,1fr) clamp(215px,35%,340px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"board chooser" "board controls";gap:0 12px;padding:8px}
-  .chooser{grid-area:chooser;min-width:0}
-  .chooser select{max-width:78%;min-width:0}
-  .board{grid-area:board;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;border:0;background:transparent}
-  canvas{width:auto;height:auto;max-width:100%;max-height:100%;aspect-ratio:7/6;object-fit:contain;border:4px solid #9f805e;border-radius:14px;background:#332b40}
-  .controls{grid-area:controls;overflow-y:auto;min-height:0;padding-right:3px;overscroll-behavior:contain}
-  .controls .row{margin:5px 0}
-  .controls button,.chooser select{min-height:36px;padding:7px;font-size:12px}
-  .controls #status{font-size:13px;min-height:0;padding:3px 0}
-  .controls .pad button{font-size:19px}
-}
-@media (orientation:landscape) and (min-height:500px){
-  .controls button,.chooser select{min-height:44px}
-}
-
-.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
-#settingsOpen{display:flex;align-items:center;gap:6px;font-size:12px;min-height:44px;padding:7px 10px;white-space:nowrap}
-#quickTilt[hidden]{display:none}
-#settingsDialog{color:#f4e9d8;background:#292838;border:1px solid #625a72;border-radius:18px;width:min(390px,calc(100% - 30px));max-height:calc(100% - 28px);padding:18px;overflow:auto;box-shadow:0 14px 70px #10101a99}
-#settingsDialog::backdrop{background:#10101bd9}
-.settingsHeader{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.settingsHeader h2{font:25px Georgia,serif;margin:0}
-#settingsClose{background:#dfbb85;color:#30243a;font-weight:650}
-.settingGroup{border:1px solid #514b60;border-radius:12px;padding:14px;margin:15px 0}
-.settingGroup h3{font-size:13px;font-weight:600;margin:0 0 12px;color:#d6bb8c}
-.settingGroup #tilt{width:100%;margin-bottom:10px}
-.settingGroup label{line-height:1.4}
-@media (orientation:landscape){
-  section{grid-template-columns:minmax(0,1fr) clamp(180px,30%,300px)}
-  #settingsOpen{min-height:38px}
-  .controls .pad{grid-template-columns:repeat(3,44px);gap:4px}
-  .controls .pad button{min-height:36px}
-}
-
-/* Moonlit workshop theme */
-html{background:#20152e}
-body{background:radial-gradient(ellipse at 14% 3%,#67405b55,transparent 40%),radial-gradient(ellipse at 85% 95%,#51366a88,transparent 45%),#20152e;color:#f7e7cc}
-header small{color:#e5bd83;letter-spacing:2.8px}
-header h1{color:#ffdfaa;font-weight:600;font-size:30px;text-shadow:0 2px 15px #d09a6955}
-header p{color:#d8badb}
-section{background:linear-gradient(145deg,#392444e8,#251b35ed);border-color:#a47b5777;box-shadow:0 8px 28px #130d20aa}
-button,select{background:linear-gradient(180deg,#60405c,#382740);border-color:#b68a60;color:#f8e5c7;border-radius:16px;box-shadow:inset 0 1px #f7d5a52b}
-.primary,#settingsClose{background:linear-gradient(180deg,#f7d49a,#c99760);color:#352036}
-#settingsDialog{background:linear-gradient(145deg,#51334f,#2d203e);border-color:#d2a06d}
-#settingsDialog::backdrop{background:#170e27cc}
-.settingGroup{border-color:#b78a6155}
-.mode-label,.settingGroup h3{color:#e6bc87}
-#status{color:#ffdb9d}
-.board{border:7px solid #b17b51;border-radius:18px;background:#281d3c;box-shadow:0 4px 0 #65402f,0 7px 13px #140e24,inset 0 0 0 1px #f3c58b}
-canvas{max-height:58vh}
-.brand-star{color:#efbe7d;font-size:18px;margin-right:4px}
-@media (orientation:landscape){
- .board{border:0;box-shadow:none;background:transparent}
- canvas{border:7px solid #b17b51;border-radius:18px;box-shadow:0 4px 0 #65402f,0 7px 13px #140e24}
-}
-/* Shared Ohana moonlit art direction */
-html{background:#20152e}
-body{background:radial-gradient(ellipse at 12% 8%,#67517c66,transparent 37%),radial-gradient(ellipse at 90% 82%,#69456877,transparent 45%),linear-gradient(145deg,#201a39,#30203e 54%,#17152e);color:#f8e6cb}
-header{position:relative;padding:12px 8px 6px}
-header:before,header:after{content:'✦';position:absolute;top:20px;color:#eec581;font-size:22px;text-shadow:0 0 14px #f9ce7c88;pointer-events:none}
-header:before{left:5px}header:after{right:5px}
-header h1{font-family:Georgia,serif;color:#ffe1a8;text-shadow:0 2px 2px #402334,0 0 20px #eac18044;letter-spacing:-.5px}
-header small{color:#eac78f}header p{color:#dfcde8}
-.panel,section{background:linear-gradient(150deg,#493354c9,#251b37f5);border:1px solid #b68b65;border-radius:22px;box-shadow:inset 0 1px #f7d5a533,0 8px 24px #100c1e88}
-button,select{background:linear-gradient(180deg,#74516e,#4a304f 55%,#35263e);border:1px solid #d2a16e;border-radius:18px;box-shadow:inset 0 1px #ffe5b455,0 3px 6px #160e2599;color:#ffe8c5}
-.primary,#settingsClose{background:linear-gradient(180deg,#ffebbd,#e9ba79 55%,#b77a48);color:#382336;border-color:#ffe2a5}
-button:active{filter:brightness(1.15);transform:translateY(1px)}
-#status{color:#ffe1aa}
-canvas,#garden{border-color:#b98355;box-shadow:0 0 0 1px #e9bd82,0 4px 0 #704632,0 8px 18px #100b20aa}
-#inkFill{background:linear-gradient(90deg,#9274cc,#ead5ff);box-shadow:0 0 6px #d8bbff}
-a{color:#f0cb96}
-@media(orientation:landscape){header{display:none}}
-
-/* Optional approved artwork pack; original render remains the fallback. */
-body.art-ready{background:linear-gradient(#21163155,#211631aa),var(--tinker-backdrop) center top/cover fixed no-repeat,#20152e}
-.art-ready section{background:linear-gradient(150deg,#392641df,#251b37ed)}
-#biscuitMascot{display:none;width:82px;height:80px;object-fit:contain;margin:0 auto;pointer-events:none;filter:drop-shadow(0 3px 7px #1b112a88)}
-#biscuitMascot.loaded{display:block}
-.art-ready header{padding-top:4px;padding-bottom:3px}
-.art-ready .board{border:14px solid #9f805e;border-image:var(--tinker-frame) 23% stretch;box-shadow:0 6px 15px #140e24aa;border-radius:0}
-.art-ready .board canvas{box-shadow:none}
-@media(orientation:landscape){
- .art-ready .board{border:0;box-shadow:none;background:transparent}
- .art-ready .board canvas{border:12px solid #9f805e;border-image:var(--tinker-frame) 23% stretch;border-radius:0}
- #biscuitMascot.loaded{display:none}
-}
-
-/* v0.10: a fixed, safe-area-aware game screen, not a scrolling page. */
-html,body{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-behavior:none}
-body{margin:0}
-main{width:100%;max-width:540px;height:100vh;height:var(--game-height,100dvh);min-height:0;margin:auto;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr);gap:6px;padding: max(8px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left))}
-header,.art-ready header{display:flex;align-items:center;justify-content:center;gap:9px;padding:0;min-height:48px}
-header:before,header:after,header small,header p,footer{display:none}
-header h1{font-size:clamp(18px,5.4vw,24px);line-height:1.12;margin:0;text-align:left}
-#biscuitMascot,#biscuitMascot.loaded{width:54px;height:54px;flex:none;margin:0;object-fit:contain}
-.brand-star{display:none}
-section{min-height:0;height:100%;margin:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"chooser" "board" "controls";gap:7px;padding:8px;background:linear-gradient(150deg,#392641b5,#251b37d9)}
-.chooser{grid-area:chooser;min-width:0}
-.toolbar{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:7px;align-items:center}
-.toolbar .home-link,#settingsOpen{height:44px;min-height:44px;width:44px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid #d2a16e;border-radius:14px;background:linear-gradient(#74516e,#35263e);color:#ffe8c5;box-shadow:inset 0 1px #ffe5b455;text-decoration:none}
-#settingsOpen span{display:none}
-.toolbar #level{width:100%;max-width:none;min-width:0;min-height:44px;font-size:14px;padding:7px 6px}
-.board,.art-ready .board{grid-area:board;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;width:100%;height:100%;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:hidden}
-canvas,.art-ready .board canvas{display:block;flex:none;width:1px;height:1px;max-height:none;max-width:none;aspect-ratio:auto;object-fit:fill;border:10px solid #9f805e;border-radius:12px;box-shadow:none;background:#281d3c}
-.art-ready .board canvas{border:12px solid #9f805e;border-image:var(--tinker-frame) 12% stretch;border-radius:0}
-.controls{grid-area:controls;min-width:0;min-height:0;display:grid;gap:6px;overflow:visible;padding:0}
-.controls #status{font-size:13px;line-height:1.25;min-height:0;margin:0;padding:2px 0;text-align:center;overflow-wrap:anywhere}
-.controls .quick{display:flex;gap:6px;margin:0;justify-content:center}
-.controls .quick button{flex:1;min-width:0;min-height:44px;padding:5px 3px;font-size:13px;line-height:1.1;border-radius:13px}
-.controls .quick button[hidden]{display:none}
-body:not(.tilt-active) #cal{display:none}
-body.tilt-active .pad{display:none}
-.controls .pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:270px;width:100%;margin:auto}
-.controls .pad button,.controls .pad button:first-child,.controls .pad button:nth-child(2){grid-column:auto;min-height:44px;font-size:21px;padding:0;border-radius:12px}
-#settingsDialog .hint{line-height:1.4}
-#layoutMode{margin:8px 0}
-@media(orientation:landscape){
- main{max-width:none;grid-template-rows:minmax(0,1fr);gap:0;padding:max(4px,env(safe-area-inset-top)) max(7px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left))}
- header,.art-ready header{display:none}
- section{grid-template-columns:minmax(0,1fr) clamp(180px,32%,310px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"board chooser" "board controls";gap:8px;padding:7px;align-items:stretch}
- .controls{align-content:center;gap:6px}
- .controls .quick{flex-wrap:wrap}
- .controls .quick button{min-width:76px}
- .toolbar{grid-template-columns:36px minmax(0,1fr) 36px;gap:4px}
- .toolbar .home-link,#settingsOpen{width:36px;height:38px;min-height:38px}
- .toolbar #level{min-height:38px;font-size:12px}
- .controls .pad{grid-template-columns:repeat(4,minmax(0,1fr))}
- .controls .pad button{min-height:38px}
-}
-@media(orientation:portrait) and (max-height:570px){
- header,.art-ready header{min-height:34px}
- #biscuitMascot,#biscuitMascot.loaded{width:38px;height:38px}
- header h1{font-size:18px}
- section{gap:4px;padding:5px}
- main{gap:3px}
-}
-
-/* v0.10: use the supplied artwork as a real game interface. */
-body.art-ready{background:var(--tinker-backdrop) center center/cover no-repeat #20152e}
-main{grid-template-rows:minmax(0,1fr);max-width:550px;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));gap:0}
-header,.art-ready header{display:none}
-section,.art-ready section{border:none;box-shadow:none;background:transparent;padding:0;gap:4px}
-.toolbar{grid-template-columns:44px minmax(0,1fr) 44px;gap:5px}
-.toolbar h1{font:700 clamp(23px,6.8vw,32px)/1.02 Georgia,serif;text-align:center;color:#ffda83;text-shadow:0 2px 2px #24122d,0 0 12px #5a2e75;margin:0}
-.toolbar .home-link,#settingsOpen,.controls .round{background:radial-gradient(ellipse at 30% 15%,#75417b,#331442 67%);border:1.5px solid #e9bd70;border-radius:50%;box-shadow:0 2px 4px #190e2580;color:#ffe1a0;display:flex;align-items:center;justify-content:center;padding:0;width:44px;height:44px;min-height:44px;flex:none}
-.toolbar .home-link svg,#settingsOpen svg,.controls .round svg{width:24px;height:24px}
-.board,.art-ready .board{position:relative;overflow:visible}
-.play-surface{position:relative;flex:none;min-width:0;min-height:0}
-.play-surface canvas{position:absolute;display:block;max-width:none;max-height:none}
-#frameArt{display:none;position:absolute;pointer-events:none;z-index:1;object-fit:fill}
-body.exact-art #frameArt{display:block}
-body.exact-art .board canvas{border:0;border-image:none;border-radius:0;box-shadow:none}
-.controls{display:grid;grid-template-columns:minmax(90px,34%) minmax(0,1fr);grid-template-rows:auto auto;gap:3px 5px;align-items:center}
-#biscuitMascot,#biscuitMascot.loaded{display:block;visibility:hidden;width:100%;height:clamp(92px,17vh,155px);grid-column:1;grid-row:1 / 3;margin:0;object-fit:contain;object-position:center bottom;align-self:end}
-#biscuitMascot.loaded{visibility:visible}
-.controls #status{grid-column:2;grid-row:1;min-height:28px;font-size:12px;padding:0;align-self:end}
-.controls .quick{grid-column:2;grid-row:2;align-self:center;justify-content:space-evenly;gap:4px;flex-wrap:wrap}
-.controls .quick .round{flex:none;min-width:44px;min-height:44px;padding:0;border-radius:50%}
-.controls .round[hidden]{display:none}
-.controls .round.art-button,#settingsOpen.art-button{background:var(--button-image) center/contain no-repeat;border:0;box-shadow:none}
-.round.art-button svg,#settingsOpen.art-button svg{visibility:hidden}
-#quickTilt{font-size:11px;min-height:35px;flex:1 0 100%;max-width:150px}
-#quickTilt[hidden]{display:none}
-.controls .pad,body.tilt-active .controls .pad{display:none}
-body.show-arrows:not(.tilt-active) .controls .pad{display:grid;grid-column:1 / -1;grid-row:3;max-width:240px}
-#levelDialog{color:#ffe1b0;background:linear-gradient(145deg,#503252,#261b38);border:1px solid #c89a69;border-radius:20px;padding:18px;width:min(340px,calc(100% - 28px));max-height:90%;overflow:auto}
-#levelDialog::backdrop{background:#170e27cc}
-#levelDialog select{display:block;width:100%;margin:14px 0;min-height:44px}
-#levelDialog h2{font:24px Georgia,serif;margin:0}
-#levelDialog button{width:100%}
-#lanternArt{display:none;position:absolute;right:12%;top:-3px;width:31px;height:54px;object-fit:contain;z-index:2;pointer-events:none;transform:translateY(-80%);filter:drop-shadow(0 0 6px #f8bd7766)}
-body.exact-art #lanternArt.loaded{display:block}
-@media(orientation:landscape){
- main{max-width:none}
- section{grid-template-columns:minmax(0,1fr) clamp(180px,32%,300px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"board chooser" "board controls";gap:7px}
- .toolbar{grid-template-columns:36px minmax(0,1fr) 36px}
- .toolbar h1{font-size:19px}
- .toolbar .home-link,#settingsOpen{width:36px;height:36px;min-height:36px}
- .controls{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px}
- #biscuitMascot,#biscuitMascot.loaded{width:100%;height:clamp(58px,23vh,112px)}
- .controls #status{align-self:center;min-height:0}
- .controls .quick{width:100%}
- #lanternArt{display:none!important}
-}
-@media(orientation:portrait) and (max-height:600px){
- .toolbar h1{font-size:20px}
- #biscuitMascot,#biscuitMascot.loaded{height:80px}
- .controls #status{font-size:11px;min-height:0}
-}
-
-#portraitArt { display: none }
-.settings-home { display: inline-block; padding: 12px 0 }
-@media (orientation: portrait) {
-  body.reference-ready { background: #19152e }
-  .reference-ready main {
-    width: min(100%, 550px, calc(var(--game-height, 100dvh) * .62));
-    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
-  }
-  .reference-ready section {
-    position: relative;
-    display: block;
-    isolation: isolate;
-    border-radius: 0;
-  }
-  .reference-ready #portraitArt {
-    display: block;
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-  }
-  .reference-ready .chooser,
-  .reference-ready .toolbar,
-  .reference-ready .controls,
-  .reference-ready .controls .quick { display: contents }
-  .reference-ready .home-link,
-  .reference-ready #biscuitMascot,
-  body.reference-ready #frameArt,
-  body.reference-ready #lanternArt.loaded,
-  .reference-ready #quickTilt { display: none }
-
-  /* Playable area inside the artwork's 710 × 1536 reference frame. */
-  .reference-ready .board {
-    position: absolute;
-    left: 12%;
-    top: 24%;
-    width: 76%;
-    height: 58%;
-    overflow: hidden;
-    border-radius: 12px;
-  }
-  .reference-ready .play-surface canvas {
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-  }
-  .reference-ready .toolbar h1,
-  .reference-ready #status[data-idle="true"] {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .reference-ready #settingsOpen,
-  .reference-ready .controls .quick .round {
-    position: absolute;
-    top: 91.8%;
-    width: 13%;
-    height: 6%;
-    min-height: 44px;
-    min-width: 44px;
-    transform: translate(-50%, -50%);
-    z-index: 1;
-  }
-  .reference-ready #settingsOpen,
-  .reference-ready .controls .quick .portrait-control {
-    background: transparent;
-    border: 0;
-    box-shadow: none;
-  }
-  .reference-ready #settingsOpen svg,
-  .reference-ready .portrait-control svg { visibility: hidden }
-  .reference-ready #settingsOpen {
-    top: 12.7%;
-    left: 86.6%;
-  }
-  .reference-ready #restart { left: 49.8% }
-  .reference-ready #levelsOpen { left: 68.5% }
-  body.reference-ready #cal { display: flex; left: 86.6% }
-  .reference-ready .controls .quick #next {
-    top: 86.3%;
-    left: 86.6%;
-  }
-  .reference-ready .controls .quick button[hidden] { display: none }
-  .reference-ready #settingsOpen:focus-visible,
-  .reference-ready .controls .round:focus-visible {
-    outline: 2px solid #fff1b3;
-    outline-offset: 2px;
-  }
-  .reference-ready #settingsOpen:active,
-  .reference-ready .controls .round:active { box-shadow: inset 0 0 18px #ffda7366 }
-  .reference-ready #status[data-idle="false"] {
-    position: absolute;
-    top: 84.7%;
-    left: 42%;
-    right: 8%;
-    margin: 0;
-    min-height: 0;
-    font-size: clamp(10px, 2.9vw, 14px);
-    line-height: 1.15;
-    color: #fff0c7;
-    text-shadow: 0 1px 4px #190e25, 0 1px 4px #190e25;
-  }
-  .reference-ready .controls:has(#next:not([hidden])) #status[data-idle="false"] { right: 23% }
-  body.reference-ready.show-arrows:not(.tilt-active) .controls .pad {
-    position: absolute;
-    left: 2%;
-    bottom: 3%;
-    z-index: 1;
-    width: auto;
-    grid-template-columns: repeat(2, 44px);
-  }
-}
-</style></head><body><main><section><img id="portraitArt" src="./labyrinth-portrait.webp" width="710" height="1536" alt="" aria-hidden="true"><div class="chooser"><div class="toolbar"><a class="home-link" href="./home.html" aria-label="All games" title="All games"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg></a><h1>Biscuit’s Stardust<br>Labyrinth</h1><button id="settingsOpen" aria-label="Open settings" aria-haspopup="dialog" title="Settings"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-1.91 1.91-.06-.06A1.65 1.65 0 0 0 16 18.4a1.65 1.65 0 0 0-1 1.51V20h-2.7v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06-1.91-1.91.06-.06A1.65 1.65 0 0 0 7.9 15a1.65 1.65 0 0 0-1.5-1H6.3v-2.7h.1a1.65 1.65 0 0 0 1.5-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06 1.91-1.91.06.06a1.65 1.65 0 0 0 1.82.33 1.65 1.65 0 0 0 1-1.51V5.3H15v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06 1.91 1.91-.06.06a1.65 1.65 0 0 0-.33 1.82 1.65 1.65 0 0 0 1.51 1H21V14h-.09A1.65 1.65 0 0 0 19.4 15Z" transform="translate(-1.5 -1.5)"/></svg><span>Settings</span></button></div></div><div class="board"><div class="play-surface"><canvas id="board" width="360" height="420" aria-label="Labyrinth game board"></canvas><img id="frameArt" alt="" aria-hidden="true"><img id="lanternArt" alt="" aria-hidden="true"></div></div><div class="controls"><img id="biscuitMascot" alt="Biscuit"/><p id="status" role="status"></p><div class="row quick"><button id="quickTilt" class="primary">Enable tilt</button><button id="restart" class="round portrait-control" aria-label="Restart" title="Restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 1 3 6.7M3 5v7h7"/></svg></button><button id="levelsOpen" class="round portrait-control" aria-label="Choose board" title="Choose board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 6-9 6-9-6zM3 15l9 6 9-6"/></svg></button><button id="cal" class="round portrait-control" aria-label="Enable phone tilt" title="Enable phone tilt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/><circle cx="12" cy="12" r="1"/></svg></button><button id="next" class="round" aria-label="Next board" title="Next board" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg></button></div><div class="pad"><button data-dir="up" aria-label="Up">↑</button><button data-dir="left" aria-label="Left">←</button><button data-dir="down" aria-label="Down">↓</button><button data-dir="right" aria-label="Right">→</button></div></div></section><footer>Nothing goes wrong. Just a little less correctly sometimes.</footer></main><dialog id="levelDialog" aria-labelledby="levelsHeading"><h2 id="levelsHeading">Choose a board</h2><select id="level" aria-label="Choose board"><option>01 · First light</option><option>02 · The winding way</option><option>03 · Pickering's experiment</option><option>Relaxed · No holes</option></select><button id="levelsClose" class="primary">Done</button></dialog><dialog id="settingsDialog" aria-labelledby="settingsHeading"><div class="settingsHeader"><h2 id="settingsHeading">Settings</h2><button id="settingsClose" autofocus>Done</button></div><p class="hint">Roll the golden star into the blue nest. The crosshair enables tilt or recalibrates it during play.</p><div class="settingGroup"><h3>Motion controls</h3><button id="tilt" class="primary">Enable phone tilt</button><div class="row"><label for="gain">Tilt sensitivity</label><output id="percent">100%</output></div><input type="range" id="gain" min="40" max="180" step="10" value="100"><label style="display:flex;align-items:center;gap:9px;margin:8px 0"><input type="checkbox" id="reverseY" style="width:18px;height:18px"> Reverse forward/back tilt</label></div><label style="display:flex;align-items:center;gap:9px;margin:8px 0"><input type="checkbox" id="showArrows" style="width:18px;height:18px"> Show arrow controls when tilt is off</label><p id="motion" class="hint">Hold the arrow buttons or use keyboard arrows. Motion requires a compatible browser and permission.</p><p class="hint">To recalibrate, return to the game and hold the phone at a comfortable angle.</p><a class="settings-home" href="./home.html">All games</a><div class="mode-label" id="layoutMode">Portrait mode · v0.11</div></dialog><script src="./labyrinth-art.js?v=1"></script><script src="./labyrinth-layout-art.js?v=1"></script><script>
-'use strict';
-const $=id=>document.getElementById(id), c=$('board').getContext('2d'), R=9;
-const portraitArt = $('portraitArt');
-function showPortraitArt() {
-  document.body.classList.add('reference-ready');
-  requestAnimationFrame(fitBoard);
-}
-portraitArt.addEventListener('load', showPortraitArt);
-if (portraitArt.complete && portraitArt.naturalWidth) showPortraitArt();
-
-const layoutArt=window.OHANA_LABYRINTH_LAYOUT_ART||{},exactArt=!!(layoutArt.background&&layoutArt.frame);
-const artwork={...(window.OHANA_LABYRINTH_ART||{}),...layoutArt},sprites={};
-if(exactArt){
- document.body.classList.add('exact-art');
- $('frameArt').src=layoutArt.frame;
- if(layoutArt.lantern){const el=$('lanternArt');el.onload=()=>el.classList.add('loaded');el.src=layoutArt.lantern;}
-}
-for(const [id,key] of [['restart','restart'],['levelsOpen','levels'],['cal','cal'],['next','next'],['settingsOpen','settings']]){
- if(layoutArt[key]){const el=$(id);el.style.setProperty('--button-image','url("'+layoutArt[key]+'")');el.classList.add('art-button');}
-}
-for(const [name,src] of Object.entries(artwork)){
- const img=new Image();img.src=src;sprites[name]=img;
-}
-const ready=name=>!!(sprites[name]?.complete&&sprites[name].naturalWidth);
-if(artwork.background&&artwork.frame){
- document.documentElement.style.setProperty('--tinker-backdrop','url("'+artwork.background+'")');
- document.documentElement.style.setProperty('--tinker-frame','url("'+artwork.frame+'")');
- document.body.classList.add('art-ready');
-}
-const mascot=$('biscuitMascot');let mascotState='';
-function updateMascot(){
- if(!artwork.sitting)return;
- const pose=state==='won'&&artwork.celebration?'celebration':'sitting';
- if(pose!==mascotState){mascotState=pose;mascot.onload=()=>mascot.classList.add('loaded');mascot.src=artwork[pose];}
-}
-function sprite(name,x,y,w,h){if(!ready(name))return false;c.drawImage(sprites[name],x,y,w,h);return true;}
-
-const PORTRAIT_W=360,PORTRAIT_H=exactArt?624:420;
-let W=PORTRAIT_W,H=PORTRAIT_H;
-$('board').width=W;$('board').height=H;
-const portraitBoards=[
-{start:[38,50],goal:[319,50],walls:[[100,90,14,230],[230,90,14,230],[100,320,144,14]],holes:[[65,165],[177,210],[293,280]]},
-{start:[38,45],goal:[318,375],walls:[[90,0,14,290],[90,290,120,14],[210,110,14,194],[210,110,150,14]],holes:[[48,200],[150,345],[270,200],[150,65]]},
-{start:[40,45],goal:[316,375],walls:[[0,95,275,14],[85,195,275,14],[0,295,275,14]],holes:[[320,145],[45,245],[190,355],[180,45]]},
-{start:[40,45],goal:[318,375],walls:[[90,0,14,255],[180,165,14,255],[270,0,14,255]],holes:[]}
-];
-for(const board of portraitBoards){
-  const sy=PORTRAIT_H/420;
-  board.start[1]*=sy;board.goal[1]*=sy;board.holes=board.holes.map(([a,b])=>[a,b*sy]);
-  board.walls=board.walls.map(([a,b,w,h])=>w<h?[a+3,b*sy,8,h*sy]:[a,(b+7)*sy-4,w,8]);
-}
-let boards=portraitBoards;
-let i=0,x,y,vx,vy,state,enabled=false,raw=null,neutral=null,tilt=[0,0];
-let landscape=false,needsCalibration=false,settingsPaused=false;const keys=new Set();const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-// Rotate complete boards and the current ball together, preserving all geometry.
-function rotatePoint([px,py]){return [PORTRAIT_H-py,px];}
-function unrotatePoint([px,py]){return [py,PORTRAIT_H-px];}
-function rotateRect([a,b,w,h]){return [PORTRAIT_H-b-h,a,h,w];}
-const landscapeBoards=portraitBoards.map(b=>({
-  start:rotatePoint(b.start),goal:rotatePoint(b.goal),
-  walls:b.walls.map(rotateRect),holes:b.holes.map(rotatePoint)
-}));
-const orientationQuery=window.matchMedia('(orientation: landscape)');
-function screenAngle(){
-  const modern=screen.orientation&&screen.orientation.angle;
-  const legacy=window.orientation;
-  const angle=Number.isFinite(modern)&&modern!==0?modern:Number.isFinite(legacy)?legacy:Number.isFinite(modern)?modern:0;
-  return (angle%360+360)%360;
-}
-let lastAngle=screenAngle();
-function syncLayout(){
-  const next=orientationQuery.matches,angle=screenAngle();
-  const changed=next!==landscape||angle!==lastAngle;
-  if(next!==landscape){
-    if(Number.isFinite(x)&&Number.isFinite(y))[x,y]=next?rotatePoint([x,y]):unrotatePoint([x,y]);
-    landscape=next;
-    boards=landscape?landscapeBoards:portraitBoards;
-    W=landscape?PORTRAIT_H:PORTRAIT_W;H=landscape?PORTRAIT_W:PORTRAIT_H;
-    $('board').width=W;$('board').height=H;
-    requestAnimationFrame(fitBoard);
-    $('layoutMode').textContent=(landscape?'Landscape':'Portrait')+' mode · v0.11';
-  }
-  lastAngle=angle;
-  if(changed){
-    vx=vy=0;keys.clear();tilt=[0,0];
-    if(enabled){
-      raw=neutral=null;needsCalibration=true;
-      $('cal').disabled=true;
-      $('motion').textContent='Phone rotated. Hold it comfortably, then tap Calibrate.';
-      if(state==='play')setStatus('Phone rotated. Tap Calibrate.');
-    }
-  }
-}
-window.addEventListener('resize',syncLayout);
-window.addEventListener('orientationchange',syncLayout);
-if(orientationQuery.addEventListener)orientationQuery.addEventListener('change',syncLayout);
-else if(orientationQuery.addListener)orientationQuery.addListener(syncLayout);
-if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',syncLayout);
-function setStatus(message = '') {
-  const status = $('status');
-  status.dataset.idle = String(!message);
-  status.textContent = message || 'Roll the golden star into the glowing blue nest.';
-}
-function reset(){[x,y]=boards[i].start;vx=vy=0;state='play';keys.clear();$('next').hidden=true;setStatus();}
-$('level').onchange=()=>{i=$('level').selectedIndex;reset();if($('levelDialog').open)$('levelDialog').close();};$('restart').onclick=reset;$('next').onclick=()=>{i=(i+1)%boards.length;$('level').selectedIndex=i;reset()};$('gain').oninput=()=>{$('percent').value=$('gain').value+'%'};
-// Use the calibrated phone plane as a virtual horizontal surface.
-// The columns of the W3C Z-X-Y rotation matrix are the phone's axes.
-function axes(alpha,beta,gamma) {
-  const k=Math.PI/180,a=alpha*k,b=beta*k,g=gamma*k;
-  const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cg=Math.cos(g),sg=Math.sin(g);
-  return [
-    [ca*cg-sa*sb*sg,sa*cg+ca*sb*sg,-cb*sg],
-    [-sa*cb,ca*cb,sb],
-    [ca*sg+sa*sb*cg,sa*sg-ca*sb*cg,cb*cg]
-  ];
-}
-function virtualTilt(current,reference,angle,reverse) {
-  const [right,up]=axes(...current), normal=axes(...reference)[2];
-  const product=(u,v)=>u[0]*v[0]+u[1]*v[1]+u[2]*v[2];
-  const scale=Math.sin(25*Math.PI/180);
-  const x=-product(normal,right)/scale,y=product(normal,up)/scale;
-  const a=angle*Math.PI/180;
-  let sx=x*Math.cos(a)+y*Math.sin(a),sy=y*Math.cos(a)-x*Math.sin(a);
-  if(reverse)sy=-sy;
-  const length=Math.hypot(sx,sy);
-  if(length<0.025)return [0,0];
-  const factor=Math.min(1,1/length)*(1-0.025/length);
-  return [sx*factor,sy*factor];
-}
-function orient(e) {
-  if(!Number.isFinite(e.beta)||!Number.isFinite(e.gamma))return;
-  syncLayout();
-  raw=[Number.isFinite(e.alpha)?e.alpha:0,e.beta,e.gamma];
-  if(needsCalibration){
-    $('cal').disabled=false;
-    return;
-  }
-  if(!neutral){
-    neutral=raw.slice();
-    $('cal').disabled=false;
-    if (state === 'play') setStatus();
-    $('motion').textContent='Tilt active. Your starting position is level. Calibrate again if you change position.';
-  }
-  const angle=screenAngle();
-  tilt=virtualTilt(raw,neutral,angle,$('reverseY').checked);
-}
-$('reverseY').onchange=()=>{tilt=[0,0];vx=vy=0;};
-function updateMotionControls() {
-  const cal = $('cal');
-  const label = enabled ? 'Calibrate' : 'Enable phone tilt';
-  cal.setAttribute('aria-label', label);
-  cal.title = label;
-  cal.disabled = enabled && !raw;
-  $('quickTilt').hidden = enabled;
-  document.body.classList.toggle('tilt-active', enabled);
-}
-
-async function toggleTilt() {
-  const motion = $('motion');
-  if (enabled) {
-    window.removeEventListener('deviceorientation', orient);
-    enabled = needsCalibration = false;
-    raw = neutral = null;
-    tilt = [0, 0];
-    $('tilt').textContent = 'Enable phone tilt';
-    motion.textContent = 'Tilt off. Arrow controls are available.';
-    if (state === 'play') setStatus();
-  } else {
-    try {
-      if (!window.DeviceOrientationEvent) throw new Error('Motion API unavailable');
-      if (typeof DeviceOrientationEvent.requestPermission === 'function' &&
-          await DeviceOrientationEvent.requestPermission() !== 'granted') {
-        throw new Error('Motion permission denied');
-      }
-      enabled = true;
-      needsCalibration = false;
-      raw = neutral = null;
-      tilt = [0, 0];
-      window.addEventListener('deviceorientation', orient);
-      $('tilt').textContent = 'Disable phone tilt';
-      motion.textContent = 'Waiting for motion readings. If none arrive, use the arrow controls.';
-      if (state === 'play') setStatus('Waiting for tilt…');
-    } catch {
-      motion.textContent = 'Motion access unavailable or denied. Use the arrow controls instead.';
-      setStatus('Tilt unavailable. Turn on arrows in Settings.');
-    }
-  }
-  updateMotionControls();
-}
-$('tilt').onclick = toggleTilt;
-$('quickTilt').onclick = toggleTilt;
-const settingsDialog=$('settingsDialog'),levelDialog=$('levelDialog');
-$('levelsOpen').onclick=()=>{settingsPaused=true;keys.clear();vx=vy=0;levelDialog.showModal();};
-$('levelsClose').onclick=()=>levelDialog.close();
-levelDialog.addEventListener('close',()=>{keys.clear();vx=vy=0;settingsPaused=false;});
-$('showArrows').onchange=()=>document.body.classList.toggle('show-arrows',$('showArrows').checked);
-$('settingsOpen').onclick=()=>{
-  if(settingsDialog.open)return;
-  settingsPaused=true;keys.clear();vx=vy=0;
-  settingsDialog.showModal();
-};
-$('settingsClose').onclick=()=>settingsDialog.close();
-settingsDialog.addEventListener('close',()=>{
-  keys.clear();vx=vy=0;settingsPaused=false;
-  $('settingsOpen').focus({preventScroll:true});
-});
-$('cal').onclick = () => {
-  if (!enabled) return toggleTilt();
-  if (!raw) return;
-  neutral = raw.slice();
-  needsCalibration = false;
-  tilt = [0, 0];
-  vx = vy = 0;
-  $('motion').textContent = 'Calibrated. Your current angle is level.';
-  if (state === 'play') setStatus();
-};
-const map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',a:'left',s:'down',d:'right'};
-window.addEventListener('keydown',e=>{if(!settingsPaused&&map[e.key]&&!['INPUT','SELECT'].includes(document.activeElement.tagName)){e.preventDefault();keys.add(map[e.key]);}});window.addEventListener('keyup',e=>keys.delete(map[e.key]));window.addEventListener('blur',()=>{keys.clear();vx=vy=0});
-document.querySelectorAll('[data-dir]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(b.dataset.dir)};for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>keys.delete(b.dataset.dir));});
-function step(dt){if(settingsPaused||state!=='play')return;const gain=+$('gain').value/100,ax=keys.size?+keys.has('right')-+keys.has('left'):tilt[0]*gain,ay=keys.size?+keys.has('down')-+keys.has('up'):tilt[1]*gain;vx=clamp((vx+ax*450*dt)*Math.exp(-2.8*dt),-175,175);vy=clamp((vy+ay*450*dt)*Math.exp(-2.8*dt),-175,175);x+=vx*dt;y+=vy*dt;if(x<R||x>W-R){x=clamp(x,R,W-R);vx*=-.25}if(y<R||y>H-R){y=clamp(y,R,H-R);vy*=-.25}
-for(const [a,b,w,h] of boards[i].walls){const dx=x-clamp(x,a,a+w),dy=y-clamp(y,b,b+h),d=Math.hypot(dx,dy);if(d<R&&d>0){const ux=dx/d,uy=dy/d;x+=ux*(R-d);y+=uy*(R-d);const dot=vx*ux+vy*uy;if(dot<0){vx-=1.2*dot*ux;vy-=1.2*dot*uy}}}
-for(const [a,b] of boards[i].holes){if(Math.hypot(x-a,y-b)<12){state='fallen';vx=vy=0;keys.clear();setStatus('Tap Restart to try again.');return;}}
-if(Math.hypot(x-boards[i].goal[0],y-boards[i].goal[1])<16){state='won';vx=vy=0;keys.clear();setStatus('Stardust delivered!');$('next').hidden=false;}}
-function dot(x,y,r,color){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill()}
-function star(px,py,r,fill){
-  c.beginPath();
-  for(let j=0;j<10;j++){const angle=-Math.PI/2+j*Math.PI/5,rr=j%2?r*.44:r;const xx=px+Math.cos(angle)*rr,yy=py+Math.sin(angle)*rr;if(j===0)c.moveTo(xx,yy);else c.lineTo(xx,yy);}
-  c.closePath();c.fillStyle=fill;c.fill();
-}
-function draw(){
-  updateMascot();
-  if (usingPortraitArt()) {
-    c.clearRect(0, 0, W, H);
-  } else {
-    drawFloor();
-  }
-  drawBoard();
-}
-
-function drawFloor() {
-  const g=c.createRadialGradient(W*.35,H*.3,10,W*.5,H*.5,Math.max(W,H)*.76);
-  g.addColorStop(0,'#59456e');g.addColorStop(.55,'#35294f');g.addColorStop(1,'#211b39');
-  c.fillStyle=g;c.fillRect(0,0,W,H);
-  sprite('floor',0,0,W,H);
-  for(let j=0;j<65;j++){
-    const px=(j*71+13)%W,py=(j*137+29)%H;
-    if(j%13===0)star(px,py,2.5,'#efc98c75');else dot(px,py,j%7===0?1.2:.6,'#d7b6d44a');
-  }
-}
-
-function drawBoard() {
-  const board=boards[i];dot(...board.start,17,'#e7bb7b18');
-  const [gx,gy]=board.goal;
-  if(!sprite('nest',gx-18,gy-16,36,32)){
-  c.shadowColor='#8abaff';c.shadowBlur=15;dot(gx,gy,16,'#3f6aaf');c.shadowBlur=0;
-  dot(gx,gy,11,'#233f81');
-  for(let j=0;j<9;j++){
-    const angle=j*Math.PI*2/9;
-    c.save();c.translate(gx+Math.cos(angle)*15,gy+Math.sin(angle)*15);c.rotate(angle+.65);
-    c.beginPath();c.ellipse(0,0,5,2,0,0,Math.PI*2);c.fillStyle='#c4aa75';c.fill();c.restore();
-  }
-  c.shadowColor='#a2e7ff';c.shadowBlur=8;star(gx,gy,8,'#d8faff');c.shadowBlur=0;
-  }
-  for(const [a,b,w,h] of board.walls){
-    c.fillStyle='#140c2066';c.fillRect(a+1,b+2,w,h);
-    if(ready('wall')){if(w<h){c.save();c.translate(a+w,b);c.rotate(Math.PI/2);sprite('wall',0,0,h,w);c.restore();}else sprite('wall',a,b,w,h);continue;}
-    const wood=w<h?c.createLinearGradient(a,b,a+w,b):c.createLinearGradient(a,b,a,b+h);
-    wood.addColorStop(0,'#f3c58a');wood.addColorStop(.2,'#d6a16c');wood.addColorStop(.65,'#a56a44');wood.addColorStop(1,'#78482f');
-    c.fillStyle=wood;c.fillRect(a,b,w,h);
-    c.strokeStyle='#f4cd9b88';c.lineWidth=.7;c.beginPath();
-    if(w<h){c.moveTo(a+1,b);c.lineTo(a+1,b+h);}else{c.moveTo(a,b+1);c.lineTo(a+w,b+1);}c.stroke();
-  }
-  for(const [a,b] of board.holes){dot(a,b,17,'#916b58');dot(a,b,14,'#130e21');dot(a,b+3,10,'#0d0a16');}
-  if(state!=='fallen'){
-    c.shadowBlur=13;c.shadowColor='#ffc66a';
-    if(!sprite('ball',x-R,y-R,2*R,2*R)){
-    const ball=c.createRadialGradient(x-3,y-4,1,x,y,R);
-    ball.addColorStop(0,'#fff6c9');ball.addColorStop(.5,'#f4c464');ball.addColorStop(1,'#aa602c');
-    dot(x,y,R,ball);c.shadowBlur=0;star(x,y,5,'#fff5c8');
-    }c.shadowBlur=0;
-  }
-  if(state==='won'){c.font='24px Georgia';c.textAlign='center';c.fillStyle='#fff1c4';c.fillText('✧',gx,gy-24);}
-}
-// Size the canvas to its actual remaining screen space, including the artwork border.
-const boardSlot=document.querySelector('.board'),gameCanvas=$('board');
-function usingPortraitArt() {
-  return !landscape && document.body.classList.contains('reference-ready');
-}
-function fitBoard(){
- const surface=document.querySelector('.play-surface'),frame=$('frameArt');
- if (usingPortraitArt()) {
-  surface.style.width = surface.style.height = '100%';
-  gameCanvas.style.left = gameCanvas.style.top = '0';
-  gameCanvas.style.width = gameCanvas.style.height = '100%';
-  return;
- }
- if(exactArt){
-  // Original supplied frame (cropped transparent margins): inner bounds 51,89,888,1539 of 992x1688.
-  const fw=landscape?1688:992,fh=landscape?992:1688;
-  const unit=Math.max(0,Math.min(boardSlot.clientWidth/fw,boardSlot.clientHeight/fh));
-  surface.style.width=(fw*unit)+'px';surface.style.height=(fh*unit)+'px';
-  frame.style.width=(992*unit)+'px';frame.style.height=(1688*unit)+'px';
-  frame.style.left='50%';frame.style.top='50%';
-  frame.style.transform='translate(-50%,-50%)'+(landscape?' rotate(90deg)':'');
-  const inner=landscape?{x:60,y:51,w:1539,h:888}:{x:51,y:89,w:888,h:1539};
-  const scale=Math.min(inner.w*unit/W,inner.h*unit/H);
-  gameCanvas.style.left=(inner.x*unit+(inner.w*unit-W*scale)/2)+'px';
-  gameCanvas.style.top=(inner.y*unit+(inner.h*unit-H*scale)/2)+'px';
-  gameCanvas.style.width=(W*scale)+'px';gameCanvas.style.height=(H*scale)+'px';
- }else{
-  const style=getComputedStyle(gameCanvas),bx=parseFloat(style.borderLeftWidth)+parseFloat(style.borderRightWidth),by=parseFloat(style.borderTopWidth)+parseFloat(style.borderBottomWidth);
-  const scale=Math.max(0,Math.min((boardSlot.clientWidth-bx)/W,(boardSlot.clientHeight-by)/H));
-  const w=W*scale+bx,h=H*scale+by;surface.style.width=w+'px';surface.style.height=h+'px';
-  gameCanvas.style.left='0';gameCanvas.style.top='0';gameCanvas.style.width=w+'px';gameCanvas.style.height=h+'px';
- }
-}
-function fitViewport(){
- const h=window.visualViewport?.height||window.innerHeight;
- document.documentElement.style.setProperty('--game-height',Math.floor(h)+'px');
- requestAnimationFrame(fitBoard);
-}
-window.addEventListener('resize',fitViewport);
-window.visualViewport?.addEventListener('resize',fitViewport);
-if(typeof ResizeObserver!=='undefined')new ResizeObserver(fitBoard).observe(boardSlot);
-window.addEventListener('orientationchange',()=>requestAnimationFrame(fitBoard));
-fitViewport();
-let last=performance.now();function frame(t){const dt=Math.min((t-last)/1000,.045);last=t;for(let j=0;j<3;j++)step(dt/3);draw();requestAnimationFrame(frame)}syncLayout();reset();requestAnimationFrame(frame);
-</script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#20152e">
+  <title>Ohana Tinker | Stardust Labyrinth</title>
+  <link rel="stylesheet" href="./labyrinth.css?v=12">
+</head>
+<body>
+  <main>
+    <section class="game" aria-labelledby="game-title">
+      <header class="game-header">
+        <h1 id="game-title">Biscuit’s Stardust <span>Labyrinth</span></h1>
+        <button id="settingsOpen" class="art-button" aria-label="Open settings" aria-haspopup="dialog" title="Settings">
+          <img src="./assets/labyrinth/settings.webp" alt="">
+        </button>
+      </header>
+      <div class="board">
+        <div class="play-surface">
+          <canvas id="board" width="360" height="624" aria-label="Labyrinth game board"></canvas>
+          <img class="frame-art" src="./assets/labyrinth/frame.webp" alt="">
+          <img class="lantern" src="./assets/labyrinth/lantern.webp" alt="">
+          <img class="sparkle" src="./assets/labyrinth/sparkle.webp" alt="">
+        </div>
+      </div>
+      <div class="controls">
+        <img id="biscuitMascot" src="./assets/labyrinth/sitting.webp" alt="Biscuit">
+        <p id="status" role="status" data-idle="true"></p>
+        <div class="quick">
+          <button id="restart" class="art-button" aria-label="Restart" title="Restart">
+            <img src="./assets/labyrinth/restart.webp" alt="">
+          </button>
+          <button id="levelsOpen" class="art-button" aria-label="Choose board" aria-haspopup="dialog" title="Choose board">
+            <img src="./assets/labyrinth/levels.webp" alt="">
+          </button>
+          <button id="cal" class="art-button" aria-label="Enable phone tilt" title="Enable phone tilt">
+            <img src="./assets/labyrinth/cal.webp" alt="">
+          </button>
+        </div>
+        <button id="next" class="art-button" aria-label="Next stage" title="Next stage" hidden>
+          <img src="./assets/labyrinth/next.webp" alt="">
+        </button>
+        <div class="pad" aria-label="Arrow controls">
+          <button data-dir="up" aria-label="Up">↑</button>
+          <button data-dir="left" aria-label="Left">←</button>
+          <button data-dir="down" aria-label="Down">↓</button>
+          <button data-dir="right" aria-label="Right">→</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <dialog id="levelDialog" aria-labelledby="levelsHeading">
+    <h2 id="levelsHeading">Choose a board</h2>
+    <select id="level" aria-label="Choose board">
+      <option>01 · First light</option>
+      <option>02 · The winding way</option>
+      <option>03 · Pickering’s experiment</option>
+      <option>Relaxed · No holes</option>
+    </select>
+    <button id="levelsClose" class="primary">Done</button>
+  </dialog>
+  <dialog id="settingsDialog" aria-labelledby="settingsHeading">
+    <div class="settingsHeader">
+      <h2 id="settingsHeading">Settings</h2>
+      <button id="settingsClose" autofocus>Done</button>
+    </div>
+    <p class="hint">Roll the golden star into the blue nest. The crosshair enables tilt or recalibrates it during play.</p>
+    <div class="settingGroup">
+      <h3>Motion controls</h3>
+      <button id="tilt" class="primary">Enable phone tilt</button>
+      <div class="row">
+        <label for="gain">Tilt sensitivity</label>
+        <output id="percent">100%</output>
+      </div>
+      <input type="range" id="gain" min="40" max="180" step="10" value="100">
+      <label class="check-setting"><input type="checkbox" id="reverseY"> Reverse forward/back tilt</label>
+    </div>
+    <label class="check-setting"><input type="checkbox" id="showArrows"> Show arrow controls when tilt is off</label>
+    <p id="motion" class="hint">Hold the arrow buttons or use keyboard arrows. Motion requires a compatible browser and permission.</p>
+    <a class="settings-home" href="./home.html">All games</a>
+    <div class="mode-label" id="layoutMode">Portrait mode · v0.12</div>
+  </dialog>
+  <script src="./labyrinth.js?v=12"></script>
+</body>
+</html>
