@@ -232,7 +232,14 @@ label, .hint { font-size: 13px; line-height: 1.4 }
   .board { position:absolute; inset:0; display:grid; place-items:center; }
   .play-surface { width:var(--frame-width, 65vw); height:var(--frame-height, 70vh); }
   .frame-art { inset:0; width:100%; height:100%; transform:none; }
-  #board { inset:11.6% 5% auto 4.7%; width:90.3%; height:79.4%; border-radius:5%; }
+  /* Extend only the floor artwork under the frame, leaving the canvas and physics fixed. */
+  .play-surface::before {
+    content:""; position:absolute; inset:5.8% 2.8% 5.8%;
+    border-radius:6% / 10%;
+    background:#281c40 url("./assets/labyrinth/floor.webp") center / cover;
+    pointer-events:none;
+  }
+  #board { inset:11.6% 5% auto 4.7%; width:90.3%; height:79.4%; border-radius:5%; background:transparent; }
   .game-header { position:absolute; inset:0 0 auto; height:12%; z-index:2; pointer-events:none; }
   h1 { inset:0 60px auto; font-size:clamp(16px, min(3.2vw, 5.5vh), 32px); }
   h1 span { display:inline; }
