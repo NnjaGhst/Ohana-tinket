@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#20152e">
+  <title>Ohana Tinker | Stardust Labyrinth Preview</title>
+  <link rel="stylesheet" href="./labyrinth.css?v=44">
+</head>
+<body>
+  <main>
+    <section class="game" aria-labelledby="game-title">
+      <header class="game-header">
+        <h1 id="game-title">Biscuit’s Stardust <span>Labyrinth</span></h1>
+        <img class="lantern" src="./assets/labyrinth/lantern.webp" alt="">
+        <button id="settingsOpen" class="art-button" aria-label="Open settings" aria-haspopup="dialog" title="Settings">
+          <img src="./assets/labyrinth/settings.webp" alt="">
+        </button>
+      </header>
+      <div class="board">
+        <div class="play-surface">
+          <canvas id="board" width="360" height="624" aria-label="Labyrinth game board"></canvas>
+          <picture><source media="(orientation: landscape)" srcset="./assets/labyrinth/frame-landscape.png?v=33"><img class="frame-art" src="./assets/labyrinth/frame.webp" alt=""></picture>
+          <img class="sparkle" src="./assets/labyrinth/sparkle.webp" alt="">
+        </div>
+      </div>
+      <div class="controls">
+        <img id="biscuitMascot" src="./assets/labyrinth/sitting.webp" alt="Biscuit">
+        <p id="status" role="status" data-idle="true"></p>
+        <div class="quick">
+          <button id="restart" class="art-button" aria-label="Restart" title="Restart">
+            <img src="./assets/labyrinth/restart.webp" alt="">
+          </button>
+          <button id="levelsOpen" class="art-button" aria-label="Choose board" aria-haspopup="dialog" title="Choose board">
+            <img src="./assets/labyrinth/levels.webp" alt="">
+          </button>
+          <button id="cal" class="art-button" aria-label="Enable phone tilt" title="Enable phone tilt">
+            <img src="./assets/labyrinth/cal.webp" alt="">
+          </button>
+        </div>
+        <button id="next" class="art-button" aria-label="Next stage" title="Next stage" hidden>
+          <img src="./assets/labyrinth/next.webp" alt="">
+        </button>
+        <div class="pad" aria-label="Arrow controls">
+          <button data-dir="up" aria-label="Up">↑</button>
+          <button data-dir="left" aria-label="Left">←</button>
+          <button data-dir="down" aria-label="Down">↓</button>
+          <button data-dir="right" aria-label="Right">→</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <dialog id="levelDialog" aria-labelledby="levelsHeading">
+    <h2 id="levelsHeading">Choose a board</h2>
+    <select id="level" aria-label="Choose board"></select>
+    <label for="randomDifficulty">Random maze difficulty</label><select id="randomDifficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select><button id="randomStage" class="primary">Generate random maze</button><button id="levelsClose">Done</button>
+  </dialog>
+  <dialog id="settingsDialog" aria-labelledby="settingsHeading">
+    <div class="settingsHeader">
+      <h2 id="settingsHeading">Settings</h2>
+      <button id="settingsClose" autofocus>Done</button>
+    </div>
+    <p class="hint">Roll the golden star into the blue nest. The crosshair enables tilt or recalibrates it during play.</p>
+    <div class="settingGroup">
+      <h3>Motion controls</h3>
+      <button id="tilt" class="primary">Enable phone tilt</button>
+      <div class="row">
+        <label for="gain">Tilt sensitivity</label>
+        <output id="percent">100%</output>
+      </div>
+      <input type="range" id="gain" min="40" max="180" step="10" value="100">
+      <label class="check-setting"><input type="checkbox" id="reverseY"> Reverse forward/back tilt</label>
+    </div>
+    <label class="check-setting"><input type="checkbox" id="showArrows"> Show arrow controls when tilt is off</label>
+    <p id="motion" class="hint">Hold the arrow buttons or use keyboard arrows. Motion requires a compatible browser and permission.</p>
+    <a class="settings-home" href="./home.html">All games</a>
+    <div class="mode-label" id="layoutMode">Portrait mode · v0.19</div>
+  </dialog>
+  <script src="./levels.js?v=46"></script>
+  <script src="./maze-tools.js?v=46"></script>
+  <script src="./obstacle-art.js?v=1"></script>
+  <script src="./labyrinth.js?v=46"></script>
+</body>
+</html>
