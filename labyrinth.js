@@ -16,8 +16,11 @@ function drawStardust(){
   const frame=Math.floor(stardustElapsed*20)%48;
   const size=2*R*1.2*2.8;
   // Two overlapping layers, half a cycle apart, at 2.8 times the displayed ball diameter.
-  for(const f of [frame,(frame+24)%48]){
+  for(const [f,angle] of [[frame,stardustElapsed*0.9],[(frame+24)%48,-stardustElapsed*0.5]]){
+    c.save();
+    c.rotate(angle);
     c.drawImage(stardustSheet,(f%8)*128,Math.floor(f/8)*128,128,128,-size/2,-size/2,size,size);
+    c.restore();
   }
 }
 const ready = name => sprites[name].complete && sprites[name].naturalWidth > 0;
@@ -364,4 +367,4 @@ window.visualViewport?.addEventListener('resize',fitViewport);
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(fitBoard).observe(boardSlot);
 window.addEventListener('orientationchange',()=>requestAnimationFrame(fitBoard));
 fitViewport();
-let last=performance.now();function frame(t){const dt=Math.min((t-last)/1000,.045);last=t;for(let j=0;j<3;j++)step(dt/3);swingLantern(dt);if(state==='play'&&!settingsPaused)stardustElapsed=(stardustElapsed+dt)%2.4;draw();requestAnimationFrame(frame)}syncLayout();reset();requestAnimationFrame(frame);
+let last=performance.now();function frame(t){const dt=Math.min((t-last)/1000,.045);last=t;for(let j=0;j<3;j++)step(dt/3);swingLantern(dt);if(state==='play'&&!settingsPaused)stardustElapsed+=dt;draw();requestAnimationFrame(frame)}syncLayout();reset();requestAnimationFrame(frame);
