@@ -254,7 +254,7 @@ function resolveObstacle(px,py,r,restitution,kick=0){
 }
 function collideObstacles(obstacles){
  for(const o of obstacles||[]){
-  if(o.points){for(let j=1;j<o.points.length;j++){const [a,b]=o.points[j-1],[c,d]=o.points[j],dx=c-a,dy=d-b,t=clamp(((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy||1),0,1);resolveObstacle(a+t*dx,b+t*dy,o.r,.25);}}
+  if(o.points){for(let j=1;j<o.points.length;j++){const [a,b]=o.points[j-1],[c,d]=o.points[j],dx=c-a,dy=d-b,t=clamp(((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy||1),0,1);resolveObstacle(a+t*dx,b+t*dy,o.r,o.type==='thorn-corner'?1.05:.25,o.type==='thorn-corner'?40:0);}}
   else resolveObstacle(o.x,o.y,o.r,o.type==='star'?1.2:.45,o.type==='star'?55:0);
  }
 }
