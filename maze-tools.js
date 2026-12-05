@@ -1,0 +1,51 @@
+'use strict';
+window.OhanaMaze = (()=>{
+ const sy=624/420, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ function geometry(s){return {start:[s.start[0],s.start[1]*sy],goal:[s.goal[0],s.goal[1]*sy],holes:s.holes.map(([x,y])=>[x,y*sy]),walls:s.walls.map(([a,b,w,h])=>w<h?[a+3,b*sy,8,h*sy]:[a,(b+7)*sy-4,w,8])}}
+ function route(b){
+  const blocked=(x,y)=>x<9||x>351||y<9||y>615||b.walls.some(([a,c,w,h])=>Math.hypot(x-clamp(x,a,a+w),y-clamp(y,c,c+h))<9)||b.holes.some(([a,c])=>Math.hypot(x-a,y-c)<12);
+  let q=[b.start],seen=new Set([b.start.join(',')]);if(blocked(...b.start))return false;
+  for(let i=0;i<q.length;i++){let [x,y]=q[i];if(Math.hypot(x-b.goal[0],y-b.goal[1])<16)return true;
+   for(let [dx,dy] of [[3,0],[-3,0],[0,3],[0,-3]]){let n=[x+dx,y+dy],k=n.join(',');if(!seen.has(k)&&!blocked(...n)&&!blocked(x+dx/2,y+dy/2)){seen.add(k);q.push(n)}}}
+  return false;
+ }
+ // Extend only endpoints that are almost touching a perpendicular wall.
+ function join(b){
+  const walls=b.walls.map(w=>w.slice()),original=b.walls;
+  for(let i=0;i<walls.length;i++){let [x,y,w,h]=original[i],vertical=w<h,lo=vertical?y:x,hi=lo+(vertical?h:w),mid=vertical?x+w/2:y+h/2;
+   let low=lo,high=hi;
+   for(let j=0;j<original.length;j++){if(i===j)continue;let [a,c,d,e]=original[j];if((d<e)===vertical)continue;
+    let cross=vertical?c+e/2:a+d/2,span=vertical?a:c,len=vertical?d:e;
+    if(mid<span-4||mid>span+len+4)continue;
+    if(Math.abs(cross-lo)<=10)low=Math.min(low,cross);
+    if(Math.abs(cross-hi)<=10)high=Math.max(high,cross);
+   }
+   walls[i]=vertical?[x,low,w,high-low]:[low,y,high-low,h];
+  }
+  return {...b,walls};
+ }
+ function safeGeometry(s){let b=geometry(s),j=join(b);return JSON.stringify(b.walls)===JSON.stringify(j.walls)||route(j)?j:b}
+ function generate(difficulty='medium'){
+  const configs={easy:[3,4,2],medium:[4,5,5],hard:[5,6,9]},[cols,rows,holeCount]=configs[difficulty]||configs.medium;
+  const cw=360/cols,ch=420/rows, total=cols*rows;
+  const center=i=>[(i%cols+.5)*cw,(Math.floor(i/cols)+.5)*ch];
+  const edge=(a,b)=>a<b?a+':'+b:b+':'+a;
+  for(let attempt=0;attempt<12;attempt++){
+   let start=Math.floor(Math.random()*total),visited=new Set([start]),stack=[start],open=new Set(),parent=new Map(),depth=new Map([[start,0]]),goal=start;
+   while(stack.length){let i=stack[stack.length-1],x=i%cols,y=Math.floor(i/cols),n=[x>0?i-1:-1,x<cols-1?i+1:-1,y>0?i-cols:-1,y<rows-1?i+cols:-1].filter(j=>j>=0&&!visited.has(j));
+    if(!n.length){stack.pop();continue}let j=n[Math.floor(Math.random()*n.length)];open.add(edge(i,j));visited.add(j);parent.set(j,i);depth.set(j,depth.get(i)+1);if(depth.get(j)>depth.get(goal))goal=j;stack.push(j)}
+   let walls=[],holes=[],path=new Set();for(let p=goal;p!==undefined;p=parent.get(p))path.add(p);
+   for(let i=0;i<total;i++){let x=i%cols,y=Math.floor(i/cols);
+    if(x<cols-1&&!open.has(edge(i,i+1)))walls.push([(x+1)*cw-7,y*ch,14,ch]);
+    if(y<rows-1&&!open.has(edge(i,i+cols)))walls.push([x*cw,(y+1)*ch-7,cw,14]);
+   }
+   let candidates=Array.from({length:total},(_,i)=>i).filter(i=>i!==start&&i!==goal);
+   for(let k=candidates.length-1;k>0;k--){let j=Math.floor(Math.random()*(k+1));[candidates[k],candidates[j]]=[candidates[j],candidates[k]]}
+   for(let i of candidates.slice(0,holeCount)){let [x,y]=center(i);if(path.has(i))x+=cw*.28;holes.push([x,y])}
+   let s={id:'random',name:'Random · '+difficulty,start:center(start),goal:center(goal),walls,holes};
+   if(route(safeGeometry(s)))return s;
+  }
+  return {id:'random',name:'Random · '+difficulty,start:[35,35],goal:[325,385],walls:[],holes:[]};
+ }
+ return {geometry,safeGeometry,route,generate};
+})();
