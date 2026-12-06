@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#20152e"><title>Nimbus’s Weather Factory | Ohana Tinker</title>
+<style>
+*{box-sizing:border-box}html{background:#20152e;color-scheme:dark}body{margin:0;font:15px system-ui,sans-serif;color:#f7e7cc;background:radial-gradient(ellipse at 20% 0,#53385b,#20152e 75%);min-height:100dvh}main{max-width:480px;margin:auto;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}header{text-align:center}small{color:#e5bd83;letter-spacing:2px}h1{font:600 29px Georgia,serif;color:#ffdfaa;margin:7px 0}p{color:#d8c4dc;margin:7px 0;line-height:1.4}a{color:#edc68d}button,select{font:inherit;color:#f8e5c7;background:linear-gradient(#60405c,#382740);border:1px solid #b68a60;border-radius:13px;min-height:44px;padding:8px 12px;cursor:pointer}button:active{background:#755071}button[hidden]{display:none}.primary{background:linear-gradient(#f7d49a,#c99760);color:#352036;font-weight:650}.panel{margin-top:12px;padding:12px;background:#2c203b;border:1px solid #97704e;border-radius:19px;box-shadow:0 7px 22px #130d20aa}.row{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:8px 0}.row button{flex:1}#garden{width:100%;display:block;aspect-ratio:360/400;background:#261d3b;border:5px solid #b17b51;border-radius:15px;touch-action:manipulation}#garden button{cursor:pointer}#status{color:#fbdba3;min-height:42px;text-align:center}#channels{display:flex;flex-wrap:wrap;gap:6px}#channels button{flex:1;min-width:75px;font-size:12px}#channels button:focus-visible{outline:2px solid white}.hint{font-size:12px;text-align:center;color:#cbb7d2}#levels{max-width:70%}#progress{font-variant-numeric:tabular-nums;color:#a6dfdc}svg text{font-family:system-ui,sans-serif;user-select:none}.stream{stroke-dasharray:4 8;animation:flow .55s linear infinite}@keyframes flow{to{stroke-dashoffset:-24}}@media(prefers-reduced-motion:reduce){.stream{animation:none}}@media(orientation:landscape){main{max-width:1000px;padding:max(5px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}header{display:none}.panel{margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,300px);grid-template-areas:"board side";gap:12px;min-height:0}#garden{grid-area:board;width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 38px);justify-self:center;align-self:center}.side{grid-area:side;max-height:calc(100dvh - 38px);overflow:auto}.side .row{margin:5px 0}.side button{min-height:38px}}
+/* Shared Ohana moonlit art direction */
+html{background:#20152e}
+body{background:radial-gradient(ellipse at 12% 8%,#67517c66,transparent 37%),radial-gradient(ellipse at 90% 82%,#69456877,transparent 45%),linear-gradient(145deg,#201a39,#30203e 54%,#17152e);color:#f8e6cb}
+header{position:relative;padding:12px 8px 6px}
+header:before,header:after{content:'✦';position:absolute;top:20px;color:#eec581;font-size:22px;text-shadow:0 0 14px #f9ce7c88;pointer-events:none}
+header:before{left:5px}header:after{right:5px}
+header h1{font-family:Georgia,serif;color:#ffe1a8;text-shadow:0 2px 2px #402334,0 0 20px #eac18044;letter-spacing:-.5px}
+header small{color:#eac78f}header p{color:#dfcde8}
+.panel,section{background:linear-gradient(150deg,#493354c9,#251b37f5);border:1px solid #b68b65;border-radius:22px;box-shadow:inset 0 1px #f7d5a533,0 8px 24px #100c1e88}
+button,select{background:linear-gradient(180deg,#74516e,#4a304f 55%,#35263e);border:1px solid #d2a16e;border-radius:18px;box-shadow:inset 0 1px #ffe5b455,0 3px 6px #160e2599;color:#ffe8c5}
+.primary,#settingsClose{background:linear-gradient(180deg,#ffebbd,#e9ba79 55%,#b77a48);color:#382336;border-color:#ffe2a5}
+button:active{filter:brightness(1.15);transform:translateY(1px)}
+#status{color:#ffe1aa}
+canvas,#garden{border-color:#b98355;box-shadow:0 0 0 1px #e9bd82,0 4px 0 #704632,0 8px 18px #100b20aa}
+#inkFill{background:linear-gradient(90deg,#9274cc,#ead5ff);box-shadow:0 0 6px #d8bbff}
+a{color:#f0cb96}
+@media(orientation:landscape){header{display:none}}
+</style></head><body><main><header><small>OHANA TINKER · PLAY LAB 02</small><h1>Nimbus’s Weather Factory</h1><p>A little rain goes a long way.</p></header><div class="panel"><svg id="garden" viewBox="0 0 360 400" role="img" aria-label="Garden with water channels and three plants"></svg><div class="side"><a href="./home.html" style="display:inline-block;margin:3px 0 5px;font-size:13px;text-decoration:none">‹ All games</a><div class="row"><a href="./">← Stardust Labyrinth</a><small>v0.7</small></div><div class="row"><label for="levels">Garden</label><select id="levels"><option>A thirsty garden</option><option>Twisting streams</option><option>Pickering’s plumbing</option></select></div><p id="status" role="status">Tap a wooden plank to tilt it. Guide the rain into all three pots.</p><div id="channels" aria-label="Turn channels"></div><div class="row"><span>Plants blooming</span><strong id="progress">0 / 3</strong></div><div class="row"><button id="rain" class="primary">Pause rain</button><button id="restart">Restart</button><button id="next" hidden>Next garden</button></div><p class="hint">No timer. Plants keep the water they collect. You can turn channels while it rains.</p></div></div></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), svg=$('garden');
+const ns='http://www.w3.org/2000/svg';
+const layouts=[[[[180,112,52,-1]],[[120,224,52,-1],[240,224,52,1]]],[[[180,99,30,1]],[[180,171,52,-1]],[[120,251,52,1],[240,251,52,-1]]],[[[180,98,52,-1]],[[120,171,26,1],[240,171,26,-1]],[[120,251,52,-1],[240,251,52,1]]]];
+// Water travels vertically under gravity and slides along the actual wooden surface.
+let level=0,nodes=[],plants=[0,0,0],running=true,won=false,particles=[],splashes=[],last=performance.now(),spawn=0;
+const xs=[60,180,300],goalY=338;
+function make(tag,attrs,parent=svg){
+ const e=document.createElementNS(ns,tag);
+ for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));
+ parent.appendChild(e);return e;
+}
+function build(){
+ let index=0;
+ nodes=layouts[level].map(row=>row.map(([x,y,half,dir])=>({id:index++,x,y,half,dir})));
+ plants=[0,0,0];particles=[];splashes=[];running=true;won=false;spawn=0;
+ $('rain').textContent='Pause rain';$('next').hidden=true;
+ $('status').textContent='Tap a wooden plank to tilt it. Guide the rain into all three pots.';
+ $('channels').replaceChildren();
+ for(const n of nodes.flat()){
+  const b=document.createElement('button');b.textContent='Channel '+(n.id+1);
+  b.setAttribute('aria-label','Rotate channel '+(n.id+1));
+  b.onclick=()=>rotate(n);$('channels').append(b);
+ }
+ renderStatic();updatePlants();
+}
+function rotate(n){if(won)return;n.dir=-n.dir;updateChannels();}
+function surface(n,x){return n.y+n.dir*.38*(x-n.x)-9;}
+let dropsGroup,plantGroups=[],channelGroups=[];
+function renderStatic(){
+ svg.replaceChildren();
+ const defs=make('defs',{});
+ const bg=make('linearGradient',{id:'sky',x1:0,y1:0,x2:0,y2:1},defs);
+ make('stop',{offset:'0%','stop-color':'#50416c'},bg);make('stop',{offset:'100%','stop-color':'#263c46'},bg);
+ make('rect',{width:360,height:400,fill:'url(#sky)'});
+ for(let j=0;j<30;j++)make('circle',{cx:(j*71+17)%360,cy:(j*109+31)%400,r:j%7===0?1.5:.7,fill:'#e9d9b4',opacity:.3});
+ // Temporary stylised Nimbus, drawn with vectors.
+ const cloud=make('g',{transform:'translate(180 45)'});
+ for(const [x,y,r] of [[-25,3,19],[-14,-12,21],[9,-14,23],[27,1,19],[0,9,24]])make('circle',{cx:x,cy:y,r,fill:'#d4c9e6',stroke:'#b6a9d4','stroke-width':1},cloud);
+ for(const x of [-10,10]){make('circle',{cx:x,cy:1,r:4.8,fill:'#406da2'},cloud);make('circle',{cx:x-1,cy:-1,r:1.7,fill:'#fff'},cloud);}
+ make('path',{d:'M-3 10 Q0 13 3 10',stroke:'#6d527b',fill:'none','stroke-width':1.4},cloud);
+ make('path',{d:'M0 -25 L2 -19 L8 -19 L3 -15 L5 -9 L0 -13 L-5 -9 L-3 -15 L-8 -19 L-2 -19 Z',fill:'#fff1d1'},cloud);
+ channelGroups=[];
+ nodes.forEach((row,ri)=>row.forEach(n=>{
+  const g=make('g',{role:'button',tabindex:0,'aria-label':'Rotate channel '+(n.id+1),style:'cursor:pointer'});
+  make('rect',{x:n.x-n.half-6,y:n.y-27,width:2*n.half+12,height:54,fill:'transparent'},g);
+  const line=make('line',{'stroke':'#a56d46','stroke-width':12,'stroke-linecap':'round'},g);
+  const top=make('line',{'stroke':'#e3b47a','stroke-width':7,'stroke-linecap':'round'},g);
+  const arrow=make('text',{x:n.x,y:n.y+27,'text-anchor':'middle',fill:'#ffe2a6','font-size':12},g);
+  g.addEventListener('click',()=>rotate(n));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();rotate(n);}});
+  channelGroups.push({n,line,top,arrow,ri});
+ }));
+ make('path',{d:'M0 362 Q75 344 150 362 T360 362 V400 H0Z',fill:'#344c42'});
+ plantGroups=xs.map((x,j)=>{
+  const g=make('g',{transform:'translate('+x+' '+goalY+')'});
+  const stem=make('path',{d:'M0 11 V-13 M0 2 Q-18 -15 -14 -4 Q-8 2 0 2 M0 -4 Q16 -17 15 -8 Q9 -1 0 -4',stroke:'#78ad83','stroke-width':3,fill:'#78ad83'},g);
+  const flower=make('g',{opacity:0},g);
+  for(let p=0;p<6;p++){const a=p*Math.PI/3;make('ellipse',{cx:Math.cos(a)*9,cy:-18+Math.sin(a)*9,rx:6,ry:6,fill:['#eab0cc','#d4baf5','#f4cf8d'][j]},flower);}
+  make('circle',{cx:0,cy:-18,r:5,fill:'#ffdf83'},flower);
+  make('path',{d:'M-19 9 H19 L13 34 H-13 Z',fill:'#ae7958',stroke:'#e0ac79','stroke-width':1.5},g);
+  make('rect',{x:-20,y:7,width:40,height:7,rx:3,fill:'#d8aa79'},g);
+  make('rect',{x:-21,y:39,width:42,height:5,rx:2.5,fill:'#28253b'},g);
+  const meter=make('rect',{x:-21,y:39,width:0,height:5,rx:2.5,fill:'#85d9db'},g);
+  return {flower,meter,stem};
+ });
+ dropsGroup=make('g',{'pointer-events':'none'});
+ updateChannels();
+}
+function updateChannels(){
+ for(const {n,line,top,arrow} of channelGroups){
+  const rise=n.dir*.38*n.half;
+  for(const l of [line,top]){l.setAttribute('x1',n.x-n.half);l.setAttribute('y1',n.y-rise);l.setAttribute('x2',n.x+n.half);l.setAttribute('y2',n.y+rise);}
+  arrow.textContent=n.dir===-1?'←':n.dir===0?'↓':'→';
+ }
+ for(const n of nodes.flat()){
+  $('channels').children[n.id].textContent='Channel '+(n.id+1)+' '+(n.dir===-1?'←':n.dir===0?'↓':'→');
+ }
+}
+function updatePlants(){
+ let done=0;
+ plants.forEach((v,i)=>{
+  plantGroups[i].meter.setAttribute('width',42*v);
+  plantGroups[i].flower.setAttribute('opacity',Math.max(0,(v-.4)/.6));
+  if(v>=1)done++;
+ });
+ $('progress').textContent=done+' / 3';
+ if(done===3&&!won){won=true;running=false;particles=[];$('status').textContent='All three plants are blooming! Nimbus did it.';$('rain').textContent='Rain complete';$('rain').disabled=true;$('next').hidden=false;}
+}
+function emit(){
+ particles.push({x:180,y:75,vx:0,vy:16,speed:0,on:null,skip:null,r:1.45+Math.random()*.65});
+}
+function splash(x,y,amount=3){
+ for(let j=0;j<amount&&splashes.length<85;j++){
+  splashes.push({x,y,vx:(Math.random()-.5)*55,vy:-12-Math.random()*25,life:.23+Math.random()*.17});
+ }
+}
+function moveDrop(p,dt,quiet=false){
+ if(p.on){
+  const n=p.on;
+  p.speed=Math.min(108,p.speed+175*dt);
+  p.vx=n.dir*p.speed;
+  p.x+=p.vx*dt;
+  const edge=n.x+n.dir*n.half;
+  if((p.x-edge)*n.dir>=0){
+   // Leave the lip with a little horizontal momentum, not a sudden jump.
+   p.x=edge;
+   p.y=surface(n,edge);
+   p.skip=n;p.on=null;p.vx=n.dir*p.speed;p.vy=p.speed*.38;
+   p.spill=true;
+  }else{
+   p.y=surface(n,p.x)+.4*Math.sin(p.x*.42);
+   p.vy=p.speed*.38;
+  }
+  return;
+ }
+ const ox=p.x,oy=p.y;
+ p.vy=Math.min(245,p.vy+360*dt);
+ p.vx*=Math.exp((p.spill?-5.4:-1.6)*dt);
+ const nx=ox+p.vx*dt,ny=oy+p.vy*dt;
+ let hit=null,first=Infinity;
+ for(const n of nodes.flat()){
+  if(n===p.skip)continue;
+  const d0=oy-surface(n,ox),d1=ny-surface(n,nx);
+  if(d0<=0&&d1>=0&&d1>d0){
+   const t=-d0/(d1-d0),hx=ox+(nx-ox)*t;
+   if(Math.abs(hx-n.x)<=n.half&&t<first){hit=n;first=t;}
+  }
+ }
+ if(hit){
+  p.x=ox+(nx-ox)*first;p.y=surface(hit,p.x);
+  p.on=hit;p.spill=false;p.speed=22+Math.min(28,p.vy*.12);p.vx=hit.dir*p.speed;p.vy=p.speed*.38;p.skip=null;
+  if(!quiet&&Math.random()<.12)splash(p.x,p.y,2);
+  return;
+ }
+ p.x=nx;p.y=ny;
+ if(oy<goalY+7&&ny>=goalY+7){
+  const t=(goalY+7-oy)/(ny-oy),hx=ox+(nx-ox)*t;
+  const j=xs.findIndex(x=>Math.abs(hx-x)<=19);
+  if(j>=0){plants[j]=Math.min(1,plants[j]+.0086);p.done=true;if(!quiet&&Math.random()<.28)splash(hx,goalY+5,3);}
+ }
+ if(p.y>410||p.x<-12||p.x>372)p.done=true;
+}
+function tick(time){
+ const dt=Math.max(0,Math.min((time-last)/1000,.05));last=time;
+ if(running&&!won){
+  spawn+=dt;while(spawn>.018){spawn-=.018;emit();}
+  for(const p of particles)for(let j=0;j<4&&!p.done;j++)moveDrop(p,dt/4);
+  particles=particles.filter(p=>!p.done);
+  for(const p of splashes){p.life-=dt;p.vy+=230*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;}
+  splashes=splashes.filter(p=>p.life>0);updatePlants();
+ }
+ dropsGroup.replaceChildren();
+ // Round stream corners using local quadratic curves. Keep the curve on
+ // the water side of the wood; do not interpolate across a diverted stream.
+ const runs=[];let run=[];
+ for(let j=particles.length-1;j>=0;j--){
+  const p=particles[j],prev=run[run.length-1];
+  if(prev&&Math.hypot(p.x-prev.x,p.y-prev.y)>10){runs.push(run);run=[];}
+  if(!run.length&&j===particles.length-1&&Math.hypot(p.x-180,p.y-75)<10)run.push({x:180,y:75});
+  run.push(p);
+ }
+ if(run.length)runs.push(run);
+ const point=p=>p.x.toFixed(2)+' '+p.y.toFixed(2);
+ function smooth(points){
+  if(points.length<2)return '';
+  let d='M'+point(points[0]);
+  for(let j=1;j<points.length-1;j++){
+   const a=points[j-1],p=points[j],b=points[j+1];
+   const l1=Math.hypot(a.x-p.x,a.y-p.y),l2=Math.hypot(b.x-p.x,b.y-p.y);
+   if(l1<.001||l2<.001)continue;
+   const r=Math.min(6,l1*.48,l2*.48);
+   const u={x:p.x+(a.x-p.x)*r/l1,y:p.y+(a.y-p.y)*r/l1};
+   const v={x:p.x+(b.x-p.x)*r/l2,y:p.y+(b.y-p.y)*r/l2};
+   d+=' L'+point(u)+' Q'+point(p)+' '+point(v);
+  }
+  return d+' L'+point(points[points.length-1]);
+ }
+ const water=runs.map(smooth).join(' ');
+ if(water.trim()){
+  const layers=[['#55a8ce',7,.18],['#73c8e2',5.6,.76],['#a9e6f0',3.5,.86],['#e1f9ff',1.1,.52]];
+  for(const [color,width,opacity] of layers)make('path',{d:water,fill:'none',stroke:color,'stroke-width':width,'stroke-linecap':'round','stroke-linejoin':'round',opacity},dropsGroup);
+  // Moving highlights make the continuous ribbon read as water rather than a cable.
+  const shimmer=make('path',{d:water,fill:'none',stroke:'#efffff','stroke-width':1.5,'stroke-linecap':'round','stroke-dasharray':'3 20',opacity:.28,'stroke-dashoffset':-(time*.055)%23},dropsGroup);
+ }
+ for(const p of splashes)make('circle',{cx:p.x,cy:p.y,r:1.1,fill:'#b8eeff',opacity:Math.min(.8,p.life*3)},dropsGroup);
+ requestAnimationFrame(tick);
+}
+$('rain').onclick=()=>{if(won)return;running=!running;$('rain').textContent=running?'Pause rain':'Resume rain';};
+$('restart').onclick=()=>{$('rain').disabled=false;build();};
+$('levels').onchange=()=>{level=$('levels').selectedIndex;$('rain').disabled=false;build();};
+$('next').onclick=()=>{level=(level+1)%layouts.length;$('levels').selectedIndex=level;$('rain').disabled=false;build();};
+build();requestAnimationFrame(tick);
+</script></body></html>
