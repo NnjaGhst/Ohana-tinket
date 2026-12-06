@@ -683,5 +683,54 @@ window.OhanaLabyrinthLevels = [
         "r": 19
       }
     ]
+  },
+  {
+    "id": "moonstone-lab",
+    "name": "Moonstone gate · Test",
+    "start": [
+      65,
+      350
+    ],
+    "goal": [
+      300,
+      65
+    ],
+    "walls": [
+      [
+        173,
+        0,
+        14,
+        175
+      ],
+      [
+        173,
+        245,
+        14,
+        175
+      ]
+    ],
+    "holes": [],
+    "obstacles": [],
+    "switches": [
+      {
+        "id": "moon",
+        "at": [
+          75,
+          75
+        ],
+        "r": 19
+      }
+    ],
+    "gates": [
+      {
+        "id": "moon",
+        "rect": [
+          173,
+          175,
+          14,
+          70
+        ]
+      }
+    ]
   }
 ];
