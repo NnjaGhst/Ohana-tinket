@@ -732,5 +732,45 @@ window.OhanaLabyrinthLevels = [
         ]
       }
     ]
+  },
+  {
+    "id": "rotor-lab",
+    "name": "Rotating Thornbranch · Test",
+    "start": [
+      180,
+      365
+    ],
+    "goal": [
+      180,
+      55
+    ],
+    "walls": [
+      [
+        0,
+        203,
+        90,
+        14
+      ],
+      [
+        270,
+        203,
+        90,
+        14
+      ]
+    ],
+    "holes": [],
+    "obstacles": [],
+    "rotors": [
+      {
+        "at": [
+          180,
+          210
+        ],
+        "length": 56,
+        "r": 5,
+        "omega": 0.45,
+        "angle": 0
+      }
+    ]
   }
 ];

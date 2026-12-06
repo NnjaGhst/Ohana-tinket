@@ -75,6 +75,7 @@ function unrotatePoint([px,py]){return [py,PORTRAIT_H-px];}
 function rotateRect([a,b,w,h]){return [PORTRAIT_H-b-h,a,h,w];}
 const rotateBoard=b=>({
   start:rotatePoint(b.start),goal:rotatePoint(b.goal),
+  rotors:(b.rotors||[]).map(o=>({...o,at:rotatePoint(o.at),angle:o.angle+Math.PI/2})),
   switches:(b.switches||[]).map(s=>({...s,at:rotatePoint(s.at)})),gates:(b.gates||[]).map(g=>({...g,rect:rotateRect(g.rect)})),walls:b.walls.map(rotateRect),holes:b.holes.map(rotatePoint),portals:(b.portals||[]).map(p=>({...p,a:rotatePoint(p.a),b:rotatePoint(p.b)})),obstacles:(b.obstacles||[]).map(o=>{if(o.points)return {...o,points:o.points.map(rotatePoint)};const [x,y]=rotatePoint([o.x,o.y]);return {...o,x,y}})
 });
 const landscapeBoards=portraitBoards.map(rotateBoard);
@@ -128,7 +129,7 @@ function setStatus(message = '') {
   status.dataset.idle = String(!message);
   status.textContent = message || 'Roll the golden star into the glowing blue nest.';
 }
-function reset(){openedGates.clear();gateGlow.clear();portalCooldown=0;portalExitLock=false;portalFlash=0;stardustElapsed=0;[x,y]=boards[i].start;vx=vy=0;state='play';keys.clear();$('next').hidden=true;setStatus();}
+function reset(){rotorTime=0;openedGates.clear();gateGlow.clear();portalCooldown=0;portalExitLock=false;portalFlash=0;stardustElapsed=0;[x,y]=boards[i].start;vx=vy=0;state='play';keys.clear();$('next').hidden=true;setStatus();}
 $('level').onchange=()=>{i=$('level').selectedIndex;reset();if($('levelDialog').open)$('levelDialog').close();};$('restart').onclick=reset;$('next').onclick=()=>{if(i===randomIndex){randomStage();return;}i=(i+1)%levelCatalog.length;$('level').selectedIndex=i;reset()};$('gain').oninput=()=>{$('percent').value=$('gain').value+'%'};
 // Use the calibrated phone plane as a virtual horizontal surface.
 // The columns of the W3C Z-X-Y rotation matrix are the phone's axes.
@@ -313,10 +314,39 @@ function drawMoonstones(b){
  c.restore();
  }
 }
-function step(dt){if(settingsPaused||state!=='play')return;const gain=+$('gain').value/100,ax=keys.size?+keys.has('right')-+keys.has('left'):tilt[0]*gain,ay=keys.size?+keys.has('down')-+keys.has('up'):tilt[1]*gain;vx=clamp((vx+ax*450*dt)*Math.exp(-2.8*dt),-175,175);vy=clamp((vy+ay*450*dt)*Math.exp(-2.8*dt),-175,175);x+=vx*dt;y+=vy*dt;if(x<R||x>W-R){x=clamp(x,R,W-R);vx*=-.25}if(y<R||y>H-R){y=clamp(y,R,H-R);vy*=-.25}
+// Moving barriers use the same branch art as static obstacles.
+let rotorTime=0;
+function rotorSegments(o,time){
+ const [a,b]=o.at,angle=o.angle+o.omega*time;
+ return [angle,angle+Math.PI/2].map(t=>{const dx=Math.cos(t)*o.length,dy=Math.sin(t)*o.length;return [[a-dx,b-dy],[a+dx,b+dy]]});
+}
+function rotorContact(o,seg){
+ const [[a,b],[u,v]]=seg,dx=u-a,dy=v-b,t=clamp(((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy),0,1);
+ const px=a+dx*t,py=b+dy*t,limit=R+o.r;
+ let nx=x-px,ny=y-py,d=Math.hypot(nx,ny);
+ if(d>=limit)return;
+ const surfaceX=-o.omega*(py-o.at[1]),surfaceY=o.omega*(px-o.at[0]);
+ if(d<1e-6){nx=-dy;ny=dx;const norm=Math.hypot(nx,ny);nx/=norm;ny/=norm;if((vx-surfaceX)*nx+(vy-surfaceY)*ny>0){nx=-nx;ny=-ny;}}
+ else{nx/=d;ny/=d;}
+ x=px+nx*(limit+.01);y=py+ny*(limit+.01);
+ const inward=(vx-surfaceX)*nx+(vy-surfaceY)*ny;
+ if(inward<0){const impulse=-1.15*inward;vx+=impulse*nx;vy+=impulse*ny;}
+ const speed=Math.hypot(vx,vy);if(speed>175){vx*=175/speed;vy*=175/speed;}
+}
+function collideRotors(b){
+ for(const o of b.rotors||[]){const segments=rotorSegments(o,rotorTime);for(let j=0;j<3;j++)for(const seg of segments)rotorContact(o,seg);}
+}
+function drawRotors(b){
+ for(const o of b.rotors||[]){
+ const segments=rotorSegments(o,rotorTime);
+ drawObstacles(segments.map(points=>({type:'thorn',points,r:o.r})));
+ placeSymbol(...o.at);dot(0,0,10,'#684329');dot(0,0,8,'#d5ac6d');dot(0,0,5.5,'#5e3e82');star(0,0,4,'#ffe5a0');c.restore();
+ }
+}
+function step(dt){if(settingsPaused||state!=='play')return;rotorTime+=dt;const gain=+$('gain').value/100,ax=keys.size?+keys.has('right')-+keys.has('left'):tilt[0]*gain,ay=keys.size?+keys.has('down')-+keys.has('up'):tilt[1]*gain;vx=clamp((vx+ax*450*dt)*Math.exp(-2.8*dt),-175,175);vy=clamp((vy+ay*450*dt)*Math.exp(-2.8*dt),-175,175);x+=vx*dt;y+=vy*dt;if(x<R||x>W-R){x=clamp(x,R,W-R);vx*=-.25}if(y<R||y>H-R){y=clamp(y,R,H-R);vy*=-.25}
 collideObstacles((boards[i].obstacles||[]).filter(o=>o.type==='thorn-corner'));
 for(const [a,b,w,h] of solidWalls(boards[i])){const dx=x-clamp(x,a,a+w),dy=y-clamp(y,b,b+h),d=Math.hypot(dx,dy);if(d<R&&d>0){const ux=dx/d,uy=dy/d;x+=ux*(R-d);y+=uy*(R-d);const dot=vx*ux+vy*uy;if(dot<0){vx-=1.2*dot*ux;vy-=1.2*dot*uy}}}
-collideObstacles((boards[i].obstacles||[]).filter(o=>o.type!=='thorn-corner'));x=clamp(x,R,W-R);y=clamp(y,R,H-R);
+collideObstacles((boards[i].obstacles||[]).filter(o=>o.type!=='thorn-corner'));collideRotors(boards[i]);x=clamp(x,R,W-R);y=clamp(y,R,H-R);
 updatePortals(dt);updateMoonstones(dt);
 for(const [a,b] of boards[i].holes){if(Math.hypot(x-a,y-b)<12){state='fallen';vx=vy=0;keys.clear();setStatus('Tap Restart to try again.');return;}}
 if(Math.hypot(x-boards[i].goal[0],y-boards[i].goal[1])<16){state='won';vx=vy=0;keys.clear();setStatus('Stardust delivered!');$('next').hidden=false;}}
@@ -405,6 +435,7 @@ function drawBoard() {
   drawObstacles(board.obstacles);
   drawPortals(board.portals);
   drawMoonstones(board);
+  drawRotors(board);
   for (const [a, b] of board.holes) {
     placeSymbol(a, b);
     dot(0, 0, 17, '#916b58');

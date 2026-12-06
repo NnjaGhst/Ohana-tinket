@@ -3,12 +3,12 @@ window.OhanaMaze = (()=>{
  const sy=624/420, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  function obstacleGeometry(o){return o.points?{...o,points:o.points.map(([x,y])=>[x,y*sy])}:{...o,y:o.y*sy}}
  function obstacleDistance(o,x,y){if(!o.points)return Math.hypot(x-o.x,y-o.y);let d=Infinity;for(let j=1;j<o.points.length;j++){const [a,b]=o.points[j-1],[c,e]=o.points[j],dx=c-a,dy=e-b,t=clamp(((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy||1),0,1);d=Math.min(d,Math.hypot(x-a-t*dx,y-b-t*dy))}return d}
- function geometry(s){return {switches:(s.switches||[]).map(p=>({...p,at:[p.at[0],p.at[1]*sy]})),gates:(s.gates||[]).map(g=>{const [a,b,w,h]=g.rect;return {...g,rect:w<h?[a+3,b*sy,8,h*sy]:[a,(b+7)*sy-4,w,8]}}),portals:(s.portals||[]).map(p=>({...p,a:[p.a[0],p.a[1]*sy],b:[p.b[0],p.b[1]*sy]})),obstacles:(s.obstacles||[]).map(obstacleGeometry),start:[s.start[0],s.start[1]*sy],goal:[s.goal[0],s.goal[1]*sy],holes:s.holes.map(([x,y])=>[x,y*sy]),walls:s.walls.map(([a,b,w,h])=>w<h?[a+3,b*sy,8,h*sy]:[a,(b+7)*sy-4,w,8])}}
+ function geometry(s){return {rotors:(s.rotors||[]).map(o=>({...o,at:[o.at[0],o.at[1]*sy]})),switches:(s.switches||[]).map(p=>({...p,at:[p.at[0],p.at[1]*sy]})),gates:(s.gates||[]).map(g=>{const [a,b,w,h]=g.rect;return {...g,rect:w<h?[a+3,b*sy,8,h*sy]:[a,(b+7)*sy-4,w,8]}}),portals:(s.portals||[]).map(p=>({...p,a:[p.a[0],p.a[1]*sy],b:[p.b[0],p.b[1]*sy]})),obstacles:(s.obstacles||[]).map(obstacleGeometry),start:[s.start[0],s.start[1]*sy],goal:[s.goal[0],s.goal[1]*sy],holes:s.holes.map(([x,y])=>[x,y*sy]),walls:s.walls.map(([a,b,w,h])=>w<h?[a+3,b*sy,8,h*sy]:[a,(b+7)*sy-4,w,8])}}
  function route(b){
  const switches=b.switches||[],gates=b.gates||[];
  const bits=new Map([...new Set(switches.map(s=>s.id))].map((id,i)=>[id,1<<i]));
  const hit=(x,y,[a,c,w,h])=>Math.hypot(x-clamp(x,a,a+w),y-clamp(y,c,c+h))<9;
- const blocked=(x,y,mask)=>x<9||x>351||y<9||y>615||b.walls.some(w=>hit(x,y,w))||gates.some(g=>!(mask&(bits.get(g.id)||0))&&hit(x,y,g.rect))||(b.obstacles||[]).some(o=>obstacleDistance(o,x,y)<o.r+9)||b.holes.some(([a,c])=>Math.hypot(x-a,y-c)<12);
+ const blocked=(x,y,mask)=>x<9||x>351||y<9||y>615||b.walls.some(w=>hit(x,y,w))||gates.some(g=>!(mask&(bits.get(g.id)||0))&&hit(x,y,g.rect))||(b.rotors||[]).some(o=>Math.hypot(x-o.at[0],y-o.at[1])<o.length+o.r+9)||(b.obstacles||[]).some(o=>obstacleDistance(o,x,y)<o.r+9)||b.holes.some(([a,c])=>Math.hypot(x-a,y-c)<12);
  const activate=(x,y,mask)=>{for(const s of switches)if(Math.hypot(x-s.at[0],y-s.at[1])<s.r)mask|=bits.get(s.id);return mask};
  const initial=[...b.start,activate(...b.start,0)],q=[initial],seen=new Set([initial.join(',')]);if(blocked(...initial))return false;
  const add=(x,y,mask)=>{const n=[x,y,activate(x,y,mask)],k=n.join(',');if(!seen.has(k)){seen.add(k);q.push(n)}};
