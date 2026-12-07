@@ -1,0 +1,1 @@
+Upload Ninja's five supplied effects as bounce.mp3, star.mp3, checkpoint.mp3, jump.mp3, stardust.mp3.
