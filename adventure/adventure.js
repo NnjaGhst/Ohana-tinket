@@ -64,12 +64,12 @@ function advanceFlight(dt){const f=flight;f.t=Math.min(1,f.t+dt/.85);const t=f.t
 // Each ferry pauses at both docks and travels smoothly between them.
 function ferryPose(f,time){const phase=((time%8)+8)%8;let t=phase<1.5?0:phase<4?(phase-1.5)/2.5:phase<5.5?1:1-(phase-5.5)/2.5;t=t*t*(3-2*t);return {x:f.south[0]+(f.north[0]-f.south[0])*t,y:f.south[1]+(f.north[1]-f.south[1])*t,dock:phase<1.5?'south':phase>=4&&phase<5.5?'north':null}}
 function updateFerries(dt){
- window.adventurePlatform?.(!!ride);ferryClock+=dt;
- if(ride){const pose=ferryPose(ride.f,ferryClock);x=pose.x;y=pose.y;vx=vy=0;
+ ferryClock+=dt;
+ if(ride){const pose=ferryPose(ride.f,ferryClock);window.adventurePlatform?.(!pose.dock);x=pose.x;y=pose.y;vx=vy=0;
  if(pose.dock&&pose.dock!==ride.from){const dest=ride.f[pose.dock];x=dest[0]+(pose.dock==='north'?42:-42);y=dest[1];ferryLock=ride.f;ride=null;window.adventurePlatform?.(false);say('Safely across!');}
  follow();return true;}
  if(ferryLock&&dist(x,y,ferryLock.south)>72&&dist(x,y,ferryLock.north)>72)ferryLock=null;
- for(const f of world.ferries||[]){const pose=ferryPose(f,ferryClock);if(f!==ferryLock&&pose.dock&&Math.hypot(x-pose.x,y-pose.y)<24){ride={f,from:pose.dock};window.adventurePlatform?.(true);x=pose.x;y=pose.y;vx=vy=0;say('All aboard!');follow();return true;}}
+ for(const f of world.ferries||[]){const pose=ferryPose(f,ferryClock);if(f!==ferryLock&&pose.dock&&Math.hypot(x-pose.x,y-pose.y)<24){ride={f,from:pose.dock};window.adventurePlatform?.(false);x=pose.x;y=pose.y;vx=vy=0;say('All aboard!');follow();return true;}}
  return false;
 }
 function drawFerries(){for(const f of world.ferries||[]){
