@@ -1,0 +1,41 @@
+{
+  "file": "Bisquit_Fur_Sculpt_Player.glb",
+  "root": "Bisquit",
+  "up": "+Y",
+  "forward": "+Z",
+  "groundAnchor": [
+    0,
+    0,
+    0
+  ],
+  "recommendedCharacterPitchFromHorizontal": 65,
+  "triangleCount": 44500,
+  "meshPrimitives": 52,
+  "embeddedTextureCount": 2,
+  "clips": {
+    "Idle": {
+      "durationSeconds": 2,
+      "loop": true
+    },
+    "Walk": {
+      "durationSeconds": 0.8333333333333334,
+      "loop": true
+    },
+    "Jump": {
+      "durationSeconds": 0.5833333333333334,
+      "loop": false
+    },
+    "Land": {
+      "durationSeconds": 0.5,
+      "loop": false
+    },
+    "Fall": {
+      "durationSeconds": 0.8333333333333334,
+      "loop": false
+    },
+    "Celebrate": {
+      "durationSeconds": 1.25,
+      "loop": false
+    }
+  }
+}
