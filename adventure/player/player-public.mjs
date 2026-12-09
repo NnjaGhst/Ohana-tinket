@@ -12,7 +12,7 @@ const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const easing=t=>t*t*(3-2*t);
 const random=(a,b)=>a+(b-a)*Math.random();
-const buildUrl=f=>new URL('./rendered/'+f+'?v=67-public-1',import.meta.url);
+const buildUrl=f=>new URL('./rendered-tail-v73/'+f,import.meta.url);
 const bounds = (clip, name) => name==='JumpInPlace' || name==='Bounce' ? clip.frames-1 : clip.frames;
 
 try {
@@ -163,6 +163,40 @@ try {
     }
   }
   const nudge=i=>.17*Math.sin(i*9.3);
+  function tailCurve(root,yaw,pixels,weight){
+    const fx=Math.sin(yaw),fy=Math.cos(yaw), rightX=fy,rightY=-fx;
+    const length=pixels*(.65+.08*weight);
+    return Array.from({length:7},(_,i)=>{
+      const t=i/6, wave=.081*Math.sin(clock*(2.5+weight*.65)-t*4.2);
+      const curl=(.52*Math.sin(Math.PI*t*.83)+wave)*t*pixels;
+      return [root[0]-fx*length*t+rightX*curl,
+              root[1]+(-fy*length*t+rightY*curl)*.906-pixels*.045*Math.sin(Math.PI*t)];
+    });
+  }
+  // Wisps and star points form the entire tail; nothing opaque sits underneath.
+  function tailCloud(cx,cy,tail,pixels,weight){
+    const n=19;
+    for(let i=0;i<n;i++){
+      const t=(i+.5)/n,k=linePoint(t,tail);
+      const round=Math.sin(Math.PI*t)**.62;
+      const d=pixels*(.085+.43*round), fade=(1-t*.54)*(.45+.55*round);
+      particle(cx+k[0],cy+k[1],.27*fade,d,false,true);
+      if(i%2===0)particle(cx+k[0]+Math.sin(i*2.7+clock)*d*.21,cy+k[1]+Math.cos(i*1.8-clock)*d*.18,.12*fade,d*.84,false,false);
+    }
+    for(let i=0;i<76;i++){
+      const t=(((i*.61803398875)+clock*(.055+.018*weight))%1);
+      const p=linePoint(t,tail),q=linePoint(Math.min(1,t+.02),tail);
+      const dx=q[0]-p[0],dy=q[1]-p[1],m=Math.hypot(dx,dy)||1;
+      const width=pixels*(.02+.155*Math.sin(Math.PI*t)**.62);
+      const theta=i*2.39996323+clock*(.65+(i%5)*.11);
+      const side=Math.sin(theta)*(0.35+0.65*((i*.2718)%1))*width;
+      const along=Math.cos(theta)*width*.36;
+      const star=i%11===1,cool=i%4!==1;
+      const a=(1-t*.72)*(.50+.45*Math.sin(i*8.33+clock*3.1)**2);
+      const size=pixels*(star?(.115+(i%3)*.022):(.023+(i%4)*.011));
+      particle(cx+p[0]+(-dy*side+dx*along)/m,cy+p[1]+(dx*side+dy*along)/m,a,size,star,cool&&!star,theta*.23);
+    }
+  }
   window.biscuitPlayerEvent=(event)=>{
     switch(event){
       case 'jumpAccepted':special='JumpInPlace';play(special);break;
@@ -193,6 +227,7 @@ try {
     if(prev){const old=tailPose(prev);tail=tail.map(([x,y],i)=>[lerp(old[i][0],x,f),lerp(old[i][1],y,f)]);}
     tail=tail.map(([x,y])=>[x*ratio,y*ratio+cy-h*.5]);
     const weight=active==='Idle'?0:active==='Walk'?.42:active==='Run'?.75:1;
+    tail=tailCurve(tail[0],v.yaw,pixels,weight);
     let dx=0,dy=0;
     if(Number.isFinite(worldX)&&Number.isFinite(worldY)){
       if(lastPosition){dx=worldX-lastPosition[0];dy=worldY-lastPosition[1];}
@@ -218,6 +253,7 @@ try {
       particle(cx+p.x,h*.5+p.y,a*.84,pixels*p.size*(1-.32*frac),p.star,p.cool,p.phase+p.age);
     }
     // Paint both halves behind Biscuit so his opaque sprite masks the tail galaxy.
+    tailCloud(cx,h*.5,tail,pixels,weight);
     orbit(cx,h*.5,tail,pixels,weight,false);
     orbit(cx,h*.5,tail,pixels,weight,true);
     blend.clearRect(0,0,cell,cell);blend.globalCompositeOperation='lighter';
