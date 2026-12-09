@@ -1,0 +1,46 @@
+name: Adventure preview QA
+on:
+  push:
+    branches:
+      - 'preview/adventure-v75-expanded-stage2'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium webkit
+      - run: |
+          python3 -m http.server 8765 > /tmp/adventure-http.log 2>&1 &
+          node --input-type=module <<'JS'
+          import { chromium, webkit } from 'playwright';
+          for (const engine of [chromium,webkit]) {
+            const browser=await engine.launch({headless:true});
+            try {
+              for (const viewport of [{width:390,height:844},{width:844,height:390}]) {
+                const page=await browser.newPage({viewport,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+                const errors=[];
+                page.on('pageerror',e=>errors.push(String(e)));
+                await page.goto('http://127.0.0.1:8765/adventure/?stage=2',{waitUntil:'load'});
+                await page.waitForFunction(()=>document.querySelector('#board')?.width>0 && window.ISLAND_STAGES_V56?.[1]?.expanded);
+                await page.waitForTimeout(1500);
+                if(await page.locator('#course').inputValue()!=='islands2')throw Error('Wrong stage selected');
+                await page.locator('#settings').click();
+                await page.locator('#musicVolume').waitFor({state:'visible'});
+                await page.locator('#sfxVolume').waitFor({state:'visible'});
+                await page.locator('#done').click();
+                await page.waitForTimeout(500);
+                if(errors.length)throw Error(errors.join('\n'));
+                console.log(engine.name(),viewport,'PASS');
+                await page.close();
+              }
+            } finally {await browser.close();}
+          }
+          JS
