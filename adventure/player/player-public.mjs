@@ -71,7 +71,7 @@ try {
   canvas.width=1;canvas.height=1;
   scratch.width=scratch.height=cell;
   host.appendChild(canvas);
-  const steer = bisquitSteering({deadZone:5,fullSpeed:165,turnHalfLife:.15,maxTurnRate:7});
+  const steer = bisquitSteering({deadZone:5,fullSpeed:165,turnHalfLife:.045,maxTurnRate:22});
   let active='Idle',age=0,from=null,fromAge=0,fade=1,special=null,bounceCooldown=0,clock=0;
   let prevW=0,prevH=0,prevDpr=0,lastPosition=null,priorAnchor=null,zoomOld=1;
   let dustCredit=0,starCredit=0;
