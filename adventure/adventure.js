@@ -63,18 +63,64 @@ const progressKey='adventure.progress.v1';
 const islandsList=window.ISLAND_STAGES_V56;
 const islandCourse=i=>i===0?'islands':'islands'+(i+1);
 const validCourse=k=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(courses,k);
-const progress={course:null,checkpoints:Object.create(null),finished:null};
+const progress={course:null,checkpoints:Object.create(null),finished:null,updated:0};
+const backupName='ohanaStardustSaveV1';
+function cleanSnapshot(v){
+ return v&&typeof v==='object'&&Number.isInteger(v.checkpoint)&&Array.isArray(v.stars)
+  ? {checkpoint:v.checkpoint,stars:v.stars.slice(0,128),rescued:v.rescued===true,crystalLit:v.crystalLit===true} : null;
+}
+function readProgressBackup(){
+ try{
+  const c=document.cookie.split('; ').find(x=>x.startsWith(backupName+'='));
+  return c?JSON.parse(decodeURIComponent(c.slice(backupName.length+1))):null;
+ }catch{return null;}
+}
 try{
  const p=JSON.parse(localStorage.getItem(progressKey)||'null');
  if(p&&typeof p==='object'){
   progress.course=validCourse(p.course)?p.course:null;
+  progress.updated=Number.isSafeInteger(p.updated)&&p.updated>=0?p.updated:0;
   if(p.checkpoints&&typeof p.checkpoints==='object')for(const [k,v] of Object.entries(p.checkpoints)){
-   if(validCourse(k)&&v&&typeof v==='object'&&Number.isInteger(v.checkpoint)&&Array.isArray(v.stars))progress.checkpoints[k]=v;
+   const clean=cleanSnapshot(v);
+   if(validCourse(k)&&clean)progress.checkpoints[k]=clean;
   }
   if(p.finished===islandCourse(islandsList.length-1))progress.finished=p.finished;
  }
 }catch{}
-function writeProgress(){try{localStorage.setItem(progressKey,JSON.stringify(progress))}catch{}}
+const progressBackup=readProgressBackup();
+if(progressBackup&&validCourse(progressBackup.course)&&Number.isSafeInteger(progressBackup.updated)
+   &&(!progress.course||progressBackup.updated>progress.updated)){
+ progress.course=progressBackup.course;progress.updated=progressBackup.updated;
+ const snap=cleanSnapshot(progressBackup.active);
+ if(snap)progress.checkpoints[progress.course]=snap;else delete progress.checkpoints[progress.course];
+ progress.finished=progressBackup.finished===islandCourse(islandsList.length-1)?progressBackup.finished:null;
+}
+function writeProgress(){
+ progress.updated=Math.max(Date.now(),progress.updated+1);
+ let written=false;
+ try{localStorage.setItem(progressKey,JSON.stringify(progress));written=true;}catch{}
+ // A small first-party backup can survive when one storage mechanism fails.
+ // Scope it to the game, and never store identifiers or send saves to an account.
+ try{
+  if(validCourse(progress.course)){
+   const path=new URL('.',location.href).pathname;
+   const val=encodeURIComponent(JSON.stringify({course:progress.course,updated:progress.updated,active:progress.checkpoints[progress.course]||null,finished:progress.finished}));
+   if(val.length<3000){
+    document.cookie=backupName+'='+val+'; Path='+path+'; Max-Age=31536000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');
+    if(readProgressBackup()?.updated===progress.updated)written=true;
+   }
+  }
+ }catch{}
+ return written;
+}
+function requestedIsland(){
+ try{
+  const v=new URL(location.href).searchParams.get('stage');
+  if(!v||!/^\d{1,2}$/.test(v))return null;
+  const i=Number(v)-1;
+  return i>=0&&i<islandsList.length?islandCourse(i):null;
+ }catch{return null;}
+}
 function saveCheckpointProgress(){
  if(!checkpoint||!activeCheckpoint)return;
  const at=(world.checkpoints||[world.checkpoint]).indexOf(activeCheckpoint);
@@ -287,4 +333,10 @@ let tileSourceV59=null,tileV59=null;function islandFloorV59(){const im=islandArt
 let cameraRoomV59=-2,cameraWorldV59=null;// V61: fixed player root, scrolling world. Room fit still determines zoom.
 function roomCameraV59(dt){if(!canvas.width||!canvas.height)return;const aspect=canvas.width/canvas.height;if(world.newIsland){const rr=world.rooms[visibleRoom]||[];if(rr.length){const left=Math.min(...rr.map(r=>r[0])),right=Math.max(...rr.map(r=>r[0]+r[2])),top=Math.min(...rr.map(r=>r[1])),bottom=Math.max(...rr.map(r=>r[1]+r[3]));const targetW=Math.max(right-left+64,(bottom-top+64)*aspect,150);const fresh=cameraWorldV59!==world||cameraRoomV59===-2;const k=fresh?1:1-Math.exp(-dt*9);cameraWorldV59=world;cameraRoomV59=visibleRoom;VW+=(targetW-VW)*k;}}VH=VW/aspect;cx=x-VW/2;cy=y-VH/2;}
 function draw(){const d=canvas.width/VW;c.setTransform(d,0,0,d,-cx*d,-cy*d);c.fillStyle='#302741';c.fillRect(cx,cy,VW,VH);if(!world.newIsland&&ready('floor'))for(let a=Math.floor(cx/320)*320;a<cx+VW;a+=320)for(let b=Math.floor(cy/320)*320;b<cy+VH;b+=320)c.drawImage(imgs.floor,a,b,320,320);if(world===woodlands){sceneryGround();sceneryDecor();drawWoodlandV32()}if(world===caverns)drawCaverns();if(world===islands)drawIslands();if(world.newIsland){if(world.floorCells){const sea=islandArt['cloudsea-crossing/cloudsea-tile.webp'];if(sea?.complete&&sea.naturalWidth){c.fillStyle=c.createPattern(sea,'repeat');c.fillRect(cx,cy,VW,VH);}c.save();c.beginPath();for(const [a,b,w,h] of world.floorCells)c.rect(a,b,w,h);c.clip();islandFloorV59();c.restore();}else islandFloorV59();drawNewIsland();}for(const [a,b,w,h] of (world.floorCells?[]:(world.gaps||[]))){const g=c.createLinearGradient(a,b,a+w,b);const water=world!==islands&&(world.ferries||[]).some(f=>f.south[0]<a&&f.north[0]>a+w);g.addColorStop(0,world===islands?'#273257':water?'#273b59':'#171326');g.addColorStop(.5,world===islands?'#101b38':water?'#405a80':'#080717');g.addColorStop(1,world===islands?'#273257':water?'#273b59':'#171326');c.fillStyle=g;c.fillRect(a,b,w,h);c.strokeStyle='#bb956d';c.lineWidth=3;for(const xx of [a,a+w]){c.beginPath();c.moveTo(xx,b);c.lineTo(xx,b+h);c.stroke()}if(world===woodlands)sceneryGap(a,b,w,h,water);if(world===caverns){caveGap(a,b,w,h,water);if(water)caveWaterV34(a,b,w,h)}if(world===islands)islandGap(a,b,w,h)}drawFerries();drawSecrets();for(const p of world.pads||[]){c.save();c.translate(...p.at);c.rotate(Math.atan2(p.land[1]-p.at[1],p.land[0]-p.at[0])+Math.PI/2);const drawn=art('launch',0,0,66);if(!drawn){glow(0,0,34,'#e6b9ff99');star(0,0,20,'#edcbff')}c.restore();c.fillStyle='#ffe1ae';c.textAlign='center';c.font='11px system-ui';void 0}if(world!==islands)for(const [a,b,w,h] of world.walls){if(world===caverns&&crystalLit&&a===world.gate[0])continue;wallShadowV35(a,b,w,h)}for(const [a,b,w,h] of world.walls){if(world===caverns){caveWall(a,b,w,h);continue}if(world===woodlands){woodlandWall(a,b,w,h);continue}if((world===islands||world.newIsland)&&islandWall(a,b,w,h))continue;c.fillStyle='#b4895b';c.fillRect(a,b,w,h);if(ready('wall')){if(h>w){c.save();c.translate(a+w,b);c.rotate(Math.PI/2);c.drawImage(imgs.wall,0,0,h,w);c.restore()}else c.drawImage(imgs.wall,a,b,w,h)}}for(const p of world.holes){if(world===caverns){caveHole(p,world.holes.indexOf(p));continue}if(world===woodlands){woodlandHole(p);continue}if(world===islands||world.newIsland){islandHoleV35(p,world.holes.indexOf(p));continue}dot(...p,18,'#976c5c');dot(...p,14,'#140f22');dot(p[0],p[1]+3,10,'#0d0a16')}for(let i=0;i<world.stars.length;i++){if(found.has(i))continue;const [a,b]=world.stars[i],p=1+.1*Math.sin(elapsed*2+i);if(!art('collectible',a,b,36*p)){glow(a,b,24,'#efc77180');star(a,b,12*p,'#ffda80');star(a,b,7*p,'#fff4c6')}}for(const point of (world.checkpoints||[world.checkpoint])){const [qx,qy]=point,lit=activeCheckpoint===point;if(!art(lit?'checkpointOn':'checkpointOff',qx,qy,62)){glow(qx,qy,38,lit?'#85f0ca77':'#ad9bfa66');dot(qx,qy,22,'#ac8753');dot(qx,qy,19,lit?'#356e66':'#554477');star(qx,qy,13,lit?'#b6ffe3':'#e6caff')}}c.textAlign='center';c.font='12px system-ui';c.fillStyle='#f7e5c4';void 0;const [gx,gy]=world.goal;glow(gx,gy,40,'#94caff77');if(!art('goal',gx,gy,66)){if(ready('basket'))c.drawImage(imgs.basket,gx-23,gy-23,46,46);else{dot(gx,gy,20,'#6d99d9');star(gx,gy,10,'#fff1c4')}}if(world.sprout&&!rescued){const [sx,sy]=world.sprout;groundShadow(sx+7,sy+14,25,13,.62);glow(sx,sy,39,'#e8c4ff80');if(!art('sprout',sx,sy,58))star(sx,sy,18,'#c6b0f0');c.fillStyle='#ffe3b5';c.font='12px system-ui';c.textAlign='center';void 0}if(world===islands||world.newIsland)drawBloomParticles();drawEffects();const height=flight?42*Math.sin(Math.PI*flight.t):0,ballY=y-height,ballSize=22*(1+height/95);groundShadow(x+5,y+6,19+height*.16,11+height*.085,Math.max(.19,.67-height*.009));if(!window.biscuitPlayerReady){c.save();if(passage)c.globalAlpha=Math.abs(1-2*passage.t);glow(x,ballY,31,'#ffdd8ab0');if(ready('ball'))c.drawImage(imgs.ball,x-ballSize/2,ballY-ballSize/2,ballSize,ballSize);else dot(x,ballY,ballSize/2,'#ffdb83');c.restore();}if(world.sprout&&rescued){const bx=x-18,by=ballY-24+3*Math.sin(elapsed*4);glow(bx,by,20,'#e8c4ff66');if(!art('sprout',bx,by,32))star(bx,by,9,'#c6b0f0')}if(world.newIsland){drawRoomShadowV58(d);const fade=Math.max(0,1-(elapsed-roomChanged)/.24);if(fade>0){c.save();c.globalAlpha=fade*.6;c.fillStyle='#19162e';c.fillRect(cx,cy,VW,VH);c.restore()}}if(world.newIsland&&!won&&!window.biscuitPlayerReady){const ballY=y-(flight?42*Math.sin(Math.PI*flight.t):0);glow(x,ballY,24,'#ffdd8a88');if(ready('ball'))c.drawImage(imgs.ball,x-11,ballY-11,22,22);else dot(x,ballY,11,'#ffdb83')}if(won){c.fillStyle='#22172edd';c.fillRect(cx,cy,VW,VH);c.fillStyle='#ffe2a0';c.font='24px Georgia';c.textAlign='center';c.fillText(world.sprout?'Sprout safely home!':'Adventure complete!',cx+VW/2,cy+VH/2)}}
-let last=performance.now();function frame(t){const dt=Math.min(.045,(t-last)/1000);last=t;if(!paused){elapsed+=dt;msgTime=Math.max(0,msgTime-dt);if(!msgTime)$('message').textContent='';for(let i=0;i<3;i++)step(dt/3);updateBlooms(dt)}if(playerFallTimer>0&&!paused){playerFallTimer-=dt;if(playerFallTimer<=0)window.biscuitPlayerEvent?.('respawned')}roomCameraV59(dt);draw();window.biscuitPlayerFrame?.({vx:paused||won?0:vx,vy:paused||won?0:vy,dt,zoom:canvas.clientWidth/VW,worldX:x,worldY:y,air:flight?42*Math.sin(Math.PI*flight.t):0,visible:true});requestAnimationFrame(frame)}loadCourseProgress(progress.course||$('course').value);controls();if(typeof ResizeObserver!=='undefined')new ResizeObserver(layout).observe($('view'));requestAnimationFrame(frame);
+let last=performance.now();function frame(t){const dt=Math.min(.045,(t-last)/1000);last=t;if(!paused){elapsed+=dt;msgTime=Math.max(0,msgTime-dt);if(!msgTime)$('message').textContent='';for(let i=0;i<3;i++)step(dt/3);updateBlooms(dt)}if(playerFallTimer>0&&!paused){playerFallTimer-=dt;if(playerFallTimer<=0)window.biscuitPlayerEvent?.('respawned')}roomCameraV59(dt);draw();window.biscuitPlayerFrame?.({vx:paused||won?0:vx,vy:paused||won?0:vy,dt,zoom:canvas.clientWidth/VW,worldX:x,worldY:y,air:flight?42*Math.sin(Math.PI*flight.t):0,visible:true});requestAnimationFrame(frame)}const requested=requestedIsland();
+loadCourseProgress(requested||progress.course||$('course').value);
+if(requested){
+ progress.course=requested;
+ if(writeProgress())try{const u=new URL(location.href);u.searchParams.delete('stage');history.replaceState(null,'',u.href);}catch{}
+}
+controls();if(typeof ResizeObserver!=='undefined')new ResizeObserver(layout).observe($('view'));requestAnimationFrame(frame);
