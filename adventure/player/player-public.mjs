@@ -7,7 +7,7 @@ const ctx = canvas.getContext('2d');
 const scratch = document.createElement('canvas');
 const blend = scratch.getContext('2d');
 const PI2 = 2*Math.PI;
-const rates = {Idle:[15,3],Walk:[29,7],Run:[48,12],JumpInPlace:[67,18],Bounce:[76,20]};
+const rates = {Idle:[19,3],Walk:[39,7],Run:[63,12],JumpInPlace:[81,18],Bounce:[91,20]};
 const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const easing=t=>t*t*(3-2*t);
@@ -102,9 +102,11 @@ try {
   function emit(tail,pixels,weight,star){
     if(wake.length>=150)wake.shift();
     const tip=tail.at(-1), root=tail[0], dx=tip[0]-root[0],dy=tip[1]-root[1], range=Math.hypot(dx,dy)||1;
-    const side=random(-1,1)*(.08+.06*weight), along=random(.13,.33);
+    // Keep an attached origin, then let particles fan sideways as they age.
+    const side=random(-1,1)*(.36+.24*weight), along=random(.15,.43);
     const u=random(0,1),base=priorAnchor||tip;
-    wake.push({x:lerp(base[0],tip[0],u)+random(-2,2),y:lerp(base[1],tip[1],u)+random(-2,2),
+    const spread=pixels*(.022+.018*weight);
+    wake.push({x:lerp(base[0],tip[0],u)+random(-spread,spread),y:lerp(base[1],tip[1],u)+random(-spread,spread),
       vx:pixels*(dx/range*along-dy/range*side),vy:pixels*(dy/range*along+dx/range*side)-pixels*.05,
       size:star?random(.09,.17):random(.036,.103),age:0,life:random(.88,1.65),star,cool:!star&&Math.random()>.43,phase:random(0,PI2)});
   }
@@ -183,14 +185,15 @@ try {
       const frac=p.age/p.life, a=(1-frac)**1.43 * Math.min(1,(p.age+.023)*13) * (.79+.21*Math.sin(p.phase+p.age*13));
       particle(cx+p.x,h*.5+p.y,a*.84,pixels*p.size*(1-.32*frac),p.star,p.cool,p.phase+p.age);
     }
+    // Paint both halves behind Biscuit so his opaque sprite masks the tail galaxy.
     orbit(cx,h*.5,tail,pixels,weight,false);
+    orbit(cx,h*.5,tail,pixels,weight,true);
     blend.clearRect(0,0,cell,cell);blend.globalCompositeOperation='lighter';
     if(prev)cellPose(prev,1-f);
     cellPose(state,f);
     blend.globalAlpha=1;
     ctx.globalAlpha=1;
     ctx.drawImage(scratch,cx-anchor[0]*ratio,cy-anchor[1]*ratio,cell*ratio,cell*ratio);
-    orbit(cx,h*.5,tail,pixels,weight,true);
     ctx.globalAlpha=1;
   };
   window.biscuitPlayerReady=true;
