@@ -26,7 +26,8 @@ try {
     const result={im,ready:false};
     const loaded=new Promise((resolve,reject)=>{
       im.onload=()=>{
-        result.ready=im.naturalWidth===columns*cell && im.naturalHeight===clips[name].frames*cell;
+        const sx=im.naturalWidth/(columns*cell), sy=im.naturalHeight/(clips[name].frames*cell);
+        result.ready=sx>0 && sy>0 && Math.abs(sx-sy)<.015;
         if(result.ready)resolve();else reject(new Error('Invalid atlas '+name));
       };
       im.onerror=()=>reject(new Error('Missing atlas '+name));
@@ -34,9 +35,39 @@ try {
     im.src=buildUrl(name+'-'+n+'.webp').href;
     return Object.assign(result,{loaded});
   }
-  for(const name of Object.keys(clips))images[name]=[0,1].map(n=>fetchSheet(name,n));
-  for(const name of Object.keys(images))if(name!=='Idle')for(const s of images[name])s.loaded.catch(e=>console.warn(e));
-  await Promise.all(images.Idle.map(s=>s.loaded));
+  for(const name of Object.keys(clips))images[name]=[null,null];
+  function ensureSheet(name,half){
+    const previous=images[name][half];
+    if(previous&&(!previous.retryAt||performance.now()<previous.retryAt))return previous;
+    const row=images[name][half]=fetchSheet(name,half);
+    row.loaded.catch(()=>{ row.retryAt=performance.now()+4000; });
+    return row;
+  }
+  // Start with just one sheet; Safari needn't decode every animation at launch.
+  await ensureSheet('Idle',0).loaded.catch(()=>ensureSheet('Idle',1).loaded);
+  let cachedMotion=[];
+  function prepareState(name,yaw,t){
+    const s=sheetState(name,yaw,t);
+    for(const dir of new Set([s.d,s.n])){
+      const half=Math.floor(dir/columns);
+      ensureSheet(name,half);
+      if(name!=='Idle'){
+        const tag=name+':'+half;
+        cachedMotion=cachedMotion.filter(x=>x[2]!==tag);
+        cachedMotion.push([name,half,tag]);
+      }
+    }
+    while(cachedMotion.length>4){
+      const [old,half]=cachedMotion.shift();
+      images[old][half]=null;
+    }
+    const a=images[name][Math.floor(s.d/columns)]?.ready;
+    const b=images[name][Math.floor(s.n/columns)]?.ready;
+    if(!a&&!b)return null;
+    if(!a)s.turn=1;
+    if(!b)s.turn=0;
+    return s;
+  }
   canvas.width=1;canvas.height=1;
   scratch.width=scratch.height=cell;
   host.appendChild(canvas);
@@ -66,9 +97,10 @@ try {
     if(alpha<.005)return;
     const half=Math.floor(dir/columns);
     const img=images[state.name][half];
-    if(!img.ready)return;
+    if(!img?.ready)return;
     blend.globalAlpha=alpha;
-    blend.drawImage(img.im,(dir%columns)*cell,state.frame*cell,cell,cell,0,0,cell,cell);
+    const sw=img.im.naturalWidth/columns,sh=img.im.naturalHeight/clips[state.name].frames;
+    blend.drawImage(img.im,(dir%columns)*sw,state.frame*sh,sw,sh,0,0,cell,cell);
   }
   function cellPose(state,alpha){
     drawCell(state,state.d,alpha*(1-state.turn)); drawCell(state,state.n,alpha*state.turn);
@@ -150,10 +182,10 @@ try {
     if(special==='Bounce'&&age>=clips.Bounce.seconds)special=null;
     if(!special)play(speed<5?'Idle':speed>115?'Run':'Walk');
     age+=dt;fromAge+=dt;fade=Math.min(1,fade+dt/.10);clock+=dt;
-    const loaded=name=>images[name].every(s=>s.ready);
-    const name=loaded(active)?active:'Idle';
-    const state=sheetState(name,v.yaw,age);
-    const prev=from&&fade<1&&loaded(from)?sheetState(from,v.yaw,fromAge):null;
+    const primary=prepareState(active,v.yaw,age);
+    const state=primary||prepareState('Idle',v.yaw,age)||sheetState('Idle',images.Idle[0]?.ready?0:Math.PI,age);
+    const name=state.name;
+    const prev=from&&fade<1?prepareState(from,v.yaw,fromAge):null;
     const f=prev?easing(fade):1;
     const pixels=clamp(44*zoom,32,96),ratio=pixels/unitPixels;
     const cx=w*.5,cy=h*.5-(special==='JumpInPlace'&&name==='JumpInPlace'?0:air*zoom);
