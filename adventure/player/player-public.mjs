@@ -76,8 +76,9 @@ try {
   let prevW=0,prevH=0,prevDpr=0,lastPosition=null,priorAnchor=null,zoomOld=1;
   let dustCredit=0,starCredit=0;
   const wake=[];
+  const ribbon=window.createBiscuitTailRibbon();
   function reset(){
-    wake.length=0;lastPosition=null;priorAnchor=null;dustCredit=starCredit=0;
+    wake.length=0;lastPosition=null;priorAnchor=null;dustCredit=starCredit=0;ribbon.reset();
   }
   function play(name){
     if(name===active)return;
@@ -135,7 +136,7 @@ try {
     if(wake.length>=150)wake.shift();
     const tip=tail.at(-1), root=tail[0], dx=tip[0]-root[0],dy=tip[1]-root[1], range=Math.hypot(dx,dy)||1;
     // Keep an attached origin, then let particles fan sideways as they age.
-    const side=random(-1,1)*(.36+.24*weight), along=random(.15,.43);
+    const side=random(-1,1)*(.12+.48*weight), along=random(.15,.43);
     const u=random(0,1),base=priorAnchor||tip;
     const spread=pixels*(.022+.018*weight);
     wake.push({x:lerp(base[0],tip[0],u)+random(-spread,spread),y:lerp(base[1],tip[1],u)+random(-spread,spread),
@@ -163,16 +164,6 @@ try {
     }
   }
   const nudge=i=>.17*Math.sin(i*9.3);
-  function tailCurve(root,yaw,pixels,weight){
-    const fx=Math.sin(yaw),fy=Math.cos(yaw), rightX=fy,rightY=-fx;
-    const length=pixels*(.65+.08*weight);
-    return Array.from({length:7},(_,i)=>{
-      const t=i/6, wave=.081*Math.sin(clock*(2.5+weight*.65)-t*4.2);
-      const curl=(.52*Math.sin(Math.PI*t*.83)+wave)*t*pixels;
-      return [root[0]-fx*length*t+rightX*curl,
-              root[1]+(-fy*length*t+rightY*curl)*.906-pixels*.045*Math.sin(Math.PI*t)];
-    });
-  }
   // Wisps and star points form the entire tail; nothing opaque sits underneath.
   function tailCloud(cx,cy,tail,pixels,weight){
     const n=19;
@@ -207,6 +198,7 @@ try {
     }
   };
   window.biscuitPlayerFrame=({vx=0,vy=0,dt=0,zoom=1,air=0,visible=true,worldX,worldY})=>{
+    dt=Math.max(0,dt||0);
     const w=host.clientWidth,h=host.clientHeight;
     if(!w||!h)return;
     const dpr=Math.min(2,window.devicePixelRatio||1);
@@ -225,9 +217,10 @@ try {
     const cx=w*.5,cy=h*.5-(special==='JumpInPlace'&&name==='JumpInPlace'?0:air*zoom);
     let tail=tailPose(state);
     if(prev){const old=tailPose(prev);tail=tail.map(([x,y],i)=>[lerp(old[i][0],x,f),lerp(old[i][1],y,f)]);}
-    tail=tail.map(([x,y])=>[x*ratio,y*ratio+cy-h*.5]);
-    const weight=active==='Idle'?0:active==='Walk'?.42:active==='Run'?.75:1;
-    tail=tailCurve(tail[0],v.yaw,pixels,weight);
+    const root=tail[0].map((v)=>v*ratio);
+    const ribbonPose=ribbon.tick(v.yaw,speed,dt,pixels,root);
+    const weight=active==='Idle'?ribbonPose.motion:active==='Walk'?.42:active==='Run'?.75:1;
+    tail=ribbonPose.points.map(([x,y])=>[x,y+cy-h*.5]);
     let dx=0,dy=0;
     if(Number.isFinite(worldX)&&Number.isFinite(worldY)){
       if(lastPosition){dx=worldX-lastPosition[0];dy=worldY-lastPosition[1];}
