@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="92" height="120" viewBox="0 0 92 120">
+ <defs>
+  <linearGradient id="wood" x2="1" y2=".75" gradientUnits="objectBoundingBox"><stop stop-color="#f8c477"/><stop offset=".31" stop-color="#b97029"/><stop offset=".68" stop-color="#8f4e1b"/><stop offset="1" stop-color="#633316"/></linearGradient>
+  <linearGradient id="brass" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#ffebae"/><stop offset=".28" stop-color="#ffc858"/><stop offset=".6" stop-color="#a95a18"/><stop offset=".88" stop-color="#db9a40"/><stop offset="1" stop-color="#ffd077"/></linearGradient>
+  <radialGradient id="well" cx=".40" cy=".27" r=".72"><stop stop-color="#55426c"/><stop offset=".64" stop-color="#312445"/><stop offset="1" stop-color="#20152e"/></radialGradient>
+  <linearGradient id="paw" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff5c3"/><stop offset=".53" stop-color="#ffe294"/><stop offset="1" stop-color="#e8a747"/></linearGradient>
+ </defs>
+ <!-- Shaped ends follow the board rim instead of hiding it with a floating button. -->
+ <path d="M37 0h19v10c0 11 5 15 13 20 12 7 19 17 19 30s-7 23-19 30c-8 5-13 9-13 20v10H37v-10c0-11-6-15-14-20C11 83 4 73 4 60s7-23 19-30c8-5 14-9 14-20z" fill="#613418" fill-opacity=".72"/>
+ <path d="M39 2h13v9c0 13 6 16 15 22 11 7 17 17 17 27s-6 20-17 27c-9 6-15 9-15 22v9H39v-9c0-13-6-16-15-22C13 80 7 70 7 60s6-20 17-27c9-6 15-9 15-22z" fill="url(#wood)"/>
+ <path d="M40 11c0 12-6 17-15 23M51 11c0 12 6 17 15 23M40 108c0-12-6-17-15-23M51 108c0-12 6-17 15-23" fill="none" stroke="#fdc275" stroke-opacity=".64" stroke-width="2.1" stroke-linecap="round"/>
+ <path d="M75 61a29 30 0 1 1-58 0 29 30 0 1 1 58 0z" fill="#542d21" stroke="#3b241b" stroke-width="2.5"/>
+ <circle cx="46" cy="59" r="28" fill="url(#brass)"/>
+ <circle cx="46" cy="59" r="24.8" fill="url(#well)" stroke="#6b3d2c" stroke-width="1.5"/>
+ <path d="M26 51a21.5 21.5 0 0 1 39-2M32 75a21 21 0 0 0 30 0" fill="none" stroke="#e6af6b" stroke-opacity=".37" stroke-width="1.0" stroke-linecap="round"/>
+ <g fill="#1e1528" transform="translate(0 1.6)">
+  <ellipse cx="33" cy="57.5" rx="4.3" ry="5.6" transform="rotate(-27 33 57.5)"/><ellipse cx="41" cy="50.7" rx="4.4" ry="6.1" transform="rotate(-8 41 50.7)"/><ellipse cx="51" cy="50.7" rx="4.4" ry="6.1" transform="rotate(8 51 50.7)"/><ellipse cx="59" cy="57.5" rx="4.3" ry="5.6" transform="rotate(27 59 57.5)"/><path d="M37 66c4-5.8 6.1-9 9-9s5.2 3.2 9 9c6 8.7.6 11.6-5.3 9.5a11 11 0 0 0-7.4 0C36.4 77.6 31 74.7 37 66z"/>
+ </g>
+ <g fill="url(#paw)">
+  <ellipse cx="33" cy="57.5" rx="4.3" ry="5.6" transform="rotate(-27 33 57.5)"/><ellipse cx="41" cy="50.7" rx="4.4" ry="6.1" transform="rotate(-8 41 50.7)"/><ellipse cx="51" cy="50.7" rx="4.4" ry="6.1" transform="rotate(8 51 50.7)"/><ellipse cx="59" cy="57.5" rx="4.3" ry="5.6" transform="rotate(27 59 57.5)"/><path d="M37 66c4-5.8 6.1-9 9-9s5.2 3.2 9 9c6 8.7.6 11.6-5.3 9.5a11 11 0 0 0-7.4 0C36.4 77.6 31 74.7 37 66z"/>
+ </g>
+</svg>
