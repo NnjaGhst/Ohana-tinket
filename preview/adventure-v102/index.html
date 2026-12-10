@@ -1,0 +1,209 @@
+<!doctype html><html lang="en"><head><base href="../../adventure/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#20152e"><title>Biscuit's Stardust Adventure</title><style>
+@font-face{font-family:Kavoon;src:url('../assets/labyrinth/Kavoon-Regular.ttf')}*{box-sizing:border-box}html{color-scheme:dark;background:#1c1734}body{margin:0;overflow:hidden;overscroll-behavior:none;font:14px system-ui;color:#ffe8c5}main{width:min(100%,560px);height:100dvh;margin:auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:#241a3e url('../assets/labyrinth/background.webp') center/100% 100%;display:grid;grid-template-rows:18% minmax(0,1fr) 21%;position:relative}header{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 40px}h1{font:400 clamp(23px,min(9.7vw,5.8vh),48px)/1.05 Kavoon,Georgia,serif;text-align:center;color:#ffd46c;-webkit-text-stroke:.045em #271735;paint-order:stroke fill;text-shadow:0 2px 5px #271735;margin:0}h1 span{display:block}.meta{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:6px;font-size:clamp(10px,2.9vw,13px);text-shadow:0 1px 4px #170c28;color:#ffe3ae}.lantern{position:absolute;width:8%;height:43%;right:10%;bottom:0;object-fit:contain;pointer-events:none}.stage{position:relative;min-height:0;width:85%;height:100%;margin:auto}.frame-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}#view{position:absolute;inset:3.5% 5.2% 3.55%;overflow:hidden;border-radius:5%;background:#281c40}canvas{display:block;width:100%;height:100%;touch-action:none}#message{position:absolute;top:8px;left:50%;transform:translateX(-50%);max-width:95%;background:#241b36e8;padding:5px 9px;border-radius:9px;text-align:center;font-size:12px;pointer-events:none}#message:empty{display:none}.controls{position:relative;min-height:0;--control-size:clamp(44px,13vw,63px)}.mascot{position:absolute;left:2%;bottom:3%;width:34%;height:110%;object-fit:contain;object-position:bottom left;pointer-events:none;z-index:3}.quick{position:absolute;left:37%;right:4%;top:35%;display:flex;justify-content:space-around;align-items:center;gap:4px}.art-button{background:none;border:0;padding:0;width:var(--control-size,44px);height:var(--control-size,44px);display:grid;place-items:center;touch-action:manipulation;border-radius:50%}.art-button img{width:100%;height:100%;object-fit:contain;pointer-events:none}.art-button:active{filter:brightness(1.2)}#settings{position:absolute;right:3%;top:2%;width:38px;height:44px}#status{position:absolute;left:35%;right:4%;top:0;margin:0;font-size:clamp(10px,2.8vw,13px);text-align:center;line-height:1.15;text-shadow:0 1px 4px #170c28}#pad{position:absolute;bottom:1%;right:6%;display:grid;grid-template-columns:repeat(3,36px);grid-template-rows:repeat(2,30px);gap:3px}#pad[hidden]{display:none}#pad button{padding:0;font-size:17px;min-height:0;touch-action:none}#pad button:first-child{grid-column:2}#pad button:nth-child(2){grid-column:1;grid-row:2}#pad button:nth-child(3){grid-column:2;grid-row:2}#pad button:nth-child(4){grid-column:3;grid-row:2}main:has(#pad:not([hidden])) .quick{top:23%;--control-size:44px}.controls:has(#pad:not([hidden])) .mascot{height:95%}button,select,a{font:inherit;color:inherit}button:not(.art-button),select{min-height:44px;padding:8px 12px;border:1px solid #c29264;border-radius:13px;background:linear-gradient(#653b64,#382342)}button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #ffe19f;outline-offset:3px}dialog{width:min(380px,calc(100% - 28px));max-height:calc(100% - 28px);overflow:auto;color:#ffe8c5;background:linear-gradient(145deg,#503252,#261b38);border:1px solid #c89a69;border-radius:20px;padding:18px}dialog::backdrop{background:#170e27cc}dialog h2{font:25px Georgia;margin:0 0 12px}dialog label{display:block;margin:12px 0}dialog select,dialog input[type=range]{width:100%}dialog a{display:inline-block;margin:12px 0;color:#f5d69e}input{accent-color:#dfbb85}.dialogrow{display:flex;justify-content:space-between;align-items:center;gap:8px}#courseDialog button{width:100%;margin-top:12px}
+@media(orientation:landscape){main{width:100%;max-width:none;background:#241a3e url('../assets/labyrinth/background-landscape.png') center/cover;grid-template-rows:17% minmax(0,1fr) 7%;padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}header{padding-inline:70px}h1{font-size:clamp(18px,5vh,32px)}h1 span{display:inline}.meta{margin-top:2px;font-size:11px}.lantern{display:none}.stage{width:min(68%,calc(100vh * 1.65));height:100%;max-width:920px}#view{inset:11.6% 5% 9% 4.7%;border-radius:4%}.controls{position:absolute;inset:0;pointer-events:none;--control-size:clamp(44px,11vh,58px)}.mascot{width:16%;height:38%;bottom:4%;left:max(0px,env(safe-area-inset-left))}.quick{pointer-events:auto;left:auto;right:max(10px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);flex-direction:column;gap:5px}#status{left:19%;right:19%;top:auto;bottom:1%;font-size:11px}#pad{pointer-events:auto;right:auto;left:max(4px,env(safe-area-inset-left));bottom:4%}main:has(#pad:not([hidden])) .quick{top:50%}.controls:has(#pad:not([hidden])) .mascot{display:none}#settings{right:max(10px,env(safe-area-inset-right))}}
+/* V37: fit two title lines inside the safe header, even at narrow widths. */
+header{min-height:0;padding:0 12px;justify-content:center;gap:3px}
+h1{width:100%;font-size:clamp(16px,min(7.7vw,4.6dvh),40px);line-height:1.06;letter-spacing:-.035em}
+h1 span{display:block;white-space:nowrap}
+.meta{margin-top:2px;font-size:clamp(9px,2.55vw,12px);gap:5px;line-height:1.1}
+#settings{width:clamp(28px,7.5vw,38px);height:38px;top:0;right:3%;z-index:4}
+.lantern{width:7%;right:7%;height:35%;bottom:0}
+@media(orientation:landscape){header{padding-inline:60px;gap:0}h1{font-size:clamp(14px,min(3.6vw,4.6dvh),30px)}h1 span{display:inline;white-space:nowrap}h1 span+span::before{content:" "} .meta{font-size:10px;margin-top:2px}}
+/* V38 */
+.meta{flex-direction:column;gap:3px;margin-top:3px}.stage-plaque{display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid #d4aa69;border-radius:5px 12px;background:linear-gradient(160deg,#64445f,#35243f);box-shadow:inset 0 0 0 2px #3a284b,0 2px 4px #180f32;padding:4px 12px;color:#ffe4ab;font:600 clamp(10px,2.9vw,14px)/1.1 Georgia,serif}.stage-plaque:before,.stage-plaque:after{content:'✦';font-size:9px;color:#e9b96c}.stage-plaque small{font:10px system-ui;color:#d6b887;white-space:nowrap}#score{font-size:clamp(9px,2.6vw,12px);font-weight:600}#status[hidden]{display:none}.lantern-mount{position:absolute;right:-5%;top:2.2%;width:10%;height:16%;z-index:4;pointer-events:none}.lantern-mount i{position:absolute;top:0;left:0;width:60%;height:9%;border:2px solid #d7a85d;border-left:0;border-bottom:0;border-radius:0 8px 0 0;box-shadow:0 1px 2px #39243b}.lantern-mount .lantern{display:block;position:absolute;top:5%;left:18%;width:80%;height:72%;object-fit:contain;object-position:top;filter:drop-shadow(0 0 5px #ffba5c55)}.quick{top:45%}
+@media(orientation:landscape){.meta{flex-direction:row;gap:8px}.stage-plaque{padding:2px 8px}.lantern-mount{top:8%;right:-4%;width:8%;height:30%}.quick{top:50%}.stage-plaque small{font-size:9px}}
+/* V39: lantern suspended directly from the right plaque star. */
+#score{display:none}.stage-plaque:after{content:none}.stage-plaque{position:relative;z-index:5}.plaque-star{position:relative;display:inline-flex;align-items:center;justify-content:center;font-size:9px;color:#e9b96c;line-height:1;flex:none}.plaque-star .lantern-mount{position:absolute;top:calc(50% + 3px);left:50%;right:auto;transform:translateX(-50%);width:clamp(20px,7vw,35px);height:clamp(38px,11vw,57px);z-index:5}.plaque-star .lantern{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center top}.stage-plaque{margin-bottom:8px}header{z-index:5}
+@media(orientation:landscape){.plaque-star .lantern-mount{width:20px;height:34px}.stage-plaque{margin-bottom:0}}
+/* V42: portrait board height matches the Classic frame reference. */
+@media(orientation:portrait){main{grid-template-rows:18% minmax(0,1fr) 15.5%}.mascot{height:138%;width:34%;bottom:3%}.quick{top:38%}.controls:has(#pad:not([hidden])) .mascot{height:108%}main:has(#pad:not([hidden])) .quick{top:5%}.controls:has(#pad:not([hidden])){--control-size:40px}}
+dialog input[type=range]{display:block;touch-action:pan-y;min-height:36px;margin:4px 0}dialog{overscroll-behavior:contain}
+/* V44: measure actual visual viewport, reserve a real footer for the plaque. */
+@media(orientation:landscape){
+ main{position:fixed;left:var(--vv-left,0px);top:var(--vv-top,0px);width:var(--vv-width,100vw);height:var(--vv-height,100dvh);max-width:none;margin:0;padding:0;background-size:cover;background-repeat:no-repeat;background-position:center;display:grid;grid-template-rows:var(--title-height,44px) minmax(0,1fr) var(--footer-height,38px);grid-template-columns:minmax(0,1fr);overflow:hidden}
+ header{position:static;display:contents}
+ h1{grid-row:1;grid-column:1;align-self:center;justify-self:center;width:auto;max-width:76%;font-size:clamp(14px,4.7vh,30px);margin:0;line-height:1.05;z-index:5}
+ #settings{position:absolute;top:max(2px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:6;pointer-events:auto}
+ .stage{grid-row:2;grid-column:1;position:relative;inset:auto;transform:none;width:var(--land-frame-width,60vw);height:var(--land-frame-height,60vh);aspect-ratio:auto;max-width:none;align-self:center;justify-self:center;margin:0}
+ #view{inset:5.8% 2.8%;border-radius:6% / 10%}
+ .meta{grid-row:3;grid-column:1;position:static;transform:none;align-self:start;justify-self:center;margin:0;white-space:nowrap;z-index:5}
+ .stage-plaque{margin:0;padding:3px 10px;font-size:clamp(10px,2.9vh,14px)}
+ .plaque-star .lantern-mount{display:none}
+ .controls{position:absolute;inset:0;pointer-events:none}
+ .mascot{width:min(17%,var(--land-side,17vw));height:38%;bottom:max(4px,env(safe-area-inset-bottom));left:max(5px,env(safe-area-inset-left))}
+ .quick{right:max(12px,env(safe-area-inset-right));top:50%}
+}
+@media(orientation:landscape){h1{font-size:clamp(12px,4.2dvh,26px)}.meta{align-self:center}.stage-plaque{padding:2px 9px;font-size:clamp(10px,2.7dvh,13px)}.mascot{width:min(17%,var(--land-side,17vw));height:35%}.quick{right:max(8px,env(safe-area-inset-right));--control-size:clamp(36px,10vh,52px)}}
+#biscuitSprite{touch-action:auto;object-fit:contain;object-position:bottom left;background:transparent}
+/* V49: enlarge the sprite cell without cropping the victory jump or shifting its seat. */
+@media(orientation:portrait){#biscuitSprite{width:45%;height:190%;left:-3%;bottom:-1%;max-width:none}.controls:has(#pad:not([hidden])) #biscuitSprite{height:150%;width:40%}}
+@media(orientation:landscape){#biscuitSprite{width:min(23%,calc(var(--land-side,17vw) + 3vw));height:49%;left:max(-8px,calc(env(safe-area-inset-left) - 8px));bottom:0}}
+/* V50: scale rendered sprite itself around its seat, not its containing box. */
+#biscuitSprite{transform:scale(1.35);transform-origin:60.546875% 86.328125%}
+@media(orientation:portrait){#biscuitSprite{width:34%;height:auto;aspect-ratio:1;left:2%;bottom:-3%}}
+@media(orientation:landscape){#biscuitSprite{width:min(17%,var(--land-side,17vw));height:auto;aspect-ratio:1;left:max(5px,env(safe-area-inset-left));bottom:0}}
+/* V52: larger sprite, with paws lower in the scene. */
+@media(orientation:portrait){#biscuitSprite{width:34%;height:auto;aspect-ratio:1;transform:scale(1.95);left:6%;bottom:-8%;transform-origin:60.546875% 86.328125%}.controls:has(#pad:not([hidden])) #biscuitSprite{width:34%;height:auto;transform:scale(1.65)}}
+@media(orientation:landscape){#biscuitSprite{transform:scale(1.7);left:max(12px,env(safe-area-inset-left));bottom:-2%}.controls:has(#pad:not([hidden])) #biscuitSprite{display:none}}
+/* V53: position the shared sprite seat independently of the transparent cell padding. */
+@media(orientation:portrait){#biscuitSprite{bottom:-8%;left:8%;transform:translateY(2.5dvh) scale(1.68);transform-origin:60.546875% 86.328125%}.controls:has(#pad:not([hidden])) #biscuitSprite{transform:translateY(5dvh) scale(1.65)}}
+#nextIsland{position:absolute;top:60%;left:50%;transform:translateX(-50%);z-index:4}#nextIsland[hidden]{display:none}
+/* V57: isolate each touch target and avoid the native iOS picker. */
+#course[hidden]{display:none!important}
+#courseChoices{display:grid;gap:6px;max-height:45dvh;overflow:auto;overscroll-behavior:contain}
+#courseChoices button{margin:0;min-height:44px;text-align:left;touch-action:manipulation}
+#courseChoices button[aria-pressed=true]{border:2px solid #ffe2a0;background:#795477}
+.quick{z-index:10;pointer-events:none}
+.quick>.art-button{pointer-events:auto;flex:none;position:relative;touch-action:manipulation}
+.quick>.art-button img{pointer-events:none}
+@media(orientation:landscape){.quick,main:has(#pad:not([hidden])) .quick{left:auto;right:max(12px,env(safe-area-inset-right));top:50%;bottom:auto;width:var(--control-size);height:auto;transform:translateY(-50%);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px}.quick>.art-button{width:var(--control-size);height:var(--control-size);min-height:0}.controls{z-index:6}.meta{pointer-events:none}#courseDialog{max-height:90dvh}#courseChoices{grid-template-columns:repeat(2,minmax(0,1fr));max-height:55dvh}}
+/* V58: use viewport-relative fixed origin without applying visual viewport offset twice. */
+@media(orientation:landscape){main{left:0;top:0;grid-template-rows:minmax(0,1fr) var(--land-frame-height) minmax(0,1fr)}h1{align-self:center;line-height:1.05}#settings{top:calc((var(--vv-height) - var(--land-frame-height))/4);transform:translateY(-50%);width:36px;height:36px}.meta{align-self:center}.quick{transform:none;top:calc(50% - (3 * var(--control-size) + 16px)/2)}main:has(#pad:not([hidden])) .quick{transform:none;top:calc(50% - (3 * var(--control-size) + 16px)/2)}}
+#player3d{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}#player3d canvas{display:block;width:100%;height:100%;pointer-events:none}#message,#nextIsland{z-index:3}
+#dialog{max-height:min(calc(100dvh - 24px),calc(100% - 24px));overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}#dialog .dialogrow{position:sticky;top:-18px;z-index:2;background:#46304b;padding:8px 0}#dialog label{margin:8px 0}#dialog input[type=range]{min-height:28px}#dialog .audio-settings{border-top:1px solid #c89a6970;padding-top:8px}#dialog #audioUnlock{width:100%;margin:4px 0} .crystal-star-counter{position:absolute;z-index:3;pointer-events:none;left:52.23%;top:97.35%;transform:translate(-50%,-50%);white-space:nowrap;color:#ffe8a6;font:700 11px/1 Georgia,serif;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #3d190c,0 0 4px #ff8e4266}.crystal-star-count{display:inline-flex;align-items:baseline;gap:1px}.crystal-slash{color:#e8bc78;font-weight:400}.crystal-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}@media(orientation:landscape){.crystal-star-counter{left:51.31%;top:93.065%}}#biscuitMinimap {
+  position:absolute;
+  aspect-ratio:288/180;
+  pointer-events:none;
+  z-index:6;
+}
+#biscuitMinimap::before, #biscuitMinimap::after {
+  content:"";
+  position:absolute;
+}
+#biscuitMinimap::before {
+  inset:2.5% 2.2%;
+  border-radius:6% / 9%;
+  background:linear-gradient(160deg,#2c244b,#17142d);
+}
+#biscuitMinimap::after {
+  inset:0;
+  background:url('../preview/adventure-v82/art/minimap.png') center/contain no-repeat;
+}
+#biscuitMapPosition {position:absolute;inset:0;z-index:1;will-change:transform}
+#biscuitMapMarker {
+  position:absolute;
+  top:0;
+  left:0;
+  width:12.5%;
+  height:20%;
+  object-fit:contain;
+  transform:translate(-50%,-50%);
+}
+@media (orientation:portrait) {
+  main {--settings-size:clamp(28px,7.5vw,38px);--portrait-control-rail:max(51px,calc(35px + env(safe-area-inset-right)))}
+  .quick,main:has(#pad:not([hidden])) .quick {
+    --control-size:40px;
+    left:auto;
+    right:calc(3% + (var(--settings-size) - var(--control-size))/2);
+    top:calc(env(safe-area-inset-top) + 40px);
+    flex-direction:column;
+    gap:2px;
+  }
+  .quick>.art-button img {width:75%;height:75%}
+  #biscuitMinimap {
+    width:min(42%,162px,20dvh);
+    right:max(8%,env(safe-area-inset-right));
+    bottom:calc(env(safe-area-inset-bottom) + 1.5dvh);
+  }
+  #pad {left:6%;right:auto}
+  .controls:has(#pad:not([hidden])) #biscuitSprite {visibility:hidden}
+}
+@media (orientation:portrait) and (max-height:779px) {
+  .stage {width:min(85%,calc(100% - var(--portrait-control-rail) - 12px));margin-right:var(--portrait-control-rail);margin-left:auto}
+}
+@media (orientation:landscape) {
+  main {
+    --settings-inset:max(12px,env(safe-area-inset-right));
+    --settings-center-y:calc((var(--vv-height) - var(--land-frame-height))/4);
+    --map-edge-inset:5px;
+    --map-board-gap:5px;
+    --map-width:calc(var(--land-side,17vw) - var(--map-board-gap) - var(--map-edge-inset));
+  }
+  #settings {
+    right:var(--settings-inset);
+    top:var(--settings-center-y);
+  }
+  #biscuitMinimap {
+    width:var(--map-width);
+    right:var(--map-edge-inset);
+    bottom:calc(max(7dvh,env(safe-area-inset-bottom)) + 3dvh);
+  }
+  .quick,main:has(#pad:not([hidden])) .quick {
+    --control-size:clamp(26px,9.5dvh,46px);
+    gap:clamp(3px,1.4dvh,7px);
+    right:calc(var(--settings-inset) + (36px - var(--control-size))/2);
+    top:calc(var(--settings-center-y) + 22px);
+    bottom:auto;
+    transform:none;
+  }
+}
+#player3d.composited-player{opacity:0}
+#jumpButton {
+  --jump-size:clamp(55px,15vmin,67.5px);
+  position:absolute;
+  left:95%;
+  top:95%;
+  transform:translate(-50%,-50%);
+  z-index:5;
+  width:var(--jump-size);
+  height:var(--jump-size);
+}
+@media (orientation:landscape) {
+  #jumpButton {
+    left:min(95%,calc(100% - var(--jump-size)/2 + 3px));
+    top:91.5%;
+  }
+}
+
+/* V101: a built-in jump socket at the board rail's original right star. */
+.board-frame{position:absolute;inset:0;pointer-events:none;z-index:2}
+#jumpButton{
+  --jump-size:48px;
+  left:96.85%;top:47.42%;
+  width:var(--jump-size);height:54px;
+  pointer-events:auto;touch-action:none;
+}
+#jumpButton img{width:37px;height:49px;object-fit:contain}
+.tool-rail{
+  position:absolute;z-index:11;
+  display:flex;align-items:center;
+  --control-size:44px;
+}
+.tool-rail .art-button{flex:none}
+.tool-rail #settings{position:static;inset:auto;transform:none;width:var(--control-size);height:var(--control-size)}
+.tool-rail .art-button img{width:74%;height:74%}
+@media (orientation:portrait){
+  .tool-rail{
+    flex-direction:column;right:max(1.05%,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 10px);
+    --control-size:36px;gap:0;
+  }
+  .tool-rail .art-button,.tool-rail #settings{width:44px;height:36px}
+  .tool-rail .art-button img{width:28px;height:28px}
+}
+@media (orientation:landscape){
+  .tool-rail{
+    flex-direction:row;left:calc(env(safe-area-inset-left) + 8px);top:max(var(--settings-center-y),calc(env(safe-area-inset-top) + 22px));
+    transform:translateY(-50%);gap:3px;
+  }
+  .tool-rail .art-button,.tool-rail #settings{width:clamp(35px,10.2dvh,44px);height:clamp(35px,10.2dvh,44px)}
+  #jumpButton{left:96.96%;top:49.33%;--jump-size:52px;height:60px}
+  #jumpButton img{width:clamp(36px,11.3dvh,56px);height:clamp(46px,14.7dvh,72px);max-width:100%;max-height:100%}
+}
+@media (orientation:landscape) and (max-width:700px){
+  h1{justify-self:start;margin-left:calc(185px + env(safe-area-inset-left));max-width:calc(100% - 192px - env(safe-area-inset-left) - env(safe-area-inset-right))}
+}
+/* Full-size thumb target. The shaped rail is drawn around the recessed paw. */
+.board-frame #jumpButton{
+  --jump-size:clamp(55px,15vmin,67.5px);
+  width:var(--jump-size);height:var(--jump-size);
+  overflow:visible;display:grid;place-items:center;
+  outline-offset:3px;
+}
+.board-frame #jumpButton img{
+  position:absolute;left:50%;top:50%;
+  width:calc(var(--jump-size) * 1.20);height:auto;max-width:none;max-height:none;
+  transform:translate(-50%,-50%);pointer-events:none;
+}
+.board-frame #jumpButton:active img{filter:brightness(.88)}
+.board-frame #jumpButton:focus-visible{outline:2px solid #ffdc8a;border-radius:50%}
+</style><link rel="preload" as="image" href="./sprites/Bisquit_HD_Idle_Sheet.webp"><link rel="preload" as="image" href="./sprites/Bisquit_HD_Victory_Jump_Sheet.webp"><link rel="preload" as="image" href="./sprites/Bisquit_HD_Ball_Fall_Sheet.webp"></head><body><main><header><h1><span>Biscuit’s Stardust</span><span>Adventure</span></h1><div class="meta"><div class="stage-plaque"><span id="region"></span><small id="stageNumber"></small><span class="plaque-star" aria-hidden="true">✦<div class="lantern-mount" aria-hidden="true"><img class="lantern" src="../assets/labyrinth/lantern.webp" alt=""></div></span></div><strong id="score">✦ 0 / 16</strong></div></header><nav class="tool-rail" aria-label="Game controls"><button id="settings" class="art-button" aria-label="Settings"><img src="../assets/labyrinth/settings.webp" alt=""></button><button id="restart" class="art-button" aria-label="Restart"><img src="../assets/labyrinth/restart.webp" alt=""></button><button id="courseOpen" class="art-button" aria-label="Choose adventure"><img src="../assets/labyrinth/levels.webp" alt=""></button><button id="cal" class="art-button" aria-label="Enable tilt"><img src="../assets/labyrinth/cal.webp" alt=""></button></nav><div class="stage"><div id="view"><canvas id="board" aria-label="Scrolling adventure maze"></canvas><div id="player3d" aria-hidden="true"></div><div id="message" role="status"></div><button id="nextIsland" hidden>Next stage</button></div><div class="board-frame"><picture><source media="(orientation:landscape)" srcset="../preview/adventure-v76/Stardust_Adventure_Landscape_Crystal_Frame_V7.png"><img class="frame-art" src="../preview/adventure-v76/Stardust_Adventure_Portrait_Crystal_Frame_V9.png" alt=""></picture><button id="jumpButton" class="art-button" aria-label="Jump"><img src="../preview/adventure-v102/jump-inlay.svg" alt="" width="92" height="120"></button></div><div id="frameStarCounter" class="crystal-star-counter" role="status" aria-atomic="true"><span id="counterGlow" class="crystal-star-count" aria-hidden="true"><span id="starCollected">–</span><span class="crystal-slash">/</span><span id="starTotal">–</span></span><span id="starCountAnnouncement" class="crystal-sr"></span></div></div><div class="controls"><canvas class="mascot" id="biscuitSprite" width="448" height="448" aria-label="Biscuit"></canvas><p id="status" hidden></p><div id="pad" hidden><button data-dir="up" aria-label="Up">↑</button><button data-dir="left" aria-label="Left">←</button><button data-dir="down" aria-label="Down">↓</button><button data-dir="right" aria-label="Right">→</button></div></div><div id="biscuitMinimap" role="img" aria-label="Biscuit’s position in the stage"><div id="biscuitMapPosition"><img id="biscuitMapMarker" src="../preview/adventure-v82/art/biscuit.webp" alt=""></div></div></main><dialog id="courseDialog"><h2>Choose adventure</h2><select id="course" hidden aria-hidden="true" tabindex="-1"><option value="islands">Stardust Islands · Stage 1</option><option value="islands2">Stardust Islands · Stage 2</option><option value="islands3">Stardust Islands · Stage 3</option><option value="islands4">Stardust Islands · Stage 4</option><option value="islands5">Stardust Islands · Stage 5</option><option value="islands6">Stardust Islands · Stage 6</option><option value="islands7">Stardust Islands · Stage 7</option><option value="islands8">Stardust Islands · Stage 8</option><option value="islands9">Stardust Islands · Stage 9</option><option value="islands10">Stardust Islands · Stage 10</option><option value="islands11">Stardust Islands · Stage 11</option><option value="islands12">Stardust Islands · Stage 12</option><option value="islands13">Stardust Islands · Stage 13</option><option value="islands14">Stardust Islands · Stage 14</option><option value="islands15">Stardust Islands · Stage 15</option><option value="caverns">Amethyst Caverns</option><option value="woodlands">Enchanted Woodlands</option><option value="rescue">Sprout rescue</option><option value="secret">Hidden passages</option><option value="river">River crossing</option><option value="jump">Jump trial</option><option value="classic">Original adventure</option></select><div id="courseChoices" role="group" aria-label="Choose adventure"></div><button id="courseDone" type="button">Done</button></dialog><dialog id="dialog"><div class="dialogrow"><h2>Adventure settings</h2><button id="done">Done</button></div><button id="motion">Enable phone tilt</button><label>Sensitivity <input id="gain" type="range" min="40" max="180" value="100"></label><label><input id="reverse" type="checkbox"> Reverse forward/back tilt</label><label><input id="arrows" type="checkbox"> Show arrow controls</label><div class="audio-settings"><button id="audioUnlock" type="button">Enable audio / retry</button><label><input id="musicOn" type="checkbox" checked> Background music</label><label>Music volume <input id="musicVolume" type="range" min="0" max="100" value="35"></label><label><input id="sfxOn" type="checkbox" checked> Sound effects</label><label>Effects volume <input id="sfxVolume" type="range" min="0" max="100" value="50"></label></div><p id="musicInfo" role="status" style="font-size:11px"></p><a href="../home.html">All games</a></dialog><script>(()=>{const root=document.documentElement;const mq=matchMedia('(orientation:landscape)');function fit(){if(!mq.matches)return;const vv=window.visualViewport,w=Math.floor(vv?.width||innerWidth),h=Math.floor(vv?.height||innerHeight);if(w<1||h<1)return;const safe=getComputedStyle(document.querySelector('main'));const top=Math.max(0,Math.round(vv?.offsetTop||0)),left=Math.max(0,Math.round(vv?.offsetLeft||0));const title=Math.max(24,Math.round(h*.075)),footer=Math.max(24,Math.round(h*.075));const side=Math.max(60,w*.075);const unit=Math.max(0,Math.min((w-2*side)/1635,(h-title-footer)/962));const vars={'vv-width':w,'vv-height':h,'vv-left':left,'vv-top':top,'title-height':title,'footer-height':footer,'land-frame-width':1635*unit,'land-frame-height':962*unit,'land-side':(w-1635*unit)/2};for(const [k,v] of Object.entries(vars))root.style.setProperty('--'+k,v+'px')}function refresh(){fit();requestAnimationFrame(fit)}window.addEventListener('resize',refresh);window.addEventListener('orientationchange',refresh);window.visualViewport?.addEventListener('resize',refresh);window.visualViewport?.addEventListener('scroll',refresh);mq.addEventListener?.('change',refresh);refresh()})();</script><script src="./foliage-layers-v28.js"></script><script src="./character-layers-v29.js"></script><script src="./ambient-creatures-v31.js"></script><script src="./woodlands-layers-v32.js"></script><script src="./woodland-vegetation-v33.js"></script><script src="./caverns-layers-v34.js"></script><script src="./sfx-v41.js?v=68"></script><script src="./island-stages-v56.js?v=66"></script><script src="./island-stages-v67.js?v=67"></script><script src="../preview/adventure-v76/island-expansion-preview.js?v=75"></script><script src="../preview/adventure-v86/rooms.js"></script><script src="../preview/adventure-v82/art-spec.js"></script><script src="../preview/adventure-v95/views.js"></script><script src="../preview/adventure-v100/gunzip.js"></script><script src="../preview/adventure-v101/perspective.js"></script><script src="../preview/adventure-v100/scenery.js"></script><script src="../preview/adventure-v100/outdoor-light.js"></script><script src="../preview/adventure-v98/rocks.js"></script><script src="../preview/adventure-v98/rock-outlines.js"></script><script src="../preview/adventure-v98/rock-collision.js"></script><script src="../preview/adventure-v99/sprout-tail.js"></script><script src="../preview/adventure-v94/body-sparkle.js"></script><script src="../preview/adventure-v99/sprout.js"></script><script src="../preview/adventure-v99/adventure.js"></script><script src="./music-v40.js?v=68"></script><script>(()=>{const el=document.getElementById('biscuitSprite'),ctx=el.getContext('2d'),scratch=document.createElement('canvas');scratch.width=scratch.height=448;const sc=scratch.getContext('2d'),idle=new Image(),jump=new Image(),fall=new Image();idle.src='./sprites/Bisquit_HD_Idle_Sheet.webp';jump.src='./sprites/Bisquit_HD_Victory_Jump_Sheet.webp';fall.src='./sprites/Bisquit_HD_Ball_Fall_Sheet.webp';let decoded=false;Promise.all([idle.decode(),jump.decode()]).then(()=>{decoded=true}).catch(()=>{});fall.decode().catch(()=>{});const loaded=i=>i.complete&&i.naturalWidth>0;let start=performance.now(),reaction=null,frame=0,lastLoss=-1;const reduce=matchMedia('(prefers-reduced-motion: reduce)');function cell(c,i,n){c.drawImage(i,(n%8)*448,Math.floor(n/8)*448,448,448,0,0,448,448)}function begin(kind,image,count,blend){reaction={kind,image,count,blend,t:performance.now(),from:frame};}window.biscuitCelebrate=()=>{if(!reduce.matches&&decoded&&loaded(jump)&&reaction?.kind!=='victory')begin('victory',jump,28,140)};window.biscuitFall=id=>{if(id===lastLoss)return;lastLoss=id;if(!reduce.matches&&decoded&&loaded(fall)&&!reaction)begin('fall',fall,40,frame===0?0:84)};window.biscuitReset=()=>{reaction=null;lastLoss=-1;frame=0;start=performance.now()};function tick(t){const size=Math.max(448,Math.ceil(el.clientWidth*1.95*(devicePixelRatio||1)));if(el.width!==size){el.width=el.height=size;}ctx.setTransform(size/448,0,0,size/448,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.clearRect(0,0,448,448);if(!decoded||!loaded(idle)){}else if(reduce.matches){cell(ctx,idle,0);reaction=null;frame=0}else if(reaction){const r=reaction,d=t-r.t;if(d<r.blend){const mix=Math.max(0,d/r.blend);sc.clearRect(0,0,448,448);sc.globalCompositeOperation='source-over';sc.globalAlpha=1-mix;cell(sc,idle,r.from);sc.globalCompositeOperation='lighter';sc.globalAlpha=mix;cell(sc,r.image,0);sc.globalAlpha=1;sc.globalCompositeOperation='source-over';ctx.drawImage(scratch,0,0)}else if(d<r.blend+r.count*70)cell(ctx,r.image,Math.min(r.count-1,Math.floor((d-r.blend)/70)));else{reaction=null;start=t-70;frame=1;cell(ctx,idle,1)}}else{frame=Math.floor(Math.max(0,t-start)/70)%72;cell(ctx,idle,frame)}requestAnimationFrame(tick)}requestAnimationFrame(tick)})();</script><script type="module" src="./player/player-public.mjs?v=74-ribbon"></script><script type="module" src="../preview/adventure-v99/sprout-render.mjs"></script></html>
