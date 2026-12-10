@@ -1,0 +1,8 @@
+Stardust Sprout (Starlight variant) for Stardust Adventure
+The cat mesh and original animation rig are derived from Vuena's
+Free Low Poly Animals, released under CC0 1.0:
+https://github.com/Vuena/free-low-poly-animals-cc0
+The Sprout coat, leaves, stars and discovery animation are project adaptations.
+This package contains no parts of the Fab Neko/Biscuit model.
+See sprout-model-license.txt for the original CC0 text.
+See three-license.txt for the Three.js/GLTFLoader MIT notice (Three r169).
