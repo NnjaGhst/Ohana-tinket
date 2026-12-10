@@ -1,0 +1,8 @@
+Stardust Adventure V96 preview only
+Existing foliage from the Ultimate Stylized Nature Pack by Quaternius (CC0),
+with Ohana Tinker recolours and three original interactive plants.
+https://quaternius.com/packs/ultimatestylizednature.html
+https://creativecommons.org/publicdomain/zero/1.0/
+
+This folder adds a real-time perspective foliage renderer. Existing board
+geometry, controls, level data, progress saves, and character files are unchanged.
