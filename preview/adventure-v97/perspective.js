@@ -1,0 +1,188 @@
+(() => {
+  'use strict';
+  // Camera stays perpendicular to the board. Height produces parallax from a
+  // shared pinhole: ground points stay exact, raised points project radially.
+  const source='../preview/adventure-v96/', stoneSource='../preview/adventure-v97/';
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  const size=144, columns=8, rows=8, capacity=columns*rows;
+  const tiles=new Map();
+  let renderer=null, loadStarted=false, loaded=null;
+
+  const vertex=`
+    attribute vec3 aPosition,aNormal;
+    attribute vec2 aUV;
+    attribute vec4 aMaterial;
+    attribute float aGlow;
+    uniform vec2 uOffset;
+    uniform float uLift,uHalf,uWind,uHeight;
+    varying vec2 uv;
+    varying vec3 normal, color;
+    varying float tile, height, glow;
+    void main() {
+      vec3 p=aPosition*2.0;
+      float z=clamp(p.z,0.0,uHeight);
+      float bend=pow(z/max(0.01,uHeight),2.0)*uWind;
+      p.xy += vec2(bend,bend*0.42);
+      float nearAmount=z*uLift;
+      float w=1.0-nearAmount;
+      vec2 xy=(p.xy+uOffset*nearAmount)/uHalf;
+      gl_Position=vec4(xy.x,-xy.y, -nearAmount*1.35, w);
+      height=clamp(z/max(0.01,uHeight),0.0,1.0);
+      normal=aNormal;
+      glow=aGlow;
+      uv=aUV;
+      color=aMaterial.rgb;
+      tile=floor(aMaterial.a*255.0+0.5)-1.0;
+    }`;
+  const fragment=`
+    precision mediump float;
+    uniform sampler2D uColors;
+    uniform vec2 uAtlas;
+    varying vec2 uv;
+    varying vec3 normal,color;
+    varying float tile,height,glow;
+    void main() {
+      vec4 c=vec4(color,1.0);
+      if(tile>=0.0){
+        vec2 cell=vec2(mod(tile,8.0),floor(tile/8.0));
+        c=texture2D(uColors,(cell*128.0+vec2(0.5)+vec2(uv.x,1.0-uv.y)*127.0)/uAtlas);
+      }
+      if(c.a<0.44) discard;
+      vec3 n=normalize(normal+vec3(0.0,0.0,0.0001));
+      float key=max(0.0,dot(n,normalize(vec3(-0.49,-0.47,0.79))));
+      float rim=max(0.0,dot(n,normalize(vec3(0.35,0.59,0.73))));
+      vec3 sky=vec3(0.79,0.80,0.87);
+      vec3 light=sky+key*vec3(0.26,0.23,0.17)+rim*vec3(0.10,0.095,0.1);
+      vec3 shaded=c.rgb*light*(0.78+height*0.22);
+      gl_FragColor=vec4(mix(shaded,c.rgb*1.04,glow),1.0);
+    }`;
+  function setup(pack){
+    const sheet=document.createElement('canvas');
+    sheet.width=size*columns;sheet.height=size*rows;
+    const gl=sheet.getContext('webgl',{alpha:true,antialias:true,depth:true,premultipliedAlpha:true,preserveDrawingBuffer:true,powerPreference:'low-power'});
+    if(!gl)return;
+    const compile=(kind,src)=>{
+      const shader=gl.createShader(kind);gl.shaderSource(shader,src);gl.compileShader(shader);
+      if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
+      return shader;
+    };
+    const program=gl.createProgram();
+    const vs=compile(gl.VERTEX_SHADER,vertex),fs=compile(gl.FRAGMENT_SHADER,fragment);
+    gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);
+    if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+    gl.deleteShader(vs);gl.deleteShader(fs);
+    gl.useProgram(program);
+    const uniforms=Object.fromEntries(['Offset','Lift','Half','Wind','Height','Colors','Atlas'].map(n=>[n,gl.getUniformLocation(program,'u'+n)]));
+    const attribs=Object.fromEntries(['Position','UV','Normal','Material','Glow'].map(n=>[n,gl.getAttribLocation(program,'a'+n)]));
+    const a=gl.createBuffer(), b=gl.createBuffer(), t=gl.createTexture();
+    gl.bindBuffer(gl.ARRAY_BUFFER,a);
+    gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(pack.bytes,0,pack.data.indexOffset),gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint8Array(pack.bytes,pack.data.indexOffset),gl.STATIC_DRAW);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,pack.image);
+    for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
+    for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);
+    gl.uniform1i(uniforms.Colors,0);gl.uniform2f(uniforms.Atlas,pack.image.width,pack.image.height);
+    for(const loc of Object.values(attribs))gl.enableVertexAttribArray(loc);
+    gl.clearColor(0,0,0,0);
+    gl.enable(gl.DEPTH_TEST);
+    const instance={sheet,gl,uniforms,attribs,models:new Map(pack.data.models.map(m=>[m.name,m]))};
+    renderer=instance;
+    sheet.addEventListener('webglcontextlost',event=>{
+      event.preventDefault();
+      if(renderer===instance){renderer=null;tiles.clear();}
+    });
+    sheet.addEventListener('webglcontextrestored',()=>{
+      if(!renderer&&loaded)try{setup(loaded)}catch(_){}
+    },{once:true});
+  }
+  function join(plantIndex,plantBytes,rocks){
+    if(plantBytes.byteLength!==plantIndex.byteLength)throw Error('Unexpected mesh data length');
+    if(!rocks)return {data:plantIndex,bytes:plantBytes};
+    const [rockIndex,rockBytes]=rocks;
+    if(rockBytes.byteLength!==rockIndex.byteLength)return {data:plantIndex,bytes:plantBytes};
+    const plantV=new Uint8Array(plantBytes,0,plantIndex.indexOffset);
+    const plantI=new Uint8Array(plantBytes,plantIndex.indexOffset);
+    const rockV=new Uint8Array(rockBytes,0,rockIndex.indexOffset);
+    const rockI=new Uint8Array(rockBytes,rockIndex.indexOffset);
+    const indexOffset=plantV.length+rockV.length;
+    const merged=new Uint8Array(indexOffset+plantI.length+rockI.length);
+    merged.set(plantV,0);merged.set(rockV,plantV.length);
+    merged.set(plantI,indexOffset);merged.set(rockI,indexOffset+plantI.length);
+    const models=[...plantIndex.models,...rockIndex.models.map(m=>({...m,offset:m.offset+plantV.length/18,start:m.start+plantI.length/2}))];
+    return {data:{...plantIndex,indexOffset,byteLength:merged.length,models},bytes:merged.buffer};
+  }
+  async function unpack(url){
+    const r=await fetch(url);
+    if(!r.ok)throw Error('Missing 3D meshes');
+    const bytes=await r.arrayBuffer();
+    const p=new Uint8Array(bytes,0,2);
+    if(p[0]!==31||p[1]!==139)return bytes;
+    return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  }
+  function load(){
+    if(loadStarted||reduce.matches)return;
+    loadStarted=true;
+    if(!window.DecompressionStream)return;
+    const image=new Image();
+    const texture=new Promise((res,rej)=>{image.onload=res;image.onerror=rej;image.src=source+'garden-colors.webp';});
+    const json=fetch(source+'garden-meshes.json').then(r=>{if(!r.ok)throw Error('Missing 3D index');return r.json();});
+    const blob=unpack(source+'garden-meshes.bin.gz');
+    const rockPack=Promise.all([
+      fetch(stoneSource+'rocks.json').then(r=>{if(!r.ok)throw Error('Missing rock index');return r.json();}),
+      unpack(stoneSource+'rocks.bin.gz')
+    ]).catch(()=>null);
+    Promise.all([json,blob,texture,rockPack]).then(([data,bytes,_,rocks])=>{
+      loaded={...join(data,bytes,rocks),image};setup(loaded);
+    }).catch(err=>console.warn('Stardust foliage: using the existing sprite fallback.',err));
+  }
+  function projection(camera,x,y,width,model) {
+    // Limit peripheral enlargement on short/zoomed boards without changing
+    // the ground projection. At (0,0) an upright trunk has no side lean.
+    const deltaX=(x-camera.x)/width,deltaY=(y-camera.y)/width;
+    const lift=Math.min(width/camera.elevation, .27/Math.max(.05,model.height));
+    const half=(model.extent+Math.max(Math.abs(deltaX),Math.abs(deltaY))*model.height*lift+.046)/(1-model.height*lift);
+    return {deltaX,deltaY,lift,half};
+  }
+  const id=(name,x,y)=>name+':'+x+':'+y;
+  function begin(stage,cx,cy,w,h,time,props){
+    tiles.clear();
+    if(reduce.matches)return;
+    if(!renderer){load();return;}
+    const {sheet,gl,models,uniforms:u,attribs:a}=renderer;
+    if(gl.isContextLost())return;
+    const camera={x:cx+w/2,y:cy+h/2,elevation:Math.max(w,h)*.61};
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    let i=0;
+    for(const p of props){
+      const {name,x,y,width,phase}=p;
+      const model=models.get(name);
+      if(!model || tiles.has(id(name,x,y)))continue;
+      if(i>=capacity)break;
+      const {deltaX,deltaY,lift,half}=projection(camera,x,y,width,model);
+      const l=i%columns*size, t=Math.floor(i/columns)*size;
+      gl.viewport(l,sheet.height-t-size,size,size);
+      const o=model.offset*18;
+      gl.vertexAttribPointer(a.Position,3,gl.SHORT,true,18,o);
+      gl.vertexAttribPointer(a.UV,2,gl.UNSIGNED_SHORT,true,18,o+6);
+      gl.vertexAttribPointer(a.Normal,3,gl.BYTE,true,18,o+10);
+      gl.vertexAttribPointer(a.Material,4,gl.UNSIGNED_BYTE,true,18,o+13);
+      gl.vertexAttribPointer(a.Glow,1,gl.UNSIGNED_BYTE,true,18,o+17);
+      gl.uniform2f(u.Offset,deltaX,deltaY);
+      gl.uniform1f(u.Lift,lift);gl.uniform1f(u.Half,half);gl.uniform1f(u.Height,model.height);
+      gl.uniform1f(u.Wind,model.rock?0:Math.sin(time*1.95+phase*.032)*(/Maple|Pine|Willow|Birch/.test(name)?.017:.009));
+      gl.drawElements(gl.TRIANGLES,model.count,gl.UNSIGNED_SHORT,model.start*2);
+      tiles.set(id(name,x,y),{l,t,span:half*width});
+      i++;
+    }
+  }
+  function draw(ctx,name,x,y){
+    const tile=tiles.get(id(name,x,y));
+    if(!tile||!renderer)return false;
+    const {l,t,span}=tile;
+    ctx.drawImage(renderer.sheet,l,t,size,size,x-span,y-span,span*2,span*2);
+    return true;
+  }
+  window.stardustPerspective=Object.freeze({begin,draw,projection,join});
+})();

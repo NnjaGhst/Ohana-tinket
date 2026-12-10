@@ -1,0 +1,28 @@
+STARDUST STONES — Ohana Tinker
+Five individual rocks and two clusters for Stardust Adventure.
+
+GLB/ contains one self-contained mesh asset per name. The editable Blender
+scene contains seven separate named collections and a separate preview stage.
+The individual GLBs are centred over the ground at the origin (glTF Y-up).
+The Blender scene spaces the collections out for inspection. See manifest.json
+for size and triangle counts. The materials use vertex colours, so keep
+COLOR_0 when converting them. Crystal and fleck materials have gentle emission
+but don't require bloom. No shadows or preview stage are baked into the GLBs.
+
+For integration, start with these as decorative scenery. Match their bases to
+the board plane and use the same live perspective as the trees, with no wind
+deformation on rock. Where needed, keep collision separate and opt-in.
+Silverwater Scatter reads as low, walkable scenery; Starfall Outcrop reads as
+a tall landmark. Suggested stage placement is not part of this asset pack.
+Neither the live game nor the existing preview builds were changed.
+
+Base meshes: Quaternius, Public Domain (Creative Commons CC0 1.0).
+https://creativecommons.org/publicdomain/zero/1.0/
+• Rock_1, Rock_2, Rock_4, Rock_5: https://poly.pizza/m/gYhoEOKItJ
+• Rock_3 (stylized nature): https://poly.pizza/m/OQvi8PIZ40
+• Rock_Medium_3: https://poly.pizza/m/JQxF95498B
+• Rock_3 (upright): https://poly.pizza/m/34W5ymEePk
+• Resource_Rock_3: https://poly.pizza/m/Gl3pcrdnpW
+
+The original meshes were resized and recoloured, then assembled with new
+crystal and stardust details for Ohana Studios.
